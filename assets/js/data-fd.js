@@ -261,24 +261,58 @@
     });
     var low = "BCNF", lowRow = null;
     rows.forEach(function (r) { if (RANK[r.nf] < RANK[low]) { low = r.nf; lowRow = r; } });
+    // Hele relasjonen: en partiell avhengighet kan være utledet, uten å stå
+    // eksplisitt i F. Behold eksamensformatet «hver FD alene» når KN er gitt.
+    if (!gitt && low !== "1NF") {
+      K.some(function (key) {
+        return subsetsBySize(key).some(function (X) {
+          if (!proper(X, key)) return false;
+          var plus = order(F.closure(X, fdl).plus, attrs);
+          var A = minus(plus, union(X, na))[0];
+          if (A == null) return false;
+          lowRow = { fd: { lhs: X, rhs: [A] }, X: X, A: A, plus: plus,
+            nokkel: false, del: true, delKN: key, sn: false, nf: "1NF", derived: true };
+          rows.push(lowRow); low = "1NF";
+          return true;
+        });
+      });
+    }
     return { attrs: attrs, kn: K, gitt: gitt, nokkelattr: na, ikke: minus(attrs, na), rows: rows, nf: low, svakest: lowRow };
   };
+
+  // En basis for projeksjonen av F: behold først de oppgitte FD-ene som passer,
+  // og legg til utledede FD-er bare når de ikke allerede følger av denne basisen.
+  function projectFDs(attrs, allFds) {
+    var projected = allFds.filter(function (f) { return subset(f.lhs, attrs) && subset(f.rhs, attrs); });
+    subsetsBySize(attrs).forEach(function (X) {
+      var target = inter(F.closure(X, allFds).plus, attrs);
+      var known = F.closure(X, projected).plus;
+      minus(target, known).forEach(function (A) {
+        projected.push({ lhs: X.slice(), rhs: [A], derived: true });
+      });
+    });
+    return projected;
+  }
+  F.project = function (attrs, fdl) { return projectFDs(attrs, F.split(fdl)); };
 
   /* ================================================================
      5. BCNF-dekomposisjon (kursets algoritme)
      ================================================================ */
   /* opts: { prefix: "S", navn: { "1": "Konsert", "21": "Kjøper", … }, velg: { "": "C -> D" } }
-     Hver delrelasjon får de oppgitte (splittede) FD-ene som ligger helt inne i den.
+     Hver delrelasjon får en basis for alle FD-er som gjelder innenfor den,
+     også avhengigheter som utledes via attributter utenfor delrelasjonen.
      projOK = samme KN og samme BCNF-svar som en full projeksjon av FD-ene (kontroll). */
   F.bcnf = function (navn, attrs, fdl, opts) {
     opts = opts || {};
     var S = F.split(fdl), prefix = opts.prefix || "S", names = opts.navn || {}, velg = opts.velg || {}, nodes = [];
     function build(path, X, parent) {
-      var mine = S.filter(function (f) { return subset(f.lhs, X) && subset(f.rhs, X); });
+      var mine = projectFDs(X, S);
       var ks = F.keys(X, mine);
       var node = { path: path, navn: path === "" ? navn : (names[path] || prefix + path), attrs: X, fds: mine,
         kn: ks.kn, idx: nodes.length, parent: parent, children: [] };
-      node.borte = parent ? parent.fds.filter(function (f) { return !has(mine, f); }) : [];
+      node.borte = parent ? parent.fds.filter(function (f) {
+        return !mine.some(function (g) { return eqSet(f.lhs, g.lhs) && eqSet(f.rhs, g.rhs); });
+      }) : [];
       nodes.push(node);
       node.brudd = mine.filter(function (f) { return !subset(X, F.closure(f.lhs, mine).plus); });
       projCheck(node, S);
@@ -418,7 +452,7 @@
     L.push("Nøkkelattributter: " + listText(r.nokkelattr) + ".  Ikke-nøkkelattributter: " + listText(r.ikke) + ".");
     L.push("");
     r.rows.forEach(function (w) {
-      L.push("FD " + fdText(w.fd) + ":");
+      L.push("FD " + fdText(w.fd) + (w.derived ? " (utledet fra de oppgitte FD-ene)" : "") + ":");
       if (w.sn) {
         L.push("  " + side(w.X) + " er SN" + (r.gitt ? " (inneholder en KN)" : " fordi " + plusName(w.X) + " = " + setText(w.plus)) + "  → ikke brudd på BCNF");
       } else {
@@ -434,6 +468,7 @@
   };
   F.svarBCNF = function (rel, opts) {
     var res = F.bcnf(rel.navn, rel.attrs, rel.fds, opts), L = [];
+    if (!res.projOK) return "Kontrollavvik i FD-projeksjonen. Resultatet kan ikke brukes som fasit.";
     function pad(s, n) { while (s.length < n) s += " "; return s; }
     function line(n) {
       return "  " + pad(relText(n.navn, n.attrs), 22) + " FD: " + pad(grouped(n.fds) || "ingen", 18) + " KN: " + knList(n.kn) +
@@ -450,6 +485,10 @@
       L.push((n.parent ? n.navn + ": " : "") + fdText(n.valgt) + " bryter BCNF fordi " + plusName(n.Y) + " = " + setText(n.Yplus) +
         " ≠ " + (n.parent ? n.navn : rel.navn) + ". Dekomponerer på " + fdText(n.valgt) + ":");
       n.children.forEach(function (c) { L.push(line(c)); });
+      n.children.forEach(function (c) {
+        var derived = c.fds.filter(function (f) { return f.derived; });
+        if (derived.length) L.push("  I " + c.navn + " følger også " + grouped(derived) + " av de opprinnelige FD-ene (utledet).");
+      });
     });
     L.push("");
     L.push("Resultat: " + res.resultat + ".");
@@ -487,6 +526,8 @@
     relEks1: mkRel("R", "ABCD", ["AB → C", "C → A", "B → D"]),
     relEks2: mkRel("R", "ABCD", ["AB → C", "C → D"]),
     relEks2b: mkRel("R", "ABCD", ["AB → C", "C → D", "C → A", "C → B"]),
+    nfUtledet: mkRel("R", "ABCD", ["A → B", "B → A", "AB → D"]),
+    bcnfUtledet: mkRel("R", "ABCDE", ["A → B", "BC → D"]),
     bcnfEks1: mkRel("R", "ABCDEF", ["A → B", "B → C", "D → E", "AD → F"]),
     h2023_33: mkRel("R", "ABCDE", ["B → E", "AB → C", "E → D", "C → A"]),
     h2024_33: mkRel("R", "ABCDEF", ["A → B", "A → D", "CE → F", "EF → B"]),
@@ -714,8 +755,8 @@
           normal: "X er ikke en del av noen KN (for eksempel en blanding med et ikke-nøkkelattributt). 2NF holder, men 3NF er brutt." },
         { code: "return den laveste normalformen", indent: 1,
           eli5: "Kjettingen er ikke sterkere enn det svakeste leddet.",
-          normal: "Relasjonen er på den laveste normalformen blant FD-ene.",
-          teknisk: "Normalformene er krav til alle ikke-trivielle FD-er, så svaret er minimum over FD-ene." }
+          normal: "For hele relasjonen må også utledede partielle avhengigheter kontrolleres før du konkluderer.",
+          teknisk: "Undersøk tillukningen til ekte delmengder av KN-ene. Bestemmer en slik delmengde et ikke-nøkkelattributt, brytes 2NF, også når FD-en er utledet." }
       ]
     },
     bcnf: {
@@ -736,9 +777,9 @@
           normal: "S₁ får hele tillukningen. S₂ får Y pluss alt som ikke er i Y⁺. Karlsen skriver S₂(Y, X/Y⁺).",
           teknisk: "Snittet er Y, og Y → Y⁺ = S₁. Etter Fagins teorem er steget tapsfritt.",
           grense: { q: "Hvorfor S₁(Y⁺) og ikke bare S₁(Y, A)?", a: "Algoritmen tar med hele tillukningen. Med bare (Y, A) trengs ofte flere steg." } },
-        { code: "F₁, F₂ ← FD-ene i F som ligger helt inne i S₁ og S₂", indent: 1,
-          normal: "En FD blir med bare hvis alle attributtene dens er med i delrelasjonen. Finn så KN på nytt.",
-          teknisk: "Kursets forenkling. I eksemplene her gir den samme svar som en full projeksjon (kontrollert)." },
+        { code: "F₁, F₂ ← FD-ene som gjelder innenfor S₁ og S₂", indent: 1,
+          normal: "Ta med FD-ene som gjelder i hver delrelasjon, også dem som må utledes. Finn så KN på nytt.",
+          teknisk: "Lysarkene beholder de oppgitte FD-ene som passer. Motoren supplerer med utledede FD-er ved behov, slik at egen input også behandles riktig." },
         { code: "return BCNF(S₁, F₁) ∪ BCNF(S₂, F₂)", indent: 1,
           normal: "Gjenta for begge delene til alle er på BCNF.",
           teknisk: "Terminerer: S₁ mangler noe fra X (Y er ikke SN), og S₂ mangler A." }
@@ -992,9 +1033,10 @@
       text: (res.gitt ? "KN er oppgitt: " + esc(knList(res.kn)) + ". En venstreside er da SN når den inneholder en KN."
         : "Finn alle KN først (blokk 6): " + esc(knList(res.kn)) + ".") +
         " Nøkkelattributter: " + esc(listText(res.nokkelattr)) + ". Ikke-nøkkel: " + esc(listText(res.ikke)) + "." +
-        (r.fds.length !== res.rows.length ? " FD-ene er splittet til ett attributt på høyresiden." : "") });
+        (r.fds.length !== F.split(r.fds).length ? " FD-ene er splittet til ett attributt på høyresiden." : "") +
+        (res.rows.some(function (w) { return w.derived; }) ? " En utledet partiell avhengighet tas også med for å bestemme hele relasjonens normalform." : "") });
     res.rows.forEach(function (w, i) {
-      var f = fdText(w.fd), extra = md[f] ? " " + md[f] : "";
+      var f = fdText(w.fd), extra = (w.derived ? " FD-en er utledet fra de oppgitte FD-ene." : "") + (md[f] ? " " + md[f] : "");
       var snTxt = res.gitt ? (w.sn ? side(w.X) + " inneholder en KN" : side(w.X) + " inneholder ingen KN")
         : plusName(w.X) + " = " + setText(w.plus);
       reveal[i] = 1;
@@ -1031,7 +1073,7 @@
       var c2 = w.sn ? "–" : (w.nokkel ? "ja" : "nei");
       var c3 = w.sn || w.nokkel ? "–" : (w.del ? "ja, " + side(w.X) + " ⊂ " + side(w.delKN) : "nei");
       tb.appendChild(E("tr", { class: i === s.cur ? "cur" : null }, [
-        E("td", { class: "mono", text: fdText(w.fd) }),
+        E("td", { class: "mono", text: fdText(w.fd) + (w.derived ? " (utledet)" : "") }),
         cell(1, E("span", { class: "small", text: c1 })), cell(2, E("span", { class: "small", text: rv >= 4 && w.sn ? "–" : c2 })),
         cell(3, E("span", { class: "small", text: rv >= 4 && (w.sn || w.nokkel) ? "–" : c3 })),
         E("td", null, rv >= 4 ? [pill(w.nf)] : "")
@@ -1071,6 +1113,7 @@
         "AB → C, C → A, B → D": [{ rel: EX.relEks1 }],
         "Før: AB → C, C → D": [{ rel: EX.relEks2 }],
         "Etter: + C → A, C → B": [{ rel: EX.relEks2b }],
+        "Utledet A → D": [{ rel: EX.nfUtledet }],
         "Trening": [{ rel: EX.trening }]
       },
       generate: function (inp) { return nfSteps(inp[0]); },
@@ -1100,7 +1143,9 @@
             esc(n.navn) + " har ingen ikke-trivielle FD-er igjen. Den er på BCNF, og KN er alle attributtene.");
         }
       }
-      if (!n.projOK) t += " <i>Merk: en full projeksjon av FD-ene gir et annet svar for " + esc(n.navn) + " (KN " + esc(knList(n.fullKN)) + "). Kursets oppgaver er laget slik at dette ikke skjer.</i>";
+      var derived = n.fds.filter(function (f) { return f.derived; });
+      if (derived.length) t += " Utledede FD-er i denne delrelasjonen: " + esc(grouped(derived)) + ". De følger av de opprinnelige FD-ene.";
+      if (!n.projOK) t += " <b>Kontrollavvik i " + esc(n.navn) + ": ikke bruk resultatet som fasit.</b>";
       out.push({ res: res, rel: r, cur: i, line: n.children.length ? 5 : 2, tag: n.navn + (n.children.length ? ": dekomponer" : ": BCNF"), text: t });
     });
     out.push({ res: res, rel: r, cur: res.nodes.length, final: true, line: 7, tag: "Resultat",
@@ -1148,6 +1193,7 @@
         "H2020 R3": [{ rel: EX.h2020_R3, prefix: "T" }],
         "H2023 3.3": [{ rel: EX.h2023_33 }],
         "H2024 3.3": [{ rel: EX.h2024_33 }],
+        "Utledet AC → D": [{ rel: EX.bcnfUtledet }],
         "H2025 3.3 (videre til BCNF)": [{ rel: EX.h2025, prefix: "R" }],
         "Velg C → D": [{ rel: EX.quizBcnf, velg: "C → D" }]
       },
@@ -1382,6 +1428,7 @@
       bcnf: {
         "A → B, B → C, D → E, AD → F": { rel: EX.bcnfEks1 },
         "Billett": { rel: EX.billett, navn: EX.billettNavn },
+        "Utledet AC → D": { rel: EX.bcnfUtledet },
         "H2023 3.3": { rel: EX.h2023_33 },
         "H2024 3.3": { rel: EX.h2024_33 },
         "H2020 R3": { rel: EX.h2020_R3, prefix: "T" }
@@ -1390,6 +1437,7 @@
         "Bokstaver (alle fire nivåer)": { rel: EX.tillEks2 },
         "Billett": { rel: EX.billett },
         "AB → C, C → A, B → D": { rel: EX.relEks1 },
+        "Utledet A → D": { rel: EX.nfUtledet },
         "H2024 3.2 (KN oppgitt)": { rel: EX.h2024_32, kn: [["A", "C", "E"], ["B", "C", "E"]] }
       }
     };
@@ -1507,9 +1555,9 @@
           explain: "C er ikke SN, men A er et nøkkelattributt (med i {A, B}). Unntaket i 3NF gjelder." }
       ],
       "nf-relasjon": [
-        { q: "FD-ene i en relasjon gir hver for seg BCNF, 3NF og 2NF. Hvilken normalform har relasjonen?",
+        { q: "Alle relevante FD-er, også de utledede, er kontrollert. Laveste nivå er 2NF. Hvilken normalform har relasjonen?",
           options: ["BCNF", "3NF", "2NF", "1NF"], answer: 2,
-          explain: "Relasjonen er på den laveste normalformen blant FD-ene." },
+          explain: "Relasjonen er på den laveste normalformen blant alle relevante FD-er, også de utledede." },
         { q: "R(A, B, C) har AB → C og C → A. Hvilken normalform har R?",
           options: ["BCNF", "3NF", "2NF", "1NF"], answer: 1,
           explain: "KN er {A, B} og {B, C}. AB → C har SN på venstresiden. C → A har ikke det, men A er et nøkkelattributt. Laveste er 3NF. Dette er kursets standardeksempel på 3NF uten BCNF." }

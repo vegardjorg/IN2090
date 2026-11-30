@@ -403,7 +403,7 @@
   var fdOppg = {
     id: "fd-oppgaver",
     tittel: "FD-oppgaver",
-    intro: "<p>Små FD-mengder du løser i hodet eller på papir. Fremgangsmåten: (1) attributter som aldri står på høyresiden, er med i alle kandidatnøkler, (2) regn tillukningen av dem, (3) still de tre spørsmålene for hver FD. Relasjonen har den laveste normalformen blant FD-ene.</p>",
+    intro: "<p>Små FD-mengder du løser i hodet eller på papir. Fremgangsmåten: (1) attributter som aldri står på høyresiden, er med i alle kandidatnøkler, (2) regn tillukningen av dem, (3) still de tre spørsmålene for hver FD. For hele relasjonen må også utledede FD-er tas med: kontroller tillukningen av ekte delmengder av KN-ene for partielle avhengigheter.</p>",
     kort: [
       fo("fo-kjede", "R(A, B, C)\nF = { A → B,  B → C }",
         "<p><b>KN: {A}</b>. A står aldri på høyresiden, og A⁺ = {A, B, C}.</p><p>A → B: A er SN → BCNF.<br>B → C: B er ikke SN, C er ikke nøkkelattributt, B er ikke del av en KN → <b>2NF</b>.</p><p>R er på <b>2NF</b>.</p>"),
@@ -464,7 +464,7 @@
         "Self-join med to aliaser. <code>a.kid &lt; b.kid</code> fjerner både (x, x) og speilparet (y, x)."),
       sm("m-for-alle", "Studenter som tar <b>alle</b> emner.",
         "SELECT s.navn\nFROM student AS s\nWHERE NOT EXISTS (\n  SELECT * FROM emne AS e\n  WHERE NOT EXISTS (\n    SELECT * FROM tar AS t\n    WHERE t.sid = s.sid AND t.ekode = e.ekode\n  )\n);",
-        "«For alle» = «det finnes ikke et emne studenten ikke tar». Alternativ: <code>SELECT sid FROM tar GROUP BY sid HAVING count(DISTINCT ekode) = (SELECT count(*) FROM emne)</code>.",
+        "«For alle» = «det finnes ikke et emne studenten ikke tar». Når det finnes minst ett emne, kan student-id-ene også finnes med <code>SELECT sid FROM tar GROUP BY sid HAVING count(DISTINCT ekode) = (SELECT count(*) FROM emne)</code>. Er emne tom, skal alle studenter med; da gir tellevarianten ingen grupper, mens NOT EXISTS-varianten fortsatt gir riktig svar.",
         "student(sid, navn)\nemne(ekode, tittel)\ntar(sid → student, ekode → emne)")
     ]
   };

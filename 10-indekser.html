@@ -7,9 +7,9 @@
   <title>Blokk 10 · Indekser · IN2090</title>
   <meta name="description" content="Indekser i IN2090 på oversiktsnivå: hva en indeks er, disk mot RAM, B-tre og hash, når en indeks hjelper, PRIMARY KEY og CREATE INDEX, og hva indekser koster ved skriving – med en demo som teller diskblokker med og uten indeks.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261130a">
   <style>
     .ix-demo { border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); padding: var(--d-md); background: var(--color-surface-container-lowest); }
     .ix-lbl { margin-top: .2rem; font-weight: 600; }
@@ -83,7 +83,7 @@
         En <b>indeks</b> (indeksstruktur) er en datastruktur ved siden av tabellen som lar databasen raskt finne radene med bestemte verdier i én eller flere kolonner.
         <ul>
           <li>Både <span class="mono">WHERE pris = 45</span> og en join på <span class="mono">a.x = b.y</span> er i bunn og grunn et søk etter bestemte verdier i en kolonne. Indeksen gjør det søket raskt.</li>
-          <li>Databaser lagrer data på <b>disk</b>, ikke i RAM. Å lese fra disk tar omtrent <b>10 000 ganger</b> så lang tid. Indeksene er derfor bygget for å gi <b>så få diskoppslag som mulig</b>.</li>
+      <li>Databasen lagrer data varig på <b>disk</b> og mellomlagrer data i RAM. Lysarket bruker omtrent <b>10 000 ganger</b> lengre lesetid fra disk enn fra RAM som et illustrerende anslag; forskjellen avhenger av utstyret. Indekser er derfor bygget for å gi <b>så få diskoppslag som mulig</b>.</li>
           <li>To hovedtyper: <b>tre-baserte</b> (B-tre) og <b>hash-baserte</b>.</li>
         </ul></div>
       <div id="ex-indeks"></div>
@@ -153,7 +153,7 @@
       <div class="callout begrep"><span class="lbl">Begrep</span>
         <ul>
           <li>En indeks hjelper når databasen skal <b>finne bestemte verdier</b> i en kolonne: en betingelse i <span class="mono">WHERE</span> eller en <b>join</b> på kolonnen.</li>
-          <li><span class="mono">PRIMARY KEY</span> gir <b>automatisk</b> en B-tre-indeks på primærnøkkelen. Joins over primærnøkler er derfor alltid ganske effektive.</li>
+      <li><span class="mono">PRIMARY KEY</span> gir <b>automatisk</b> en B-tre-indeks på primærnøkkelen. Den kan gjøre oppslag i en join effektive. Den samlede kostnaden avhenger blant annet av antall rader som må leses og join-metoden databasen velger.</li>
           <li>Søker eller joiner du ofte på <b>andre kolonner</b>, for eksempel en fremmednøkkel eller et navn, må du lage indeksen selv.</li>
           <li>Databasen <b>velger selv</b> om indeksen skal brukes. Spørringen skrives likt, og svaret blir det samme. Bare tiden endres.</li>
         </ul></div>
@@ -216,13 +216,13 @@
 
   <footer class="footer">IN2090-guide · Blokk 10 · Indekser · <a href="index.html">Til forsiden</a></footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/data-ordliste.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/sql-lang.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/side-indekser.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/sql-lang.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/side-indekser.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";

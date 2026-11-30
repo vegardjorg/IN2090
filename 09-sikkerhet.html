@@ -7,9 +7,9 @@
   <title>Blokk 9 · Sikkerhet · IN2090</title>
   <meta name="description" content="Sikkerhet i IN2090: konfidensialitet, integritet og tilgjengelighet, brukere og roller, GRANT og REVOKE, SQL-injection og parametriserte spørringer (PreparedStatement og %s), med en demo og eksamensoppgaven fra H2023.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261130a">
   <style>
     .sik-demo { border: 1px solid var(--color-outline-variant); border-radius: 10px; padding: .8rem; background: var(--color-surface-container-low); margin: .8rem 0 1.2rem; min-width: 0; }
     .sik-demo .btn-row { margin: .35rem 0; }
@@ -86,6 +86,7 @@
           <li><b>Backend</b> logger inn brukeren og sjekker rettighetene. Backend bruker ofte én felles databasebruker, så databasen må stole på backend.</li>
           <li><b>Databasen</b> logger inn hver bruker direkte, og hver person får sin egen databasebruker. Klienten kan sjekke på forhånd, for eksempel for å skjule knapper.</li>
         </ul>
+        Klientmodellen i lysarkene forutsetter en klient som backend kan stole på. I en vanlig nettleser kan brukeren endre klientkoden og sende egne forespørsler. Derfor må backend eller databasen håndheve rettighetene; å skjule en knapp i klienten er bare en tilpasning av grensesnittet.
         Uansett valg er sikkerhet en helhetlig oppgave: hull kan finnes i alle ledd (frontend, backend, nettverk), så hvert ledd må sikres.</div>
 
       <h4>Brukere, roller og rettigheter <span class="tag">pensum, ikke spurt før</span></h4>
@@ -209,27 +210,27 @@ stmt.execute();</pre>
 
   <footer class="footer">IN2090-guide · Blokk 9 · Sikkerhet · <a href="10-indekser.html">Neste: blokk 10, indekser</a></footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/data-ordliste.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/sql-lang.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-relation.js?v=20261127g"></script>
-  <script src="assets/js/viz-er.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261127g"></script>
-  <script src="assets/js/bank.js?v=20261127g"></script>
-  <script src="assets/js/blokkvekt.js?v=20261127g"></script>
-  <script src="assets/js/sql-motor.js?v=20261127g"></script>
-  <script src="assets/js/side-sikkerhet.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/sql-lang.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-relation.js?v=20261130a"></script>
+  <script src="assets/js/viz-er.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261130a"></script>
+  <script src="assets/js/bank.js?v=20261130a"></script>
+  <script src="assets/js/blokkvekt.js?v=20261130a"></script>
+  <script src="assets/js/sql-motor.js?v=20261130a"></script>
+  <script src="assets/js/side-sikkerhet.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";

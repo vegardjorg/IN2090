@@ -7,11 +7,11 @@
   <title>Blokk 7 · Normalisering · IN2090</title>
   <meta name="description" content="Normalisering i IN2090: anomalier, normalformene 1NF–BCNF, kursets tre spørsmål per FD, hele relasjonens normalform, BCNF-dekomposisjon med S₁(Y⁺) og S₂(Y ∪ (X − Y⁺)), tapsfrihet og Fagins teorem, og svarmalen sensor vil se – med stegspillere, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261127g">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261130a">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261130a">
 </head>
 <body data-page="normalisering">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -167,7 +167,8 @@
       <h3>Hele relasjonens normalform</h3>
       <div class="callout begrep"><span class="lbl">Begrep</span>
         En relasjon er på den <b>laveste</b> normalformen som noen av FD-ene gir. Et skjema med flere tabeller er på den laveste normalformen blant tabellene.
-        «Høyeste normalform relasjonen oppfyller» (H2025 3.2b) er det samme svaret sett fra den andre siden: den svakeste FD-en bestemmer.</div>
+        «Høyeste normalform relasjonen oppfyller» (H2025 3.2b) er det samme svaret sett fra den andre siden: den svakeste FD-en bestemmer.
+        Dette gjelder også <b>utledede</b> FD-er. For å kontrollere 2NF, regn tillukningen av ekte delmengder av hver KN og se om noen bestemmer et ikke-nøkkelattributt.</div>
       <div id="ex-nf-relasjon"></div>
 
       <h4>Eksempler <span class="tag">eksamensbasert</span></h4>
@@ -179,6 +180,10 @@
         Problemet er at C ikke er en SN. Legg til <span class="mono">C → A</span> og <span class="mono">C → B</span>. Da er <span class="mono">C⁺ = {A, B, C, D}</span>, alle venstresidene er SN, og R er på BCNF med KN <span class="mono">{A, B}</span> og <span class="mono">{C}</span>.
         Sammenlign «Før» og «Etter» i spilleren.</div>
       <div id="sp-nfrel"></div>
+      <div class="callout eksempel"><span class="lbl">En partiell avhengighet kan være utledet</span>
+        <span class="mono">R(A, B, C, D)</span> med <span class="mono">A → B, B → A, AB → D</span> har KN <span class="mono">AC</span> og <span class="mono">BC</span>.
+        De oppgitte FD-ene gir isolert sett ikke noe 2NF-brudd etter de tre spørsmålene. Men <span class="mono">A⁺ = {A, B, D}</span>, så <span class="mono">A → D</span> følger av dem.
+        A er en ekte del av AC, og D er ikke-nøkkelattributt. Relasjonen er derfor bare på <b>1NF</b>. Velg eksemplet «Utledet A → D» i spilleren.</div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor laveste og ikke høyeste?</summary>
@@ -213,7 +218,7 @@
           <li>Er R på BCNF? Da stopper du og returnerer R.</li>
           <li>Ellers: velg én FD <span class="mono">Y → A</span> som bryter BCNF, regn ut <span class="mono">Y⁺</span>, og dekomponer R til
             <b class="mono">S₁(Y⁺)</b> og <b class="mono">S₂(Y ∪ (X − Y⁺))</b>. Karlsen skriver det siste som <span class="mono">S₂(Y, X/Y⁺)</span>.</li>
-          <li>Finn FD-ene for hver delrelasjon (de oppgitte FD-ene der alle attributtene er med) og KN-ene, og fortsett med begge.</li>
+          <li>Finn FD-ene som gjelder i hver delrelasjon, og KN-ene, og fortsett med begge. Start med de oppgitte FD-ene der alle attributtene er med; ved behov må du også ta med utledede FD-er.</li>
           <li>Stopp når alle relasjonene er på BCNF.</li>
         </ol></div>
       <div id="ex-bcnf-dekomp"></div>
@@ -236,7 +241,7 @@
         <details class="grense"><summary>Hvorfor er Y med i begge tabellene?</summary>
           <p>Fellesattributtet gjør det mulig å joine tilbake tapsfritt. Uten Y i S₂ mister du koblingen.</p></details>
         <details class="grense"><summary>Hvorfor forsvinner <span class="mono">A → B</span> fra S₂ i eksempelet med bokstaver?</summary>
-          <p>B er ikke i S₂. Bare FD-er der <i>alle</i> attributtene ligger i delrelasjonen, tas med.</p></details>
+          <p>B er ikke i S₂, så selve FD-en A → B kan ikke skrives der. Andre FD-er som følger via B, kan likevel gjelde mellom attributtene som er igjen. Motoren tar også med slike utledede FD-er når de trengs.</p></details>
         <details class="grense"><summary>Hvorfor må jeg finne KN på nytt?</summary>
           <p>Nøklene endrer seg når attributter forsvinner. I <span class="mono">S1(A, B, C)</span> er A en KN, selv om den ikke var det i R. Feil eller manglende KN gir −1 per relasjon.</p></details>
         <details class="grense"><summary>Hvorfor er en tabell med to attributter alltid på BCNF?</summary>
@@ -369,28 +374,28 @@ R er på den laveste av disse: …NF.</pre></div>
 
   <footer class="footer">IN2090-guide · Blokk 7 · Normalisering · <a href="06-fd.html">Forrige: blokk 6, funksjonelle avhengigheter</a></footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/data-ordliste.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/sql-lang.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-relation.js?v=20261127g"></script>
-  <script src="assets/js/viz-er.js?v=20261127g"></script>
-  <script src="assets/js/data-fd.js?v=20261127g"></script>
-<script src="assets/js/dra.js?v=20261127g"></script>
-<script src="assets/js/data-dra.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261127g"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261127g"></script>
-  <script src="assets/js/bank.js?v=20261127g"></script>
-  <script src="assets/js/blokkvekt.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/sql-lang.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-relation.js?v=20261130a"></script>
+  <script src="assets/js/viz-er.js?v=20261130a"></script>
+  <script src="assets/js/data-fd.js?v=20261130a"></script>
+<script src="assets/js/dra.js?v=20261130a"></script>
+<script src="assets/js/data-dra.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261130a"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261130a"></script>
+  <script src="assets/js/bank.js?v=20261130a"></script>
+  <script src="assets/js/blokkvekt.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";
@@ -411,13 +416,13 @@ R er på den laveste av disse: …NF.</pre></div>
       },
       "ex-nf-relasjon": {
         eli5: "<p>En kjetting er ikke sterkere enn det svakeste leddet. Én dårlig regel drar hele tabellen ned.</p>",
-        normal: "<p>Gå gjennom alle FD-ene med de tre spørsmålene og noter nivået til hver. Svaret er det laveste du fikk. Finner du en FD som gir 1NF, kan du stoppe, for lavere går det ikke.</p>",
+        normal: "<p>Gå gjennom FD-ene med de tre spørsmålene. For hele relasjonen må du også kontrollere utledede partielle avhengigheter: regn tillukningen av ekte delmengder av KN-ene. Treffer du et ikke-nøkkelattributt, brytes 2NF. Finner du et slikt brudd, kan du stoppe på 1NF.</p>",
         teknisk: "<p>Normalformene er krav til <i>alle</i> ikke-trivielle FD-er. Relasjonen oppfyller derfor NF k nøyaktig når hver FD oppfyller NF k, og høyeste oppfylte NF er minimum over FD-ene.</p><p>Det omvendte spørsmålet (H2025 3.4) er å <i>legge til</i> FD-er slik at hver venstreside blir en SN. Da blir relasjonen BCNF uten dekomposisjon. Det endrer påstanden om virkeligheten, så de nye FD-ene må være noe du kan forsvare.</p>"
       },
       "ex-bcnf-dekomp": {
         eli5: "<p>Finn én regel som er på feil sted. Klipp ut alt den regelen styrer, og legg det i en egen boks. La «limet» (venstresiden) ligge igjen i den gamle boksen, så du kan sette sammen boksene igjen. Gjenta til ingen regel er på feil sted.</p>",
         normal: "<p>Hvert steg tar en FD som bryter BCNF og skiller ut venstresiden sammen med alt den bestemmer (<span class=\"mono\">Y⁺</span>). Venstresiden blir værende i resten også, slik at tabellene kan joines tilbake. I den nye tabellen S₁ blir Y en nøkkel, så FD-en som skapte problemet, er i orden der. Etter hvert steg finner du FD-er og KN-er for begge de nye tabellene og sjekker dem på nytt.</p>",
-        teknisk: "<p>S₁ = <span class=\"mono\">Y⁺</span> og S₂ = <span class=\"mono\">Y ∪ (X − Y⁺)</span> har snittet Y, og <span class=\"mono\">Y → Y⁺</span> gjelder. Etter Fagins teorem er hvert steg dermed tapsfritt. I S₁ er Y en SN per konstruksjon. Algoritmen stopper, fordi hver splitt gir to ekte mindre relasjoner (Y er ikke SN, så Y⁺ ≠ X, og A ∈ Y⁺ − Y, så S₂ mangler A).</p><p>Valget av FD kan gi ulike, like riktige sluttresultater. Kurset tar bare med de oppgitte FD-ene som ligger helt inne i hver delrelasjon. I alle eksemplene her gir det de samme nøklene som en full projeksjon av FD-ene (kontrollert av motoren).</p>"
+        teknisk: "<p>S₁ = <span class=\"mono\">Y⁺</span> og S₂ = <span class=\"mono\">Y ∪ (X − Y⁺)</span> har snittet Y, og <span class=\"mono\">Y → Y⁺</span> gjelder. Etter Fagins teorem er hvert steg dermed tapsfritt. I S₁ er Y en SN per konstruksjon. Algoritmen stopper, fordi hver splitt gir to ekte mindre relasjoner (Y er ikke SN, så Y⁺ ≠ X, og A ∈ Y⁺ − Y, så S₂ mangler A).</p><p>Valget av FD kan gi ulike, like riktige sluttresultater. Kurset tar bare med de oppgitte FD-ene som ligger helt inne i hver delrelasjon. For egen input kan også utledede FD-er være nødvendige. Motoren supplerer med en basis for projeksjonen og markerer hvilke FD-er som er utledet.</p>"
       },
       "ex-tapsfri": {
         eli5: "<p>Du klipper et bilde i to og vil kunne teipe det sammen igjen. Har bitene en tydelig felles kant som bare passer på én måte, går det fint. Er kanten for vag, kan bitene settes sammen på flere måter, og du får bilder som aldri fantes.</p>",
