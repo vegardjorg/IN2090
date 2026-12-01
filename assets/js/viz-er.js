@@ -215,7 +215,9 @@
     svg.style.maxWidth = vb[2] + "px";
     // fit krymper aldri under fitMin (standard 0.7, ca. 8 px tekst): smalere enn det ruller figuren
     // inni rammen i stedet for at teksten blir uleselig (erfaring fra IN2120, 27.11.2026).
-    if (opts.fit) svg.style.minWidth = Math.round(vb[2] * (+opts.fitMin || 0.7)) + "px";
+    // fitMin: 0 krymper alltid til bredden (puggekortene, der sideveis rulling forstyrrer sveipet til neste kort).
+    var fitMin = opts.fitMin != null ? +opts.fitMin : 0.7;
+    if (opts.fit && fitMin > 0) svg.style.minWidth = Math.round(vb[2] * fitMin) + "px";
     var wrap = IN.el("div", { class: "er-wrap" + (opts.fit ? " er-fit" : "") });
     wrap.appendChild(svg);
     host.appendChild(wrap);
