@@ -7,8 +7,8 @@
   <title>IN2090 – interaktiv eksamensguide</title>
   <meta name="description" content="Interaktiv eksamensguide for IN2090 Databaser og datamodellering. Slik ser eksamen ut, og alle eksamensoppgavene fra H2019 til H2025.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261202a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261202a">
   <style>
     /* Fargene på eksamensdelene i IN2090 (styles.css har 2010-delene) */
     .a4-er   { --a4-c: var(--c-sorted); }
@@ -146,12 +146,21 @@
 
   <footer class="footer">
     IN2090-guide · laget for eksamensøving · fungerer frakoblet (file://) og på GitHub Pages.
+    <span class="footer-cred">
+      <img class="cred-avatar" src="assets/img/portrett.jpg?v=20261202a" width="30" height="30" alt="Vegard C. Jørgensen" tabindex="0" role="button" aria-label="Forstørr portrettet" loading="lazy">
+      <span class="cred-name">Vegard C. Jørgensen</span>
+      <a class="btn sm cred-gh" href="https://vegardjorg.github.io/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub Pages
+      </a>
+      <span class="cred-note">Ved feil eller innspill, finn e-post på UiO og send.</span>
+    </span>
   </footer>
 
-  <script src="assets/js/core.js?v=20261201a"></script>
-  <script src="assets/js/symboler.js?v=20261201a"></script>
-  <script src="assets/js/data-ordliste.js?v=20261201a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201a"></script>
+  <script src="assets/js/core.js?v=20261202a"></script>
+  <script src="assets/js/symboler.js?v=20261202a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261202a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261202a"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el;
@@ -433,5 +442,6 @@
     });
   })();
   </script>
+  <script>(function(){var a=document.querySelector(".cred-avatar");if(!a)return;function t(e){e.preventDefault();a.classList.toggle("big");}a.addEventListener("click",t);a.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")t(e);});document.addEventListener("click",function(e){if(e.target!==a&&a.classList.contains("big"))a.classList.remove("big");});})();</script>
 </body>
 </html>

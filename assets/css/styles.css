@@ -885,6 +885,14 @@ hr { border: none; border-top: 1px solid var(--color-outline-variant); margin: 1
 .notice { background: var(--color-tone-info); color: var(--color-on-tone-info); border: 1px solid var(--color-primary); border-radius: var(--radius-lg); padding: var(--d-sm) var(--d-md); margin: 1rem 0; }
 .notice a { color: var(--color-on-tone-info); text-decoration: underline; }
 .footer { color: var(--color-placeholder); font-size: var(--text-sm); text-align: center; padding: 2rem var(--d-md); border-top: 1px solid var(--color-outline-variant); margin-top: 3rem; }
+/* Forfatternotis nederst på forsiden (felles for guidene, 02.12.2026) */
+.footer-cred { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .25rem .5rem; margin-top: .65rem; }
+.cred-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-outline-variant); cursor: zoom-in; transition: transform .2s ease, box-shadow .2s ease; transform-origin: center bottom; }
+.cred-avatar:hover, .cred-avatar:focus-visible, .cred-avatar.big { transform: scale(5); box-shadow: 0 8px 28px rgba(0, 0, 0, .3); position: relative; z-index: 30; outline: none; cursor: zoom-out; }
+.cred-name { font-weight: 600; color: var(--color-on-surface); }
+.cred-gh { min-height: 0; padding: 2px 8px; font-size: var(--text-xs); gap: 5px; }
+.cred-gh svg { width: 13px; height: 13px; flex: none; }
+.cred-note { flex-basis: 100%; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--color-primary); color: var(--color-on-primary); padding: var(--d-sm) var(--d-md); border-radius: 0 0 var(--radius-lg) 0; z-index: 100; }
 .skip-link:focus { left: 0; }
 
