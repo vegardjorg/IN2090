@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eksamen H2025 · IN2090</title>
+  <meta name="description" content="Eksamen IN2090 H2025 med én fane per oppgave: oppgaveteksten, all grunnkunnskapen du trenger, oppskrift, demoer på eksamensdataene, en forklart løsning, vanlige feil og sensorveiledningen.">
+  <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-er.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-realisering.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-ra.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207g">
+  <style>
+    .h25-hode { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 4px; }
+    .h25-pts { font-weight: 700; }
+    .h25-tittel { margin: 4px 0 8px; }
+    .h25-sek { margin: 28px 0 0; }
+    .h25-sek > h3 { border-bottom: 1px solid var(--color-outline-variant); padding-bottom: 4px; }
+    .h25-ku { margin: 12px 0; }
+    .h25-ku h4 { margin: 0 0 6px; }
+    .h25-demo { margin: 14px 0; }
+    .h25-demo-t { margin: 0 0 6px; }
+    .h25-steg li { margin: 6px 0; }
+    .h25-ls { margin: 14px 0; }
+    .h25-ls-t { margin: 0 0 4px; }
+    .h25-losdet > summary { cursor: pointer; padding: 8px 0; }
+    .h25-feilliste li { margin: 6px 0; }
+    .h25-oversikt tr.sum td { font-weight: 700; }
+    .h25-ta { width: 100%; box-sizing: border-box; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--color-outline-variant); background: var(--color-surface); color: var(--color-on-surface); }
+    .h25-ditt-rad { margin: 8px 0; }
+    .h25-sjekk { list-style: none; padding-left: 0; }
+    .h25-sjekk li { margin: 6px 0; }
+  </style>
+</head>
+<body data-page="h2025">
+  <a class="skip-link" href="#main">Hopp til innhold</a>
+  <header id="topnav"></header>
+  <main id="main" class="wrap">
+    <div class="pagehead">
+      <h1>Eksamen H2025, oppgave for oppgave</h1>
+      <p class="lead">Hele IN2090-eksamen fra høsten 2025 med én fane per oppgave. Hver fane har oppgaveteksten, alt du må kunne for å løse den, en oppskrift, demoer som kjører på eksamensdataene, en forklart løsning, vanlige feil og sensorveiledningen ordrett.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Oppgavene i H2025">
+      <button data-tab="om">Oversikt</button>
+      <button data-tab="o1-1">1.1 ER-modell</button>
+      <button data-tab="o1-2">1.2 Realisering</button>
+      <button data-tab="o1-3">1.3 Rel.algebra</button>
+      <button data-tab="o2-1">2.1 Radantall</button>
+      <button data-tab="o2-2">2.2 Frist i dag</button>
+      <button data-tab="o2-3">2.3 CREATE + INSERT</button>
+      <button data-tab="o2-4">2.4 UPDATE</button>
+      <button data-tab="o2-5">2.5 Prosjektlengde</button>
+      <button data-tab="o2-6">2.6 VIEW</button>
+      <button data-tab="o2-7">2.7 Timeregnskap</button>
+      <button data-tab="o3-1">3.1 FD og instans</button>
+      <button data-tab="o3-2">3.2 Nøkler og NF</button>
+      <button data-tab="o3-3">3.3 BCNF-steg</button>
+      <button data-tab="o3-4">3.4 Flere FD-er</button>
+    </div>
+
+    <section data-panel="om">
+      <h2>Slik er eksamen bygd opp</h2>
+      <p>H2025 hadde tre deler og 100 poeng på 6 timer, med alle trykte og skrevne hjelpemidler. Del 1 (30 poeng) er ER-modellering, realisering og relasjonsalgebra på et båtfirma. Del 2 (50 poeng) er SQL på skjemaet til firmaet Oppgaveløseren. Del 3 (20 poeng) er funksjonelle avhengigheter, nøkler, normalformer og dekomposisjon.</p>
+      <p>Velg en oppgave i fanene over. Hver fane er laget slik at du kan løse oppgaven uten å slå opp noe annet sted: les <b>Dette må du kunne</b>, følg <b>Oppskriften</b>, prøv selv og sammenlign med <b>Løsningen steg for steg</b>. Minuttene i tabellen er poengene fordelt på 6 timer.</p>
+      <div id="h25-om-oversikt"></div>
+    </section>
+
+    <section data-panel="o1-1"><div class="h25-host"></div></section>
+
+    <section data-panel="o1-2"><div class="h25-host"></div></section>
+
+    <section data-panel="o1-3"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-1"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-2"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-3"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-4"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-5"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-6"><div class="h25-host"></div></section>
+
+    <section data-panel="o2-7"><div class="h25-host"></div></section>
+
+    <section data-panel="o3-1"><div class="h25-host"></div></section>
+
+    <section data-panel="o3-2"><div class="h25-host"></div></section>
+
+    <section data-panel="o3-3"><div class="h25-host"></div></section>
+
+    <section data-panel="o3-4"><div class="h25-host"></div></section>
+
+  </main>
+  <footer class="footer">IN2090-guide · Eksamen H2025. Kilde: UiO, IN2090 eksamen H2025, databaseskjema og sensorveiledning (oppgavetekst og sensorveiledning ordrett, alt annet med egne ord).</footer>
+  <script src="assets/js/core.js?v=20261207g"></script>
+  <script src="assets/js/helhet.js?v=20261207g"></script>
+  <script src="assets/js/symboler.js?v=20261207g"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207g"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207g"></script>
+  <script src="assets/js/sql-lang.js?v=20261207g"></script>
+  <script src="assets/js/pseudocode.js?v=20261207g"></script>
+  <script src="assets/js/stepplayer.js?v=20261207g"></script>
+  <script src="assets/js/varline.js?v=20261207g"></script>
+  <script src="assets/js/viz-relation.js?v=20261207g"></script>
+  <script src="assets/js/viz-er.js?v=20261207g"></script>
+  <script src="assets/js/fig/h2025-er.js?v=20261207g"></script>
+  <script src="assets/js/fig/h2025-sql.js?v=20261207g"></script>
+  <script src="assets/js/fig/h2025-fd.js?v=20261207g"></script>
+  <script src="assets/js/data-fd.js?v=20261207g"></script>
+  <script src="assets/js/data-ra.js?v=20261207g"></script>
+  <script src="assets/js/side-ra.js?v=20261207g"></script>
+  <script src="assets/js/dra.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207g"></script>
+  <script src="assets/js/bank.js?v=20261207g"></script>
+  <script src="assets/js/sql-motor.js?v=20261207g"></script>
+  <script src="assets/js/sql-oppgave.js?v=20261207g"></script>
+  <script src="assets/js/sql-pipeline.js?v=20261207g"></script>
+  <script src="assets/js/data-h2025-er.js?v=20261207g"></script>
+  <script src="assets/js/data-h2025-sql.js?v=20261207g"></script>
+  <script src="assets/js/data-h2025-fd.js?v=20261207g"></script>
+  <script src="assets/js/side-h2025.js?v=20261207g"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () { try { window.IN.H25.init(); } catch (e) { if (window.console) console.error("[h2025] init", e); } });
+  </script>
+</body>
+</html>

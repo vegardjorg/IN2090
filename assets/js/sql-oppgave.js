@@ -171,7 +171,12 @@
       ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight, 96) + "px";
     }
     var lagreT = null;
-    function lagre() { clearTimeout(lagreT); lagreT = setTimeout(function () { IN.store.set(key, ta.value); }, 300); }
+    function lagre() { clearTimeout(lagreT); lagreT = setTimeout(function () { lagreT = null; IN.store.set(key, ta.value); }, 300); }
+    /* Lagre ventende utkast med en gang når siden forlates eller skjules (oppdatering, lenke, bytte av app):
+       ellers går det som ble skrevet de siste 300 ms tapt. */
+    function lagreNå() { if (lagreT) { clearTimeout(lagreT); lagreT = null; IN.store.set(key, ta.value); } }
+    window.addEventListener("pagehide", lagreNå);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") lagreNå(); });
     ta.addEventListener("input", function () {
       var v = ta.value, n = v.replace(/[‘’‚‛′´]/g, "'").replace(/[“”„‟″]/g, '"');
       if (n !== v) { var a = ta.selectionStart, b = ta.selectionEnd; ta.value = n; ta.setSelectionRange(a, b); }

@@ -13,7 +13,16 @@
      { generate(input)->steps, presets:{navn:input}, render(step,ctx),
        pseudo: handle, legend:[{cls,label}], speed, parseInput, inputLabel,
        inputAria (standard «Egen input»), customInput:false (skjul «Eget:»-feltet),
-       countControl:{min,max,unit} (unit standard «elementer») } */
+       countControl:{min,max,unit} (unit standard «elementer»),
+       gjett: false (slår av «Gjett før neste» for denne spilleren) }
+     «Gjett før neste» (fra IN2120 2026-12-07): et steg kan ha
+       spor: { sporsmal (html | {eli5,normal,teknisk}), valg: [html], fasit: indeks | [indekser], forklaring? }
+       spor: { sporsmal, tall: true, fasit: tall, toleranse?, forklaring? }
+     Står studenten på steget FØR et steg med spor, vises spørsmålet under forklaringen, og «Neste», autospill
+     og → er låst til studenten svarer eller trykker «Hopp over». Autospill stopper ved spørsmålet.
+     Svar huskes per spiller (til ny input / Nullstill). Steg uten spor oppfører seg som før.
+     Avkrysningen «Gjett før neste steg» vises bare når minst ett steg har spor. Den lagres i in2090:gjett
+     ("1"/"0") og er på til studenten krysser den av. */
   IN.stepPlayer = function (host, opts) {
     if (typeof host === "string") host = IN.qs(host);
     opts = opts || {};
@@ -25,6 +34,15 @@
 
     // Knappene over scenen (fra IN2120): de står stille uansett hvor høy scenen blir. navTopp: false gir gammel rekkefølge.
     var wrap = el("div", { class: "stepplayer" + (opts.navTopp === false ? "" : " sp-navtopp") });
+
+    // «Gjett før neste steg» (vises bare når minst ett steg har spor)
+    var GKEY = "in2090:gjett";
+    var gjettOn = IN.store ? IN.store.get(GKEY, "1") !== "0" : true;
+    var gTog = el("input", { type: "checkbox" });
+    gTog.checked = gjettOn;
+    var gRow = el("label", { class: "sp-gjett-tog small", hidden: true }, [gTog, el("span", { text: " Gjett før neste steg" })]);
+    gTog.addEventListener("change", function () { gjettOn = gTog.checked; if (IN.store) IN.store.set(GKEY, gjettOn ? "1" : "0"); if (steps.length) renderStep(); });
+    wrap.appendChild(gRow);
 
     // Presets + egen input
     var presetRow = null;
@@ -81,12 +99,23 @@
 
     // Kontroller
     var bPrev = el("button", { class: "btn sm", type: "button", html: "← Forrige", onclick: function () { step(-1); } });
-    var bPlay = el("button", { class: "btn primary sm", type: "button", text: "▶ Spill av", onclick: togglePlay });
-    var bNext = el("button", { class: "btn sm", type: "button", html: "Neste →", onclick: function () { step(1); } });
-    var bReset = el("button", { class: "btn sm", type: "button", text: "↺ Nullstill", onclick: function () { goto(0); } });
+    // «Neste →» er hovedknappen. «▶ Spill av» er sekundær, og bare ikon på smal skjerm.
+    var bNext = el("button", { class: "btn primary sm sp-next", type: "button", html: "Neste →", onclick: function () { step(1); } });
+    var playIc = el("span", { class: "sp-play-ic", "aria-hidden": "true", text: "▶" });
+    var playTx = el("span", { class: "sp-play-tx", text: " Spill av" });
+    var bPlay = el("button", { class: "btn sm sp-play", type: "button", title: "Spill av", "aria-label": "Spill av", onclick: togglePlay }, [playIc, playTx]);
+    function playLabel(on) {
+      playIc.textContent = on ? "❚❚" : "▶";
+      playTx.textContent = on ? " Pause" : " Spill av";
+      bPlay.title = on ? "Pause" : "Spill av";
+      bPlay.setAttribute("aria-label", on ? "Pause" : "Spill av");
+    }
+    var bReset = el("button", { class: "btn sm", type: "button", text: "↺ Nullstill", onclick: function () { svar = {}; goto(0); } });
     var scope = IN.levelScope({ initial: opts.initial_level || null });
-    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bPlay, bNext, bReset, scope.el]);
+    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bNext, bPlay, bReset, scope.el]);
     wrap.appendChild(controlsRow);
+    var lockHint = el("p", { class: "sp-lashint small", hidden: true, text: "Gjett først (under forklaringen), eller trykk «Hopp over»." });
+    wrap.appendChild(lockHint);
 
     /* Mobil: når demoen er i bildet, men knappene er rullet ut (f.eks. mens man leser pseudokoden under),
        vises en fast rad nederst med aktiv kodelinje og Forrige · Steg x av y · Neste – innen rekkevidde for tommelen. */
@@ -129,6 +158,9 @@
     var explain = el("div", { class: "sp-explain" });
     wrap.appendChild(explain);
 
+    var gBox = el("div", { class: "sp-gjett", role: "group", "aria-label": "Gjett før neste steg", hidden: true });
+    wrap.appendChild(gBox);
+
     if (opts.legend) {
       var lg = el("div", { class: "legend" });
       opts.legend.forEach(function (it) {
@@ -165,7 +197,7 @@
       else if (it.cls === "sorted") w = /i bruk|kanten finnes|kan nås/i.test(l) ? null : "Ferdig";
       else if (it.cls === "target") w = /svar/i.test(l) ? null : /funnet|duplikat|etterfølger/i.test(l) ? "Funnet" : null;
       else if (it.cls === "min") w = /^(ny|satt inn|skrevet|legges inn)/i.test(l) ? "Ny" : /så langt/i.test(l) ? "Kandidat" : null;
-      else if (it.cls === "swap") w = /bytt/i.test(l) ? "Bytt" : /frigjort|fjern|roter|merke/i.test(l) ? null : "Feil";
+      else if (it.cls === "swap") w = /bytt/i.test(l) ? "Bytt" : /frigjort|fjern|roter|merke|tømt/i.test(l) ? null : "Feil";
       if (!w) return null;
       // Står ordet allerede først, trengs det ikke to ganger.
       if (l.toLowerCase().indexOf(w.toLowerCase()) === 0) return null;
@@ -235,14 +267,110 @@
     }
 
     var steps = [], idx = 0, timer = null, input = null;
+    var svar = {};   // steg-indeks med spor -> { ok, skip, v }
     // (countUpdate er satt over når countControl finnes – ikke overskriv den)
     var countUpdate = countUpdate || function () {};
 
     function setInput(inp) { input = inp.slice(); regen(); countUpdate(); }
     function regen() {
       steps = opts.generate(input) || [];
+      svar = {};
+      gRow.hidden = !gjettAktiv(true);
       goto(0);
       stabilize();
+    }
+
+    /* ---------- Gjett før neste (fra IN2120) ---------- */
+    function harSpor() { return steps.some(function (s) { return s && s.spor; }); }
+    function gjettAktiv(ignorerBryter) {
+      if (opts.gjett === false || !harSpor()) return false;
+      return ignorerBryter ? true : gjettOn;
+    }
+    function nesteSpor() {
+      var n = steps[idx + 1];
+      return gjettAktiv() && n && n.spor ? n.spor : null;
+    }
+    function locked() { return !measuring && !!nesteSpor() && !svar[idx + 1]; }
+    function fasitTekst(sp) {
+      if (sp.tall) return String(sp.fasit).replace(".", ",");
+      return [].concat(sp.fasit).map(function (i) { return (sp.valg || [])[i]; }).join(" og ");
+    }
+    function vurderSvar(sp, v) {
+      if (sp.tall) {
+        var x = parseFloat(String(v).replace(",", ".").replace(/\s+/g, ""));
+        return !isNaN(x) && Math.abs(x - +sp.fasit) <= (+sp.toleranse || 0) + 1e-9;
+      }
+      var f = [].concat(sp.fasit).slice().sort().join(","), g = [].concat(v).slice().sort().join(",");
+      return f === g;
+    }
+    function svarPaa(v, skip) {
+      var sp = nesteSpor(); if (!sp || svar[idx + 1]) return;
+      svar[idx + 1] = skip ? { skip: true } : { ok: vurderSvar(sp, v), v: v };
+      paintGjett(true);
+      gBox.classList.remove("is-locked");
+      lockHint.hidden = true;
+      bNext.disabled = idx >= steps.length - 1;
+      bPlay.disabled = false;
+      paintDock();
+      if (!bNext.disabled) bNext.focus({ preventScroll: true });
+    }
+    function paintGjett(annonser) {
+      clear(gBox);
+      var sp = gjettAktiv() && steps[idx + 1] && steps[idx + 1].spor;
+      gBox.classList.remove("is-right", "is-wrong");
+      if (!sp) { gBox.hidden = true; return; }
+      gBox.hidden = false;
+      var a = svar[idx + 1], multi = Array.isArray(sp.fasit);
+      gBox.appendChild(el("span", { class: "tagline", text: "Gjett før neste steg" }));
+      gBox.appendChild(el("div", { class: "sp-gjett-q", html: IN.level.pick(sp.sporsmal, scope.get()) || "" }));
+      var fb = el("div", { class: "sp-gjett-fb", "aria-live": "polite" });
+      var ctl = el("div", { class: "sp-gjett-valg" });
+      if (sp.tall) {
+        var fld = el("input", { type: "text", inputmode: "numeric", class: "sp-gjett-tall", "aria-label": "Ditt svar (tall)", autocomplete: "off" });
+        var ok = el("button", { class: "btn sm primary", type: "button", text: "Svar", onclick: function () { if (fld.value.trim()) svarPaa(fld.value); } });
+        fld.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
+        if (a) { fld.value = a.v != null ? a.v : ""; fld.disabled = true; ok.disabled = true; }
+        ctl.appendChild(fld); ctl.appendChild(ok);
+      } else if (multi) {
+        var boxes = [], fs = [].concat(sp.fasit);
+        (sp.valg || []).forEach(function (t, i) {
+          var c = el("input", { type: "checkbox", value: String(i) });
+          if (a) { c.disabled = true; c.checked = a.v ? a.v.indexOf(i) >= 0 : false; }
+          boxes.push(c);
+          var st = a && !a.skip ? (fs.indexOf(i) >= 0 ? " is-right" : c.checked ? " is-wrong" : "") : "";
+          ctl.appendChild(el("label", { class: "sp-gjett-opt" + st }, [c, el("span", { html: " " + t })]));
+        });
+        ctl.appendChild(el("button", { class: "btn sm primary", type: "button", text: "Svar", disabled: !!a,
+          onclick: function () { var v = boxes.filter(function (b) { return b.checked; }).map(function (b) { return +b.value; }); if (v.length) svarPaa(v); } }));
+      } else {
+        (sp.valg || []).forEach(function (t, i) {
+          var cls = "btn sm sp-gjett-btn";
+          if (a && !a.skip) cls += i === +sp.fasit ? " is-right" : i === a.v ? " is-wrong" : "";
+          ctl.appendChild(el("button", { class: cls, type: "button", html: t, disabled: !!a,
+            "aria-pressed": a && a.v === i ? "true" : "false", onclick: function () { svarPaa(i); } }));
+        });
+      }
+      gBox.appendChild(ctl);
+      if (!a) {
+        gBox.appendChild(el("div", { class: "sp-gjett-bar" }, [
+          el("button", { class: "btn sm sp-gjett-hopp", type: "button", text: "Hopp over", onclick: function () { svarPaa(null, true); } }),
+          el("span", { class: "small muted sp-gjett-las", text: multi ? "Kryss av alle som passer. «Neste» åpnes når du har svart eller hoppet over." : "«Neste» åpnes når du har svart eller hoppet over." })
+        ]));
+      } else {
+        if (a.ok) gBox.classList.add("is-right"); else if (!a.skip) gBox.classList.add("is-wrong");
+        var msg = a.skip ? "Hoppet over. Svaret er <b>" + fasitTekst(sp) + "</b>."
+          : a.ok ? "<b>Riktig!</b>" : "<b>Ikke helt.</b> Svaret er <b>" + fasitTekst(sp) + "</b>.";
+        var fx = sp.forklaring ? " " + IN.level.pick(sp.forklaring, scope.get()) : "";
+        fb.innerHTML = msg + fx + (annonser ? " Trykk «Neste» for å se steget." : "");
+      }
+      gBox.appendChild(fb);
+      if (IN.symbolTips) IN.symbolTips(gBox);
+    }
+    // Prøver man å gå videre mens spørsmålet står åpent: flytt fokus dit (og rull det fram)
+    function visSporsmal() {
+      lockHint.hidden = false;
+      var first = gBox.querySelector("button:not([disabled]), input:not([disabled])");
+      if (first) first.focus();
     }
 
     /* Fast høyde mens man stepper: scenen, forklaringen og kodelinja varierer fra steg til steg, og da
@@ -306,7 +434,11 @@
       idx = Math.max(0, Math.min(steps.length - 1, i));
       renderStep();
     }
-    function step(d) { stopPlay(); freshen(); if (idx + d >= 0 && idx + d < steps.length) { idx += d; renderStep(); } }
+    function step(d) {
+      stopPlay(); freshen();
+      if (d > 0 && locked()) { visSporsmal(); return; }
+      if (idx + d >= 0 && idx + d < steps.length) { idx += d; renderStep(); }
+    }
 
     function renderStep() {
       var s = steps[idx] || {};
@@ -323,7 +455,20 @@
       if (!measuring && atEnd && document.activeElement === bNext) bPrev.focus();
       if (!measuring && atStart && document.activeElement === bPrev && !atEnd) bNext.focus();
       bPrev.disabled = atStart;
+      if (measuring) { gBox.hidden = true; bNext.disabled = atEnd; return; }
+      paintGjett(false);
+      var lock = locked();
+      if (lock && (document.activeElement === bNext || document.activeElement === bPlay)) {
+        var first = gBox.querySelector("button, input");
+        if (first) first.focus({ preventScroll: true });
+      }
+      // «Neste» står aktiv også når den er låst: et trykk flytter fokus til spørsmålet (visSporsmal)
       bNext.disabled = atEnd;
+      bNext.classList.toggle("is-locked", lock);
+      bNext.setAttribute("aria-disabled", lock ? "true" : "false");
+      bPlay.disabled = lock;
+      lockHint.hidden = true;
+      gBox.classList.toggle("is-locked", lock);
       paintDock();
     }
     function paintExplain(s, kind) {
@@ -344,18 +489,18 @@
       if (timer) stopPlay();
       else {
         if (idx >= steps.length - 1) goto(0); else freshen();
+        if (locked()) { visSporsmal(); return; }
         timer = setInterval(function () {
-          if (idx >= steps.length - 1) { stopPlay(); return; }
+          if (idx >= steps.length - 1 || locked()) { stopPlay(); return; }
           idx++; renderStep();
+          if (locked()) stopPlay();   // autospill stopper ved et spørsmål
         }, speed);
-        bPlay.textContent = "❚❚ Pause";
-        bPlay.classList.remove("primary");
+        playLabel(true);
       }
     }
     function stopPlay() {
       if (timer) { clearInterval(timer); timer = null; }
-      bPlay.textContent = "▶ Spill av";
-      bPlay.classList.add("primary");
+      playLabel(false);
     }
 
     stage.addEventListener("keydown", function (e) {
@@ -397,7 +542,9 @@
 
     return {
       goto: goto, next: function () { step(1); }, prev: function () { step(-1); },
-      setInput: setInput, stabilize: stabilize, get steps() { return steps; }, get index() { return idx; }
+      setInput: setInput, stabilize: stabilize, get steps() { return steps; }, get index() { return idx; },
+      get locked() { return locked(); },
+      answer: function (v) { svarPaa(v); }, skip: function () { svarPaa(null, true); }
     };
   };
 })();

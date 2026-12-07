@@ -58,6 +58,7 @@
     { id: "sql-programmering", href: "08-sql-programmering.html",  label: "8 · Views & programmering",  ready: true },
     { id: "sikkerhet",         href: "09-sikkerhet.html",          label: "9 · Sikkerhet",            ready: true },
     { id: "indekser",          href: "10-indekser.html",           label: "10 · Indekser",  ready: true },
+    { id: "h2025",             href: "eksamen-h2025.html",         label: "Eksamen H2025",            ready: true },
     { id: "mock",              href: "mock.html",                  label: "Mock-eksamen",             ready: true }
   ];
 
@@ -548,6 +549,21 @@
     set: function (on) { IN.store.set(STRAKS_KEY, on ? "1" : "0"); straksEvent(on); }
   };
   window.addEventListener("storage", function (e) { if (e.key === STRAKS_KEY) straksEvent(e.newValue !== "0"); });
+
+  /* Tilbake-knappen (bfcache): siden vises fra minnet med brytere slik de sto da du gikk.
+     Har du endret tema, nivå eller «Vis svar med en gang» på en annen side, synkes de her. */
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    var th = IN.store.get("in-theme", null);
+    if (th && th !== currentTheme()) {
+      applyTheme(th);
+      var tb = document.querySelector(".theme-toggle");
+      if (tb) { tb.textContent = themeIcon(th); tb.setAttribute("aria-label", themeLabel(th)); }
+    }
+    var lv = IN.store.get("in-level", null);
+    if (lv && lv !== levelGet()) levelSet(lv);
+    straksEvent(IN.svarStraks.get());
+  });
   function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return (d.textContent || "").trim(); }
 
   /* ---------- Kildehenvisning på et punkt (sant/usant, flervalg) ----------
@@ -1070,6 +1086,8 @@
     });
     var curTab = order[0], resetOnOpen = false;
     function show(id, focus) {
+      // Dyplenke &vis=sensor til et kort uten sensorfane: vis Løsning i stedet for å gjøre ingenting.
+      if (id === "sensor" && !btns.sensor && btns.losning) id = "losning";
       if (!btns[id]) return false;
       resetOnOpen = false;
       curTab = id;
@@ -1085,6 +1103,8 @@
         catch (e) { panes[id].appendChild(el("p", { class: "muted small", text: "Kunne ikke vise denne delen." })); if (window.console) console.error(e); }
       }
       if (focus) btns[id].focus();
+      // Egenvurderingen vises når man har noe å vurdere seg mot: Løsning eller Sensorveiledning er åpnet
+      if ((id === "losning" || id === "sensor") && self && self._vis) self._vis();
       // Fanerada kan rulle sidelengs på mobil: hold valgt fane synlig
       if (bar.scrollWidth > bar.clientWidth) {
         var br = btns[id].getBoundingClientRect(), rr = bar.getBoundingClientRect();
@@ -1134,6 +1154,19 @@
           if (d.kjerne) p.appendChild(setContent(el("div", { class: "et-husk" }), htmlFromListish(d.kjerne, false)));
           if (d.tips) p.appendChild(setContent(el("div", { class: "et-husk" }), htmlFromListish(d.tips, false)));
         }
+        /* losViz: { fn: "ns.funksjon", tittel?, cfg? } monterer en interaktiv gjennomgang nederst i Løsning,
+           f.eks. en sql-motor-trace eller en FD-stegspiller, uten sidespesifikk kode. fn er en sti under IN
+           ("sqlMotor.trace" → IN.sqlMotor.trace) og kalles som fn(host, cfg, d). Finnes ikke funksjonen
+           (skriptet er ikke lastet på siden), hoppes gjennomgangen stille over. */
+        if (d.losViz) {
+          var lvFn = String(d.losViz.fn || "").split(".").reduce(function (o, k) { return o && o[k]; }, IN);
+          if (typeof lvFn === "function") {
+            p.appendChild(el("h4", { class: "et-h", text: d.losViz.tittel || "Steg for steg" }));
+            var lvHost = el("div", { class: "et-losviz" });
+            p.appendChild(lvHost);
+            try { lvFn(lvHost, d.losViz.cfg || {}, d); } catch (e) { if (window.console) console.error(e); }
+          }
+        }
       },
       sensor: function (p) { buildSensor(p, d, pf, type); }
     };
@@ -1144,6 +1177,7 @@
 
     // Bunnlinje: kilde til venstre, «Hvordan gikk det?» til høyre (lik i alle faner)
     var self = selfAssess(card, d, opts);
+    if (curTab === "losning" || curTab === "sensor") self._vis();
     body.appendChild(el("div", { class: "et-foot" }, [src.firstChild ? src : null, self]));
     card.appendChild(body);
     host.appendChild(card);
@@ -1328,7 +1362,7 @@
     var ours = el("div", { class: "et-pf-ours" });
     // Ingen overskrift «Vårt fullpoengssvar»: fanen heter «Løsning».
     if (type === "skjonn") ours.appendChild(el("p", { class: "et-pf-note", text: "Sensor vurderer denne oppgaven etter skjønn. Det finnes ikke ett fasitsvar, så dette er ett eksempel på et svar som dekker kriteriene." }));
-    if (type === "mock") ours.appendChild(el("p", { class: "et-pf-note", text: "Dette er en øvingsoppgave laget for guiden, ikke en eksamensoppgave. Svaret og poengfordelingen er vårt eget anslag, ikke en sensorveiledning." }));
+    if (type === "mock") ours.appendChild(el("p", { class: "et-pf-note", text: "Dette er en øvingsoppgave laget for guiden, ikke en eksamensoppgave. Svaret og poengfordelingen er et anslag, ikke en sensorveiledning." }));
     if (pf.intro) ours.appendChild(el("div", { class: "et-pf-intro", html: proseHTML(pf.intro) }));
     filterDeler(pf.svar, deler).forEach(function (sv) {
       var box = el("div", { class: "et-pf-del" });
@@ -1354,7 +1388,7 @@
     });
     if (pf.hvorfor) { var wh = el("div", { class: "et-pf-why" }); ours.appendChild(wh); IN.explain(wh, pf.hvorfor, { label: "Hvorfor dette gir full pott:", noSwitch: true }); }
     if (type === "mock" && pf.anslag) {
-      var an = el("div", { class: "et-pf-anslag" }, [el("div", { class: "et-pf-anslag-lbl", text: "Vårt anslag over poengfordelingen" })]);
+      var an = el("div", { class: "et-pf-anslag" }, [el("div", { class: "et-pf-anslag-lbl", text: "Et anslag over poengfordelingen" })]);
       var al = listOrText(pf.anslag); if (al) an.appendChild(al);
       ours.appendChild(an);
     }
@@ -1367,7 +1401,7 @@
     var y = examYear(d), nr = oppgNr(d);
     var src = sv.kilde || ("Kilde: sensorveiledning IN2090" + (y ? " " + y : "") + (nr ? ", oppgave " + nr : ""));
     host.appendChild(el("p", { class: "et-pf-src", text: src }));
-    host.appendChild(el("p", { class: "et-lead", text: "Ordrett fra sensorveiledningen. Fargemarkeringer (som blå tekst for riktig svar) og figurer kommer ikke med, så dem gjengir vi med vår egen merking. Vårt eget svar står under «Løsning»." }));
+    host.appendChild(el("p", { class: "et-lead", text: "Ordrett fra sensorveiledningen. Fargemarkeringer (som blå tekst for riktig svar) og figurer kommer ikke med, så dem gjengir vi med vår egen merking. Anbefalt løsning står under «Løsning»." }));
     var bq = el("blockquote", { class: "sensor" });
     function sensorPart(p) {
       var w = el("div", { class: "et-sv-del" });
@@ -1558,11 +1592,15 @@
     function key() { return cardKey(card, d, opts); }
     var bOk = el("button", { class: "btn sm et-self-ok", type: "button", text: "✓ Fikk det til" });
     var bOv = el("button", { class: "btn sm et-self-ov", type: "button", text: "↻ Må øve mer" });
+    /* «Hvordan gikk det?» er skjult til Løsning eller Sensorveiledning er åpnet, eller en vurdering er lagret */
+    var vist = false;
     function paint() {
       var r = IN.progress && IN.progress.get(key()), s = r && r.status;
       bOk.setAttribute("aria-pressed", s === "ok" ? "true" : "false");
       bOv.setAttribute("aria-pressed", s === "ovmer" ? "true" : "false");
+      wrap.hidden = !(vist || s === "ok" || s === "ovmer");
     }
+    wrap._vis = function () { if (!vist) { vist = true; paint(); } };
     function pick(s) {
       if (!IN.progress) return;
       var r = IN.progress.get(key());
@@ -1942,8 +1980,11 @@
   IN.stickyH = function (skip) {
     var h = 0;
     // Faste linjer: toppmenyen, nivålinja og sidelokale linjer merket med data-sticky (f.eks. crash-sidens fremdriftslinje)
+    // Når skip er oppgitt, teller vi bare linjer som står FØR skip i DOM-en. Ellers vil to faste linjer
+    // (f.eks. en sidelokal linje og .tabs) måle hverandre gjensidig og skli lenger og lenger nedover skjermen.
     [qs("#topnav"), qs("#levelbar")].concat(qsa("[data-sticky]")).forEach(function (n) {
       if (!n || n === skip) return;
+      if (skip && (skip.compareDocumentPosition(n) & 4)) return;
       var cs = getComputedStyle(n);
       if (cs.position === "sticky" || cs.position === "fixed") h = Math.max(h, (parseFloat(cs.top) || 0) + n.offsetHeight);
     });
@@ -2045,7 +2086,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261207f";
+  IN.VERSION = "20261207g";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;

@@ -566,6 +566,37 @@
     return found;
   }
 
+  /* «Gjett før neste steg» (07.12.2026): «Hvor mange rader gir neste operator?» på operatorstegene.
+     Lages fra stegdataene. Aldri på første steg, aldri to steg på rad, og ikke for ρ (endrer aldri antallet). */
+  var RA_HVORFOR = {
+    sel: "σ fjerner rader der betingelsen ikke stemmer, aldri kolonner.",
+    proj: "π fjerner kolonner, og rader som da blir like, telles bare én gang.",
+    "×": "× lager alle par: antall til venstre ganger antall til høyre.",
+    "⋈": "Naturlig join kobler rader med like verdier i kolonnene som heter det samme. Er det ingen slike kolonner, blir det alle par.",
+    "⋈θ": "Join med betingelse beholder parene der betingelsen stemmer.",
+    "∪": "Union tar med rader fra begge sider, men en rad som står på begge, telles én gang.",
+    "∩": "Snitt beholder radene som står på begge sider.",
+    "∖": "Differanse beholder radene til venstre som ikke står til høyre."
+  };
+  function raSpor(steg, prog) {
+    var sist = -9;
+    steg.forEach(function (s, i) {
+      delete s.spor;
+      if (i < 1 || i - sist < 2 || s.node < 0 || !s.out || !s.ins || !s.ins.length) return;
+      var n = stepNode(prog, s);
+      if (!n || n.t === "rel" || n.t === "ren") return;
+      var inn = s.ins.map(function (x) { return x.v.rows.length; });
+      s.spor = {
+        sporsmal: "Hvor mange rader gir <span class=\"mono\">" + short(n) + "</span>? Inn kommer " +
+          (inn.length > 1 ? plural(inn[0], "rad", "rader") + " fra venstre og " + inn[1] + " fra høyre." : plural(inn[0], "rad", "rader") + "."),
+        tall: true, fasit: s.out.rows.length,
+        forklaring: RA_HVORFOR[n.t === "bin" ? n.op : n.t] || ""
+      };
+      sist = i;
+    });
+    return steg;
+  }
+
   function renderProgram(host, prog, active) {
     var box = el("div", { class: "ra-prog mono", "aria-label": "Uttrykket" });
     prog.forEach(function (stm, i) {
@@ -613,6 +644,7 @@
       }
       errBox.hidden = true;
       clear(stageHost);
+      raSpor(res.steg, res.prog);
       player = IN.stepPlayer(stageHost, {
         generate: function () { return res.steg; },
         initial: [0],

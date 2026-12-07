@@ -293,7 +293,7 @@
     });
     return projected;
   }
-  F.project = function (attrs, fdl) { return projectFDs(attrs, F.split(fdl)); };
+  F.projectFDs = function (attrs, fdl) { return projectFDs(attrs, F.split(fdl)); };
 
   /* ================================================================
      5. BCNF-dekomposisjon (kursets algoritme)
@@ -638,6 +638,16 @@
      9. Demoer (DOM, bare i nettleseren)
      ================================================================ */
   var Demo = (IN.fdDemo = IN.fdDemo || {});
+  /* Valgfritt siste argument {preset:"navn", bare:true}: åpner spilleren på et bestemt eksempel
+     (bare = vis bare det eksempelet). Brukes av eksamen-h2025.html. */
+  function spMed(args, h, cfg) {
+    var o = args[args.length - 1];
+    if (o && typeof o === "object" && !o.nodeType && o.preset && cfg.presets && cfg.presets[o.preset]) {
+      cfg.initial = cfg.presets[o.preset];
+      if (o.bare) { var p = {}; p[o.preset] = cfg.presets[o.preset]; cfg.presets = p; cfg.customInput = false; }
+    }
+    return IN.stepPlayer(h, cfg);
+  }
   function E(tag, attrs, kids) { return IN.el(tag, attrs, kids); }
   function host(h) { return typeof h === "string" ? IN.qs(h) : h; }
   function errStage(st, msg) {
@@ -791,6 +801,23 @@
     return h && IN.pseudo && IN.pseudo.render ? IN.pseudo.render(h, ALGO[key]) : null;
   }
 
+  /* ---------- «Gjett før neste steg» (stepplayer spor) ----------
+     Spørsmålene lages fra stegdataene, ikke for hånd. medSpor går gjennom stegene og spør lag(steg, i, forrige, nr)
+     om et spor, men aldri på første steg (det vises aldri) og aldri to steg på rad, så det ikke blir slitsomt.
+     nr teller sporene som er lagt inn, så spørsmålstyper kan veksle. */
+  function medSpor(out, lag) {
+    var sist = -9, nr = 0;
+    for (var i = 1; i < out.length; i++) {
+      if (i - sist < 2 || out[i].error) continue;
+      var sp = lag(out[i], i, out[i - 1], nr);
+      if (sp) { out[i].spor = sp; sist = i; nr++; }
+    }
+    return out;
+  }
+  var JANEI = ["Ja", "Nei"];
+  function fdValg(f) { return "<span class=\"mono\">" + esc((f.id ? f.id + ": " : "") + fdText(f)) + "</span>"; }
+  function erSN(lhs, attrs, fdl) { return subset(attrs, F.closure(lhs, fdl).plus); }
+
   /* ---------- Tillukning ---------- */
   function closureSteps(cfg) {
     if (cfg.error) return [{ error: cfg.error }];
@@ -809,7 +836,23 @@
       text: tx[cl.steps.length + 1] || ("Ingen FD gir noe nytt. " + plusName(X) + " = " + setText(ferdig) + ". " +
         (sn ? "Det er alle attributtene, så " + setText(X) + " er en supernøkkel."
             : "Mangler " + minus(r.attrs, cl.plus).join(", ") + ", så " + setText(X) + " er ikke en supernøkkel.")) });
-    return out;
+    return medSpor(out, function (s, i, f) {
+      if (s.final) return {
+        sporsmal: "Når ingen FD gir noe mer: er <span class=\"mono\">" + esc(setText(X)) + "</span> en supernøkkel i " + esc(r.navn) + "?",
+        valg: JANEI, fasit: s.sn ? 0 : 1,
+        forklaring: esc(plusName(X) + " = " + setText(order(s.plus, r.attrs))) + (s.sn ? ", som er alle attributtene." : ". Det mangler " + esc(minus(r.attrs, s.plus).join(", ")) + ".") };
+      // Hvilke FD-er kan brukes nå? Valg: FD-ene som fortsatt kan gi noe nytt. Fasit: dem med hele venstresiden i X⁺.
+      var kand = r.fds.filter(function (fd) { return !subset(fd.rhs, f.plus); });
+      if (kand.length < 2) return null;
+      var fas = [];
+      kand.forEach(function (fd, j) { if (subset(fd.lhs, f.plus)) fas.push(j); });
+      var fd0 = r.fds[s.fired];
+      return {
+        sporsmal: "Nå er " + esc(plusName(X)) + " = <span class=\"mono\">" + esc(setText(f.plus)) + "</span>. Hvilke FD-er kan brukes nå? Kryss av alle der hele venstresiden er med.",
+        valg: kand.map(fdValg), fasit: fas,
+        forklaring: "Bare FD-er med hele venstresiden i " + esc(plusName(X)) + " kan brukes. Vi tar " + esc(fdText(fd0)) + ", som gir " + esc(s.nye.join(", ")) + "." +
+          (fas.length > 1 ? " De andre kommer vi til etterpå, rekkefølgen spiller ingen rolle." : "") };
+    });
   }
   F.closureSteps = closureSteps;
   function renderClosure(s, ctx) {
@@ -851,7 +894,7 @@
   Demo.tillukning = function (spHost, pcHost) {
     var pc = pseudoFor(pcHost, "tillukning");
     var B = EX.billett;
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "Billett: {scene, dato, sete}⁺": [{ rel: B, X: ["scene", "dato", "sete"], tekst: MD.tillEks1 }],
         "Billett: {konsert, kjøper}⁺": [{ rel: B, X: ["konsert", "kjøper"] }],
@@ -896,7 +939,7 @@
       });
       var last = cfg.md[cfg.md.length - 1];
       push({ type: "done", line: 11, tag: "Ferdig", text: last.tekst, na: order(flat(kn), r.attrs) });
-      return out;
+      return knSpor(out, r);
     }
     res.steps.forEach(function (s) {
       if (s.type === "klass") return;
@@ -921,7 +964,20 @@
         text: "Alle kombinasjoner er prøvd eller hoppet over. KN = " + esc(knList(kn)) + ". Nøkkelattributter: " + esc(listText(na)) +
           ". Ikke-nøkkelattributter: " + esc(listText(minus(r.attrs, na))) + "." });
     });
-    return out;
+    return knSpor(out, r);
+  }
+  function knSpor(out, r) {
+    return medSpor(out, function (s) {
+      if (s.type === "done") return {
+        sporsmal: "Alle kombinasjoner er prøvd eller hoppet over. Hvor mange kandidatnøkler har " + esc(r.navn) + "?",
+        tall: true, fasit: s.kn.length, forklaring: "KN = " + esc(knList(s.kn)) + "." };
+      if (s.type !== "test" || !s.plus) return null;
+      var sn = s.status === "KN";
+      return {
+        sporsmal: "Neste kandidat er <span class=\"mono\">X = " + esc(setText(s.X)) + "</span>. Er X en supernøkkel, altså er " + esc(plusName(s.X)) + " hele " + esc(r.navn) + "?",
+        valg: JANEI, fasit: sn ? 0 : 1,
+        forklaring: esc(plusName(s.X) + " = " + setText(s.plus)) + "." + (sn ? " Den inneholder ingen KN fra før, så X er også en KN." : " Det mangler " + esc(minus(r.attrs, s.plus).join(", ")) + ".") };
+    });
   }
   F.knSteps = knSteps;
   function grpEl(navn, a, cls) {
@@ -971,7 +1027,7 @@
   }
   Demo.kn = function (spHost, pcHost) {
     var pc = pseudoFor(pcHost, "kn");
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "A → B, B → A, AC → D, D → E": [{ rel: EX.knEks1, md: MD.knEks1 }],
         "Billett": [{ rel: EX.billett, md: MD.knBillett }],
@@ -1028,7 +1084,7 @@
     if (cfg.error) return [{ error: cfg.error }];
     var r = cfg.rel, res = F.nf(r.attrs, r.fds, { kn: cfg.kn }), out = [], reveal = res.rows.map(function () { return 0; });
     var md = cfg.md || {};
-    function push(s) { s.res = res; s.rel = r; s.reveal = reveal.slice(); out.push(s); }
+    function push(s) { s.res = res; s.rel = r; s.reveal = reveal.slice(); if (push.forste != null) { s.forste = true; push.forste = null; } out.push(s); }
     push({ cur: -1, line: 2, tag: "Forbered",
       text: (res.gitt ? "KN er oppgitt: " + esc(knList(res.kn)) + ". En venstreside er da SN når den inneholder en KN."
         : "Finn alle KN først (blokk 6): " + esc(knList(res.kn)) + ".") +
@@ -1040,6 +1096,7 @@
       var snTxt = res.gitt ? (w.sn ? side(w.X) + " inneholder en KN" : side(w.X) + " inneholder ingen KN")
         : plusName(w.X) + " = " + setText(w.plus);
       reveal[i] = 1;
+      push.forste = i;
       if (w.sn) { reveal[i] = 4; push({ cur: i, line: 4, tag: f, text: "Spørsmål 1: " + esc(snTxt) + ". Venstresiden er SN, så FD-en gir <b>BCNF</b>." + extra }); return; }
       push({ cur: i, line: 4, tag: f, text: "Spørsmål 1: " + esc(snTxt) + ". Ikke SN, så BCNF er brutt. Videre til spørsmål 2." });
       reveal[i] = 2;
@@ -1052,7 +1109,22 @@
     });
     push({ cur: res.svakest ? res.rows.indexOf(res.svakest) : -1, line: 8, final: true, tag: "Resultat",
       text: esc(r.navn) + " er på <b>" + res.nf + "</b>" + (res.svakest ? ", fordi " + esc(fdText(res.svakest.fd)) + " er den svakeste FD-en." : ": alle FD-ene har SN på venstresiden.") });
-    return out;
+    var NFV = ["BCNF", "3NF", "2NF", "1NF"];
+    return medSpor(out, function (s) {
+      if (s.final) return NFV.indexOf(res.nf) < 0 ? null : {
+        sporsmal: "Alle FD-ene er sjekket. Hvilken normalform er hele " + esc(r.navn) + " på?",
+        valg: NFV, fasit: NFV.indexOf(res.nf), forklaring: "Relasjonen er ikke sterkere enn den svakeste FD-en." };
+      if (!s.forste) return null;
+      var w = res.rows[s.cur];
+      if (!w || NFV.indexOf(w.nf) < 0) return null;
+      var hvorfor = w.sn ? esc(side(w.X)) + " er en supernøkkel."
+        : w.nokkel ? esc(side(w.X)) + " er ikke SN, men " + esc(w.A) + " er et nøkkelattributt."
+        : w.del ? esc(side(w.X)) + " er en ekte del av KN-en " + esc(setText(w.delKN)) + ", og " + esc(w.A) + " er ikke nøkkelattributt."
+        : esc(side(w.X)) + " er ikke SN, " + esc(w.A) + " er ikke nøkkelattributt, og " + esc(side(w.X)) + " er ikke en ekte del av noen KN.";
+      return {
+        sporsmal: "Neste FD er <span class=\"mono\">" + esc(fdText(w.fd)) + "</span>. Hvilken normalform tillater den?",
+        valg: NFV, fasit: NFV.indexOf(w.nf), forklaring: hvorfor + " Stegene under går gjennom de tre spørsmålene." };
+    });
   }
   F.nfSteps = nfSteps;
   function renderNF(s, ctx) {
@@ -1088,7 +1160,7 @@
   }
   Demo.nf = function (spHost, pcHost) {
     var pc = pseudoFor(pcHost, "nf");
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "Billett": [{ rel: EX.billett, md: MD.nfBillett }],
         "Bokstaver (alle fire nivåer)": [{ rel: EX.tillEks2 }],
@@ -1108,7 +1180,7 @@
   };
   /* Hele relasjonens NF (fane nf-relasjon): samme spiller, andre eksempler, uten pseudokode. */
   Demo.nfRelasjon = function (spHost) {
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "AB → C, C → A, B → D": [{ rel: EX.relEks1 }],
         "Før: AB → C, C → D": [{ rel: EX.relEks2 }],
@@ -1129,6 +1201,9 @@
     if (cfg.error) return [{ error: cfg.error }];
     var r = cfg.rel, opts = { prefix: cfg.prefix, navn: cfg.navn, velg: cfg.velg ? { "": cfg.velg } : null };
     var res = F.bcnf(r.navn, r.attrs, r.fds, opts), tx = cfg.tekst || [], out = [];
+    // Startsteg (lagt til 07.12.2026, så rotnoden også kan ha et «gjett før neste»-spørsmål)
+    out.push({ res: res, rel: r, cur: -1, line: 1, tag: "Start",
+      text: "Vi starter med " + esc(relText(r.navn, r.attrs)) + ". Finn KN-ene og sjekk om hver FD har en supernøkkel på venstresiden." });
     res.nodes.forEach(function (n, i) {
       var t = tx[i];
       if (!t) {
@@ -1146,12 +1221,45 @@
       var derived = n.fds.filter(function (f) { return f.derived; });
       if (derived.length) t += " Utledede FD-er i denne delrelasjonen: " + esc(grouped(derived)) + ". De følger av de opprinnelige FD-ene.";
       if (!n.projOK) t += " <b>Kontrollavvik i " + esc(n.navn) + ": ikke bruk resultatet som fasit.</b>";
-      out.push({ res: res, rel: r, cur: i, line: n.children.length ? 5 : 2, tag: n.navn + (n.children.length ? ": dekomponer" : ": BCNF"), text: t });
+      out.push({ res: res, rel: r, cur: i, node: n, line: n.children.length ? 5 : 2, tag: n.navn + (n.children.length ? ": dekomponer" : ": BCNF"), text: t });
     });
     out.push({ res: res, rel: r, cur: res.nodes.length, final: true, line: 7, tag: "Resultat",
       text: tx[res.nodes.length] || (res.root.children.length ? esc(res.resultat) + ". Hvert steg er tapsfritt etter Fagins teorem: Y er felles og bestemmer hele S₁."
         : esc(r.navn) + " er allerede på BCNF, så ingen dekomposisjon trengs.") });
-    return out;
+    var dek = { n: 0 };
+    return medSpor(out, function (s) { return s.node ? bcnfSpor(s.node, dek) : null; });
+  }
+  function bcnfSpor(n, dek) {
+    var rel = "<span class=\"mono\">" + esc(relText(n.navn, n.attrs)) + "</span>";
+    function del(a) { return "<span class=\"mono\">" + esc(n.attrs.filter(function (x) { return has(a, x); }).join(", ")) + "</span>"; }
+    // Annenhver node som dekomponeres: hva blir S₁ og S₂? (de andre: hvilke FD-er bryter BCNF?)
+    if (n.children.length && dek.n++ % 2 === 1) {
+      var Y = n.Y, Yp = n.Yplus, A = minus(n.valgt.rhs, Y);
+      var riktig = [Yp, union(Y, minus(n.attrs, Yp))];
+      var alt = [riktig, [union(Y, A), minus(n.attrs, A)], [Yp, minus(n.attrs, Yp)], [union(Y, A), union(Y, minus(n.attrs, union(Y, A)))]];
+      var sett = {}, valg = [];
+      alt.forEach(function (p, j) {
+        var t = "S₁(" + del(p[0]) + ") og S₂(" + del(p[1]) + ")";
+        if (!p[1].length || sett[t]) return;
+        sett[t] = 1; valg.push({ t: t, ok: j === 0 });
+      });
+      if (valg.length < 2) return null;
+      var rot = n.idx % valg.length;   // fast, men ikke alltid først
+      valg = valg.slice(rot).concat(valg.slice(0, rot));
+      return {
+        sporsmal: "I " + rel + " velger vi <span class=\"mono\">" + esc(fdText(n.valgt)) + "</span>, som bryter BCNF. Hva blir S₁ og S₂?",
+        valg: valg.map(function (v) { return v.t; }), fasit: valg.map(function (v) { return v.ok; }).indexOf(true),
+        forklaring: esc(plusName(Y)) + " = " + esc(setText(Yp)) + ". S₁ får hele tillukningen, S₂ får " + esc(side(Y)) + " pluss alt som ikke er i " + esc(plusName(Y)) + ". Da er " + esc(side(Y)) + " felles, og splitten er tapsfri." };
+    }
+    if (!n.fds.length) return null;
+    var fds = n.fds, fas = [];
+    fds.forEach(function (fd, j) { if (!erSN(fd.lhs, n.attrs, fds)) fas.push(j); });
+    var ingen = fds.length;
+    return {
+      sporsmal: "Nå sjekker vi " + rel + ". Hvilke FD-er bryter BCNF her? Kryss av alle, eller «ingen».",
+      valg: fds.map(fdValg).concat(["Ingen, " + esc(n.navn) + " er på BCNF"]), fasit: fas.length ? fas : [ingen],
+      forklaring: "KN i " + esc(n.navn) + ": " + esc(knList(n.kn)) + ". En FD bryter BCNF når venstresiden ikke er en supernøkkel." +
+        (fas.length > 1 ? " Flere bryter, og algoritmen velger én av dem. Alle valg gir et riktig svar." : "") };
   }
   F.bcnfSteps = bcnfSteps;
   function renderBCNF(s, ctx) {
@@ -1185,7 +1293,7 @@
   }
   Demo.bcnf = function (spHost, pcHost) {
     var pc = pseudoFor(pcHost, "bcnf");
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "A → B, B → C, D → E, AD → F": [{ rel: EX.bcnfEks1, tekst: MD.bcnfEks1 }],
         "Billett": [{ rel: EX.billett, navn: EX.billettNavn, tekst: MD.bcnfBillett }],
@@ -1255,12 +1363,25 @@
       });
     }
     out.push(instSummary(r, cfg.inst, cols));
-    return out;
+    // Startsteg med den første instansen uten merker (07.12.2026), så første FD også kan gjettes
+    if (out[0] && out[0].rows) out.unshift({ start: true, navn: out[0].navn, cols: out[0].cols, rows: out[0].rows, tag: "Start",
+      text: "En FD X → Y er brutt når to rader har lik X, men ulik Y. Vi tar én FD om gangen og ser etter slike par." });
+    return medSpor(out, function (s, i, f) {
+      if (!s.fd || f.rows !== s.rows) return null;   // spør bare når tabellen allerede står på skjermen
+      return {
+        sporsmal: "Bryter " + esc("instans " + s.navn.replace(/^Instans /i, "")) + " FD-en <span class=\"mono\">" + esc(fdText(s.fd)) + "</span>? Se etter to rader med lik " + esc(side(s.fd.lhs)) + " og ulik " + esc(side(s.fd.rhs)) + ".",
+        valg: JANEI, fasit: s.ok ? 1 : 0 };
+    });
   }
   F.instSteps = instSteps;
   function renderInst(s, ctx) {
     var st = ctx.stage; IN.clear(st);
     var box = E("div", { class: "fdv fdv-inst" });
+    if (s.start) {
+      box.appendChild(E("p", { class: "fdv-now" }, [E("b", { text: s.navn })]));
+      IN.vizTable(box, { kolonner: s.cols, rader: s.rows }, { compact: true });
+      st.appendChild(box); return;
+    }
     if (s.summary) {
       var tb = E("tbody");
       s.summary.forEach(function (x) {
@@ -1279,7 +1400,7 @@
   }
   Demo.instans = function (spHost) {
     var h25 = mkRel("R", "ABCD", ["A → B", "B → C"]);
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "Vakt (eksempel A)": [{ rel: EX.vakt, inst: VAKT_INST, md: VAKT_MD }],
         "Vakt (alle FD-er)": [{ rel: EX.vakt, inst: VAKT_INST }],
@@ -1326,7 +1447,7 @@
     st.appendChild(box);
   }
   Demo.fyll = function (spHost) {
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       presets: {
         "Eksempel B": [{ rel: EX.fyllB, rows: FYLL.B, tekst: [
           "R(A, B, C, D, E) med AB → C, C → D, D → A og E → B. E står ikke på noen høyreside, så E kan aldri fylles inn fra FD-ene.",
@@ -1404,7 +1525,7 @@
   }
   F.tapsSteps = tapsSteps;
   Demo.tapsfri = function (spHost) {
-    return IN.stepPlayer(host(spHost), {
+    return spMed(arguments, host(spHost), {
       initial: [1], customInput: false,
       generate: function () { return tapsSteps(); },
       render: function (s, ctx) {

@@ -1809,7 +1809,15 @@
     (skjema.tabeller || []).forEach(function (t) {
       var r = null;
       if (rader) { r = rader[t.navn]; if (!r) Object.keys(rader).forEach(function (k) { if (!r && fold(k) === fold(t.navn)) r = rader[k]; }); }
-      if (!r && t.eksempel) r = t.eksempel.rader;
+      if (!r && t.eksempel) {
+        r = t.eksempel.rader;
+        /* Eksempeltabellen kan ha kolonnene i en annen rekkefølge enn skjemaet (H2025 medlem): ordne etter navn. */
+        var ek = (t.eksempel.kolonner || []).map(function (c) { return String(c).toLowerCase(); });
+        var idx = t.kolonner.map(function (c) { return ek.indexOf(String(c.navn).toLowerCase()); });
+        if (ek.length === t.kolonner.length && idx.every(function (j) { return j >= 0; }) && idx.some(function (j, i) { return j !== i; })) {
+          r = r.map(function (x) { return idx.map(function (j) { return x[j]; }); });
+        }
+      }
       db.tabeller[String(t.navn).toLowerCase()] = { kolonner: t.kolonner.map(function (c) { return { navn: String(c.navn).toLowerCase(), type: c.type, pk: !!c.pk, fk: c.fk || null }; }), rader: (r || []).map(function (x) { return x.slice(); }) };
     });
     return db;

@@ -384,6 +384,9 @@ th.has-tip { text-decoration: underline dotted; text-underline-offset: 3px;
 .et-src { min-width: 0; flex: 1 1 18rem; }
 .et-src > * + * { margin-top: .15rem; }
 .et-foot .et-self { margin: 0; padding: 0; border: 0; }
+/* «Hvordan gikk det?» er skjult til Løsning eller Sensor er åpnet; bunnlinja forsvinner når den er tom */
+.et-self[hidden] { display: none; }
+.et-foot:not(:has(> :not([hidden]))) { display: none; }
 
 @media (max-width: 560px) {
   .et-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "meta status chev" "title title title"; padding: .6rem .7rem; }
@@ -634,6 +637,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Bøttedemoer: høye stabler skal ikke klippes – scenen vokser ved behov */
 .sp-stage:has(.bk) { height: auto; min-height: 300px; }
 .sp-controls { display: flex; flex-wrap: wrap; gap: var(--d-sm); align-items: center; margin: .7rem 0 .4rem; }
+/* «Neste →» er hovedknappen; «▶ Spill av» er sekundær og bare ikon på smal skjerm */
+.sp-controls .sp-play { min-width: 2.75rem; }
+@media (max-width: 560px) { .sp-controls .sp-play-tx { display: none; } }
 .sp-counter { color: var(--color-on-surface-variant); font-size: var(--text-sm); font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
 .sp-explain {
   border-left: 3px solid var(--color-primary); padding: .1rem 0 .1rem .7rem; margin-top: .5rem; min-height: 2.6em;
@@ -2207,7 +2213,8 @@ blockquote.sensor .et-sv-krit, blockquote.sensor .et-sv-fasit + .et-sv-fasit { m
 .vl-n, .vl-v { font-family: var(--font-mono); }
 .vl-v { font-weight: 600; color: var(--color-on-surface); }
 .vl-item.is-changed .vl-v {
-  font-weight: 800; text-decoration: underline 2px color-mix(in srgb, var(--color-primary) 65%, transparent); text-underline-offset: 2px;
+  /* Ikke fetere enn ellers: bredere tekst bryter linja annerledes. Understrek og farge markerer endringen. */
+  color: var(--color-primary); text-decoration: underline 2px color-mix(in srgb, var(--color-primary) 65%, transparent); text-underline-offset: 2px;
 }
 .vl-dot {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .25rem;
@@ -2704,3 +2711,33 @@ h4 > .tag, h3 > .tag, summary > .tag { vertical-align: .15em; margin-left: .35re
 .fig-inline .fig-tabeller figure.rel { margin: 0; }
 .fig-inline figcaption { margin-top: 6px; }
 .fig-inline pre.et-skjema { margin: 8px 0 0; }
+
+/* «Gjett før neste steg» i stegspilleren (fra IN2120 viz.css, 07.12.2026). Spørsmålet står under forklaringen;
+   «Neste» er låst (dempet) til studenten svarer eller hopper over. */
+.sp-gjett-tog { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 var(--d-xs); cursor: pointer; color: var(--muted); align-self: flex-start; }
+.sp-gjett-tog[hidden] { display: none; }
+.sp-gjett-tog input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.stepplayer.sp-navtopp > .sp-gjett-tog { order: 0; }
+.stepplayer.sp-navtopp > .sp-lashint { order: 2; }
+.sp-lashint { margin: 0 0 .4rem; color: var(--color-on-surface-variant); font-style: italic; }
+.sp-lashint[hidden] { display: none; }
+.sp-controls .sp-next.is-locked { opacity: .55; }
+.sp-gjett { margin: var(--d-sm) 0; padding: 8px 10px 8px var(--d-card); border-left: 3px solid var(--color-on-tone-info);
+  background: color-mix(in srgb, var(--color-tone-info) 45%, transparent); border-radius: 0 var(--radius) var(--radius) 0; }
+.sp-gjett[hidden] { display: none; }
+.sp-gjett.is-locked { border-left-color: var(--color-primary); }
+.sp-gjett.is-right { border-left-color: var(--color-on-tone-ok); background: color-mix(in srgb, var(--color-tone-ok) 45%, transparent); }
+.sp-gjett.is-wrong { border-left-color: var(--color-on-tone-danger); background: color-mix(in srgb, var(--color-tone-danger) 35%, transparent); }
+.sp-gjett .tagline { display: block; margin-bottom: 2px; font-size: var(--text-xs, .75rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-on-surface-variant); }
+.sp-gjett-q { margin: 0 0 6px; }
+.sp-gjett-q > :first-child { margin-top: 0; }
+.sp-gjett-q > :last-child { margin-bottom: 0; }
+.sp-gjett-valg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp-gjett-btn.is-right, .sp-gjett-opt.is-right { border-color: var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.sp-gjett-btn.is-wrong, .sp-gjett-opt.is-wrong { border-color: var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+.sp-gjett-btn:disabled { opacity: 1; cursor: default; }
+.sp-gjett-opt { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); cursor: pointer; background: var(--color-surface); }
+.sp-gjett-tall { font: inherit; font-size: var(--text-sm); font-family: var(--font-mono); width: 6em; padding: 3px 6px; border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-container-lowest, var(--color-surface)); color: var(--color-on-surface); }
+.sp-gjett-bar { display: flex; flex-wrap: wrap; gap: var(--d-sm); align-items: center; margin-top: 6px; }
+.sp-gjett-fb:empty { display: none; }
+.sp-gjett-fb { margin-top: 6px; font-size: var(--text-sm); }

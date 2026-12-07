@@ -7,61 +7,10 @@
   <title>Blokk 3 · Relasjonsalgebra · IN2090</title>
   <meta name="description" content="Relasjonsalgebra i IN2090: π, σ, ρ, kryssprodukt, join med betingelse og naturlig join, union, snitt og differanse, navngitte resultater og RA-trær. Med stegvis evaluering av uttrykkstrær, fellen med naturlig join, oversettelse mellom SQL og RA, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207f">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207f">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207f">
-  <style>
-    /* Blokk 3 · relasjonsalgebra (sidens egen stil) */
-    .ra-ops { width: 100%; }
-    .ra-ops td:first-child { font-size: 1.15rem; white-space: nowrap; }
-    .ra-presets { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .3rem 0 .6rem; }
-    .ra-presets .lbl { margin-right: .2rem; }
-    .ra-presets .btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
-    .ra-edit { margin: .2rem 0 .6rem; }
-    .ra-input { display: block; width: 100%; box-sizing: border-box; font-size: 15px; padding: .45rem .6rem; border-radius: 8px;
-      border: 1px solid var(--color-outline); background: var(--color-surface-container-lowest); color: var(--color-on-surface); resize: vertical; min-height: 2.6rem; }
-    .ra-input:focus { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-    .ra-edit-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .4rem; }
-    .ra-symbar { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .35rem; }
-    .ra-sym { min-width: 2.1rem; font-size: 15px; padding-left: .35rem; padding-right: .35rem; }
-    .ra-err { background: var(--color-tone-danger); color: var(--color-on-tone-danger); border-radius: 8px; padding: .45rem .7rem; margin: .4rem 0; }
-    .ra-ok { background: var(--color-tone-ok); color: var(--color-on-tone-ok); border-radius: 8px; padding: .45rem .7rem; margin: .4rem 0; }
-    .ra-bad { background: var(--color-tone-warn); color: var(--color-on-tone-warn); border-radius: 8px; padding: .45rem .7rem; margin: .4rem 0; }
-    .ra-prog { background: var(--color-surface-container-low); border: 1px solid var(--color-outline-variant); border-radius: 8px; padding: .35rem .6rem; margin-bottom: .5rem; font-size: 14px; overflow-wrap: anywhere; }
-    .ra-prog-line { padding: .1rem .3rem; border-radius: 5px; }
-    .ra-prog-line.on { background: var(--color-primary-container); color: var(--color-on-primary-container); }
-    .ra-tree-scroll { overflow-x: auto; max-width: 100%; margin: .2rem 0 .4rem; }
-    .ra-tree { position: relative; margin: 0 auto; }
-    .ra-tree svg { position: absolute; left: 0; top: 0; }
-    .ra-edge { stroke: var(--color-outline); stroke-width: 1.5; stroke-dasharray: 4 3; }
-    .ra-edge.done { stroke: var(--color-primary); stroke-dasharray: none; stroke-width: 2; }
-    .ra-node { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-mono); font-size: 14px; line-height: 1.25;
-      padding: .2rem .5rem; border-radius: 8px; border: 1.5px dashed var(--color-outline); background: var(--color-surface-container-lowest);
-      color: var(--color-on-surface-variant); text-align: center; white-space: normal; overflow-wrap: anywhere; z-index: 1; width: max-content; box-sizing: border-box; }
-    .ra-stage { flex: 1 1 100%; width: 100%; min-width: 0; }
-    .sp-stage:has(> .ra-stage) { display: block; height: auto; min-height: 240px; overflow: visible; padding: var(--d-sm); }
-    .ra-stage .rel-row { align-items: flex-start; }
-    button.ra-node { cursor: pointer; }
-    .ra-node.leaf { border-style: solid; border-color: var(--color-outline-variant); background: var(--color-surface-container-high); color: var(--color-on-surface); font-weight: 600; }
-    .ra-node.done { border-style: solid; border-color: var(--color-primary); color: var(--color-on-surface); }
-    .ra-node.active { border: 2px solid var(--color-primary); background: var(--color-primary-container); color: var(--color-on-primary-container); font-weight: 700; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent); }
-    .ra-node sub { font-size: 78%; }
-    .ra-tabs { margin-top: .3rem; }
-    .ra-out .rel-name { color: var(--color-primary); }
-    .ra-mini { margin: .5rem 0 1rem; }
-    .ra-mini-expr { background: var(--color-surface-container-low); border-left: 3px solid var(--color-primary); padding: .35rem .6rem; border-radius: 0 6px 6px 0; font-size: 15px; overflow-wrap: anywhere; }
-    .ra-arrow { align-self: center; font-size: 1.4rem; color: var(--color-on-surface-variant); padding: 0 .2rem; }
-    .ra-mini-note { margin-top: .2rem; }
-    .ra-ov { margin: .8rem 0; }
-    .ra-ov-h { margin: 0 0 .3rem; }
-    .ra-ov .tag { font-size: 12px; font-weight: 500; }
-    .ra-trees { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-    .ra-trees > figure { margin: 0; min-width: 0; max-width: 100%; }
-    .ra-trees figcaption { font-size: 13px; color: var(--color-on-surface-variant); }
-    .ra-sqlra { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; align-items: start; }
-    .ra-sqlra > * { min-width: 0; }
-    @media (max-width: 760px) { .ra-sqlra { grid-template-columns: 1fr; } }
-  </style>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207g">
+  <link rel="stylesheet" href="assets/css/blokk-ra.css?v=20261207g">
 </head>
 <body data-page="relasjonsalgebra">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -348,28 +297,28 @@
 
   <footer class="footer">IN2090-guide · Blokk 3 · Relasjonsalgebra · <a href="04-sql.html">Neste: blokk 4, SQL</a></footer>
 
-  <script src="assets/js/core.js?v=20261207f"></script>
-  <script src="assets/js/helhet.js?v=20261207f"></script>
-  <script src="assets/js/symboler.js?v=20261207f"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207f"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207f"></script>
-  <script src="assets/js/sql-lang.js?v=20261207f"></script>
-  <script src="assets/js/pseudocode.js?v=20261207f"></script>
-  <script src="assets/js/stepplayer.js?v=20261207f"></script>
-  <script src="assets/js/viz-relation.js?v=20261207f"></script>
-  <script src="assets/js/viz-er.js?v=20261207f"></script>
-  <script src="assets/js/fig/03-relasjonsalgebra.js?v=20261207f"></script>
-  <script src="assets/js/data-ra.js?v=20261207f"></script>
-  <script src="assets/js/side-ra.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207f"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207f"></script>
-  <script src="assets/js/bank.js?v=20261207f"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207f"></script>
+  <script src="assets/js/core.js?v=20261207g"></script>
+  <script src="assets/js/helhet.js?v=20261207g"></script>
+  <script src="assets/js/symboler.js?v=20261207g"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207g"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207g"></script>
+  <script src="assets/js/sql-lang.js?v=20261207g"></script>
+  <script src="assets/js/pseudocode.js?v=20261207g"></script>
+  <script src="assets/js/stepplayer.js?v=20261207g"></script>
+  <script src="assets/js/viz-relation.js?v=20261207g"></script>
+  <script src="assets/js/viz-er.js?v=20261207g"></script>
+  <script src="assets/js/fig/03-relasjonsalgebra.js?v=20261207g"></script>
+  <script src="assets/js/data-ra.js?v=20261207g"></script>
+  <script src="assets/js/side-ra.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207g"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207g"></script>
+  <script src="assets/js/bank.js?v=20261207g"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207g"></script>
   <script>
   (function () {
     "use strict";
