@@ -193,7 +193,7 @@
         ledd: [ { entitet: "SCENE", kard: "1", total: false },
                 { entitet: "KONSERT", kard: "N", total: true } ], attr: [] }
     ],
-    merknad: "SPILLER er M:N med Honorar på romben. OPPVARMING er rekursiv M:N med rollenavn. KONSERT er svak, så FN-en til den blir sammensatt."
+    merknad: "SPILLER er M:N med Honorar på romben. OPPVARMING er rekursiv M:N med rollenavn (guidens tillegg: forelesningene viser ikke rekursive relasjoner). KONSERT er svak, så FN-en til den blir sammensatt."
   };
 
   var FIG_FLERVERDI = {
@@ -515,7 +515,7 @@
       hl: { e: ["KONSERT", "PÅ", "SCENE"], a: ["Start"], drop: ["Varighet"] }, add: F.konsert,
       text: t("Klokkeslettet til en konsert er bare unikt på én scene. Derfor skriver vi både scenen og starttiden på konsertarket. Scenen peker tilbake til scenearket. Den doble romben PÅ er da ferdig, den trenger ikke eget ark.",
               "<span class=\"mono\">Konsert(Scene, Start, Slutt)</span>: PN = PN-en til den identifiserende entiteten (Scene) + den svake nøkkelen (Start). Scene er også FN til Scene(Navn). Den identifiserende relasjonen PÅ er dermed realisert og får ingen egen tabell. Varighet er utledbar og droppes.",
-              "Start er ikke unik alene, så den må kombineres med PN-en til den identifiserende entiteten for å bli en KN. FN-en blir aldri NULL, fordi en svak entitet alltid har nøyaktig én identifiserende entitet. Å realisere PÅ en gang til, som egen tabell eller ekstra FN, gir trekk (−2 i H2019, −0,5 i H2020).") },
+              "Start er ikke unik alene, så den må kombineres med PN-en til den identifiserende entiteten for å bli en KN. FN-en blir aldri NULL, fordi den svake entiteten gjennom hver identifiserende relasjon er knyttet til nøyaktig én identifiserende entitet. Å realisere PÅ en gang til, som egen tabell eller ekstra FN, gir trekk (−2 i H2019, −0,5 i H2020).") },
     { regel: "1:1", line: 12, tag: "SJEF",
       hl: { e: ["SJEF", "SCENE", "FRIVILLIG"] }, set: F.scene, nye: ["Sjef"],
       text: t("Hver scene har nøyaktig én sjef, men de fleste frivillige er ikke sjef. Skriver vi sjefen på scenearket, blir alle rutene fylt. Skriver vi scenen på frivilligarket, blir mange ruter tomme.",

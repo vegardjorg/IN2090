@@ -140,7 +140,7 @@
         rader: [["Peer Gynt", 1867, "finnes fra før"], ["Peer Gynt", 1867, "avviser"], ["Peer Gynt", 1876, "godtar"], ["Notatbok", null, "godtar"], ["Notatbok", null, "godtar"]],
         marks: { rader: { 1: "drop", 2: "new", 3: "new", 4: "new" } } }
     ],
-    merknad: "Skranken ser på paret. Bare et par som er helt likt et annet, avvises. To par med NULL regnes ikke som like."
+    merknad: "Skranken ser på paret. Bare et par som er helt likt et annet, avvises. To par med NULL regnes ikke som like. (Det er PostgreSQL-regelen; lysarkene sier ikke noe om NULL i UNIQUE.)"
   };
 
   /* ---- Endring: transaksjon som rulles tilbake ---- */

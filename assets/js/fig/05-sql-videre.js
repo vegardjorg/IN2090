@@ -152,6 +152,6 @@
         rader: [["Ada", "TRUE", "TRUE", "TRUE"], ["Bo", "FALSE", "FALSE", "FALSE"], ["Cato", "TRUE", "FALSE", "FALSE"], ["Dina", "FALSE", "FALSE", "FALSE"], ["Ibsen", "FALSE", "FALSE", "FALSE"]],
         marks: { rader: { 0: "keep" }, celler: { "2,2": "hit" } } }
     ],
-    merknad: "Den ytre delspørringen leter etter en Ibsen-bok som låneren ikke har lånt, altså en bok der den indre NOT EXISTS ikke finner noe lån. For Cato finnes Peer Gynt, så Cato faller ut. Bare for Ada finnes ingen slik bok."
+    merknad: "Den ytre delspørringen leter etter en Ibsen-bok som låneren ikke har lånt, altså en bok der den indre delspørringen ikke finner noe lån, så den indre NOT EXISTS blir TRUE. For Cato finnes Peer Gynt, så Cato faller ut. Bare for Ada finnes ingen slik bok."
   };
 })();

@@ -21,7 +21,7 @@
         rader: [[1, "FROM"], [2, "WHERE"], [3, "GROUP BY"], [4, "HAVING"], [5, "SELECT"], [6, "ORDER BY"]],
         marks: { rader: { 4: "hit" } } }
     ],
-    merknad: "SELECT skrives først, men utføres etter FROM, WHERE, GROUP BY og HAVING. Et AS-navn fra SELECT finnes derfor i ORDER BY, men ikke i WHERE eller HAVING."
+    merknad: "SELECT skrives først, men utføres etter FROM, WHERE, GROUP BY og HAVING. Et AS-navn fra SELECT finnes derfor i ORDER BY, men ikke i WHERE eller HAVING. (Forenklet, uten DISTINCT og LIMIT. Lysarkene viser skriverekkefølgen; evalueringsrekkefølgen er vår oppsummering.)"
   };
 
   /* ---- Begrepslista: indre og ytre join ---- */

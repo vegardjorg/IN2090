@@ -59,6 +59,6 @@
         rader: [["drikke", 25, "vnr 9"], ["drikke", 30, "vnr 2"], ["drikke", 45, "vnr 1"], ["meieri", 20, "vnr 4"], ["meieri", 60, "vnr 7"], ["meieri", 90, "vnr 6"]],
         marks: { rader: { 0: "grp1", 1: "grp1", 2: "grp1", 3: "grp2", 4: "grp2", 5: "grp2" } } }
     ],
-    merknad: "Én indeks der hver oppføring er et par av verdier. I et B-tre ligger parene sortert: først på kategori, så på pris innenfor hver kategori. (Kategoriene er laget for eksempelet.)"
+    merknad: "Én indeks der hver oppføring er et par av verdier. I et B-tre ligger parene sortert: først på kategori, så på pris innenfor hver kategori. (Kategoriene er laget for eksempelet. Forelesningen sier bare at indeksen er over begge kolonnene samtidig.)"
   };
 })();

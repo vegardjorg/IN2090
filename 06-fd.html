@@ -7,11 +7,11 @@
   <title>Blokk 6 · FD · IN2090</title>
   <meta name="description" content="Funksjonelle avhengigheter i IN2090: hva en FD er, instanser som bryter FD-er, tillukning X⁺, supernøkkel, kandidatnøkkel og nøkkelattributt, og kursets metode for å finne alle kandidatnøkler – med stegspillere, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
-  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207f">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207f">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207f">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207f">
+  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207f">
 </head>
 <body data-page="fd">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -189,7 +189,7 @@
         <details class="grense"><summary>Hvorfor er <span class="mono">B⁺ = {B}</span> og ikke <span class="mono">{B, C, …}</span>?</summary>
           <p><span class="mono">AB → C</span> krever <i>både</i> A og B. Én av dem er ikke nok. Det er den vanligste feilen i tillukning.</p></details>
         <details class="grense"><summary>Hvorfor fortsette etter første runde?</summary>
-          <p>Nye attributter kan åpne FD-er du allerede har gått forbi. I <span class="mono">(AC)⁺</span> hopper du over <span class="mono">AB → C</span> i første omgang, fordi B mangler. B kommer først etter <span class="mono">C → D</span> og <span class="mono">D → B</span>, og da må <span class="mono">AB → C</span> sjekkes igjen. Her gir den ikke noe nytt, men det vet du bare ved å ta en runde til. Stopp først når en hel runde ikke gir noe.</p></details>
+          <p>Nye attributter kan åpne FD-er du allerede har gått forbi. I <span class="mono">(AD)⁺</span> hopper du over <span class="mono">AB → C</span> i første runde, fordi B mangler. Senere i samme runde gir <span class="mono">D → B</span> deg B, og først i andre runde gir <span class="mono">AB → C</span> deg C. Stopp når en hel runde ikke gir noe nytt (eller når X⁺ er hele R).</p></details>
         <details class="grense"><summary>Hvorfor står X selv i X⁺?</summary>
           <p>Algoritmen starter med <span class="mono">X⁺ = X</span>, og <span class="mono">X → X</span> er triviell. Glemmer du X, blir svaret feil, og sensor trekker for feil tillukning.</p></details>
         <ul>
@@ -271,9 +271,9 @@
           <li>Del attributtene i tre grupper:
             <b>alltid med</b> (står aldri på en høyreside, er med i alle KN),
             <b>aldri med</b> (står på en høyreside, men aldri på en venstreside, er ikke med i noen KN) og
-            <b>kanskje med</b> (resten).</li>
+            <b>mulig med</b> (resten).</li>
           <li>Start med X = «alltid med» og regn ut <span class="mono">X⁺</span>. Er <span class="mono">X⁺ = R</span>, er X den eneste KN-en.</li>
-          <li>Ellers utvider du X med ett og ett attributt fra «kanskje med», deretter par, tripler og så videre, og regner ut tillukningen hver gang.</li>
+          <li>Ellers utvider du X med ett og ett attributt fra «mulig med», deretter par, tripler og så videre, og regner ut tillukningen hver gang.</li>
           <li>Hopp over kombinasjoner som inneholder en KN du allerede har funnet. De er ikke minimale.</li>
           <li>Når alle kombinasjoner er prøvd eller hoppet over, har du alle KN-ene.</li>
         </ol></div>
@@ -341,30 +341,30 @@
 
   <footer class="footer">IN2090-guide · Blokk 6 · Funksjonelle avhengigheter · <a href="07-normalisering.html">Neste: blokk 7, normalisering</a></footer>
 
-  <script src="assets/js/core.js?v=20261207e"></script>
-  <script src="assets/js/helhet.js?v=20261207e"></script>
-  <script src="assets/js/symboler.js?v=20261207e"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
-  <script src="assets/js/sql-lang.js?v=20261207e"></script>
-  <script src="assets/js/pseudocode.js?v=20261207e"></script>
-  <script src="assets/js/stepplayer.js?v=20261207e"></script>
-  <script src="assets/js/varline.js?v=20261207e"></script>
-  <script src="assets/js/viz-relation.js?v=20261207e"></script>
-  <script src="assets/js/viz-er.js?v=20261207e"></script>
-  <script src="assets/js/fig/06-fd.js?v=20261207e"></script>
-  <script src="assets/js/data-fd.js?v=20261207e"></script>
-<script src="assets/js/dra.js?v=20261207e"></script>
-<script src="assets/js/data-dra.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
-  <script src="assets/js/bank.js?v=20261207e"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
+  <script src="assets/js/core.js?v=20261207f"></script>
+  <script src="assets/js/helhet.js?v=20261207f"></script>
+  <script src="assets/js/symboler.js?v=20261207f"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207f"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207f"></script>
+  <script src="assets/js/sql-lang.js?v=20261207f"></script>
+  <script src="assets/js/pseudocode.js?v=20261207f"></script>
+  <script src="assets/js/stepplayer.js?v=20261207f"></script>
+  <script src="assets/js/varline.js?v=20261207f"></script>
+  <script src="assets/js/viz-relation.js?v=20261207f"></script>
+  <script src="assets/js/viz-er.js?v=20261207f"></script>
+  <script src="assets/js/fig/06-fd.js?v=20261207f"></script>
+  <script src="assets/js/data-fd.js?v=20261207f"></script>
+<script src="assets/js/dra.js?v=20261207f"></script>
+<script src="assets/js/data-dra.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207f"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207f"></script>
+  <script src="assets/js/bank.js?v=20261207f"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207f"></script>
   <script>
   (function () {
     "use strict";
@@ -395,7 +395,7 @@
       },
       "ex-finn-kn": {
         eli5: "<p>Noen brikker <i>må</i> med i alle løsninger, fordi ingen andre kan lage dem. Noen brikker trengs aldri, fordi de bare blir laget og ikke lager noe selv. Da gjenstår det bare å prøve de usikre brikkene, én og én og så to og to.</p>",
-        normal: "<p>Et attributt som aldri står til høyre, kan ingen andre bestemme. Det må derfor være med i enhver nøkkel. Et attributt som bare står til høyre, blir alltid «laget» av andre og hjelper aldri til å lage noe, så det er overflødig i enhver nøkkel.</p><p>Etter sorteringen trenger du bare å prøve kombinasjoner fra «kanskje med» lagt til «alltid med». Begynn med de minste kombinasjonene, så ser du minimaliteten med en gang.</p>",
+        normal: "<p>Et attributt som aldri står til høyre, kan ingen andre bestemme. Det må derfor være med i enhver nøkkel. Et attributt som bare står til høyre, blir alltid «laget» av andre og hjelper aldri til å lage noe, så det er overflødig i enhver nøkkel.</p><p>Etter sorteringen trenger du bare å prøve kombinasjoner fra «mulig med» lagt til «alltid med». Begynn med de minste kombinasjonene, så ser du minimaliteten med en gang.</p>",
         teknisk: "<p>La L være attributtene på venstresidene og H attributtene på høyresidene. Hver KN inneholder R − H, og ingen KN inneholder H − L. Søket går over delmengder av L ∩ H i stigende størrelse. En SN som ikke inneholder en KN du har funnet, er da minimal.</p><p>Er «alltid med» tom, starter søket på ∅. I verste fall er søket eksponentielt, men på eksamen er det 4–7 attributter.</p>"
       }
     };

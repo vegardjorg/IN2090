@@ -23,7 +23,7 @@
       ]
     },
     erOpts: { cell: [165, 110] },
-    merknad: "KONTO tegnes én gang. Rollene «fra» og «til» er de to rombene, ikke to entiteter. 1 ved KONTO: hver overføring har nøyaktig én fra-konto og én til-konto (dobbel strek ved OVERFØRING)."
+    merknad: "KONTO tegnes én gang. Rollene «fra» og «til» er de to rombene, ikke to entiteter. 1 ved KONTO: hver overføring har nøyaktig én fra-konto og én til-konto (dobbel strek ved OVERFØRING). I løsningsforslaget til H2023 er transaksjonen i tillegg svak, med FRA og TIL som identifiserende relasjoner."
   };
 
   /* ---------- 1a · Tegne ER-diagram ---------- */
@@ -304,11 +304,11 @@
   IN.fig["crash-4c-nf-tabell"] = {
     tittel: "Tabell: de tre spørsmålene for hver FD i R(A, B, C, D) og normalformen de gir",
     tabeller: [
-      { navn: "KN: {A, B} og {B, C}", kolonner: ["X → A", "X SN?", "A nøkkelattr.?", "X ekte del av KN?", "NF"],
+      { navn: "KN: {A, B} og {B, C}", kolonner: ["X → A", "X SN?", "høyresiden nøkkelattr.?", "X ekte del av KN?", "NF"],
         rader: [["AB → C", "ja", "", "", "BCNF"], ["C → A", "nei", "ja", "", "3NF"], ["B → D", "nei", "nei", "ja", "1NF"]],
         marks: { rader: { 2: "hit" } } }
     ],
-    merknad: "Nøkkelattributtene er A, B og C. Første «ja» avgjør: i første kolonne gir det BCNF, i andre 3NF, i tredje 1NF (A er da ikke nøkkelattributt, så 2NF brytes). Nei på alle tre gir 2NF. Relasjonen får den laveste: 1NF, på grunn av B → D."
+    merknad: "Nøkkelattributtene er A, B og C. Første «ja» avgjør: i første kolonne gir det BCNF, i andre 3NF, i tredje 1NF (høyresiden er da ikke nøkkelattributt, så 2NF brytes). Nei på alle tre gir 2NF. Relasjonen får den laveste: 1NF, på grunn av B → D."
   };
 
   /* ---------- 4d · BCNF-dekomposisjon ---------- */

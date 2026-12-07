@@ -114,17 +114,17 @@
 
   /* Fane «Finn alle KN», callout «Snarvei for Billett»: sorter attributtene i tre grupper. */
   IN.fig["06-fd-kn-grupper"] = {
-    tittel: "Billett-attributtene sortert i alltid med, aldri med og kanskje med",
+    tittel: "Billett-attributtene sortert i alltid med, aldri med og mulig med",
     tabeller: [
       { navn: "Første steg i metoden",
         kolonner: ["attributt", "til venstre i", "til høyre i", "gruppe"],
         rader: [
-          ["billettnr", "FD1", "FD4", "kanskje med"],
-          ["konsert", "FD2, FD4", "FD1, FD3", "kanskje med"],
-          ["sete", "FD4", "FD1", "kanskje med"],
-          ["kjøper", "FD5", "FD1", "kanskje med"],
-          ["scene", "FD3", "FD2", "kanskje med"],
-          ["dato", "FD3", "FD2", "kanskje med"],
+          ["billettnr", "FD1", "FD4", "mulig med"],
+          ["konsert", "FD2, FD4", "FD1, FD3", "mulig med"],
+          ["sete", "FD4", "FD1", "mulig med"],
+          ["kjøper", "FD5", "FD1", "mulig med"],
+          ["scene", "FD3", "FD2", "mulig med"],
+          ["dato", "FD3", "FD2", "mulig med"],
           ["artist", "–", "FD2", "aldri med"],
           ["epost", "–", "FD5", "aldri med"]
         ],

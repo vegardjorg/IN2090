@@ -3,7 +3,7 @@
    Blokk 6 (FD) og blokk 7 (normalisering): FD-motor, demoer og øving.
 
    IN.fd      Ren motor uten DOM: parsing, tillukning X⁺, kandidatnøkler
-              (alltid / aldri / kanskje med), normalform per FD, BCNF-dekomposisjon
+              (alltid / aldri / mulig med), normalform per FD, BCNF-dekomposisjon
               (S₁(Y⁺), S₂(Y ∪ (X − Y⁺))), instanssjekk, utfylling av «?», projeksjon
               og naturlig join, og svarmaler i eksamensformat.
    IN.fdDemo  Stegspillere og små verktøy for sidene 06-fd.html og 07-normalisering.html.
@@ -187,7 +187,7 @@
     return out;
   };
 
-  /* Kursets grupper: alltid med (aldri til høyre), aldri med (bare til høyre), kanskje med (resten). */
+  /* Kursets grupper: alltid med (aldri til høyre), aldri med (bare til høyre), mulig med (resten). */
   F.classify = function (attrs, fdl) {
     var s = F.split(fdl), L = [], H = [];
     s.forEach(function (f) { L = union(L, f.lhs); H = union(H, f.rhs); });
@@ -446,7 +446,7 @@
     if (r.gitt) L.push("KN (oppgitt): " + knList(r.kn) + ".");
     else {
       var k = F.keys(rel.attrs, rel.fds);
-      L.push("Alltid med: " + listText(k.alltid) + ". Aldri med: " + listText(k.aldri) + ". Kanskje med: " + listText(k.kanskje) + ".");
+      L.push("Alltid med: " + listText(k.alltid) + ". Aldri med: " + listText(k.aldri) + ". Mulig med: " + listText(k.kanskje) + ".");
       L.push("KN: " + knList(r.kn) + " (hver har tillukning lik hele " + rel.navn + " og er minimal).");
     }
     L.push("Nøkkelattributter: " + listText(r.nokkelattr) + ".  Ikke-nøkkelattributter: " + listText(r.ikke) + ".");
@@ -596,7 +596,7 @@
       { status: "ferdig", tekst: "KN = {A, C} og {B, C}. Nøkkelattributter: A, B, C. D og E er ikke-nøkkelattributter, selv om D står på en venstreside." }
     ],
     knBillett: [
-      { X: [], status: "ikke SN", tekst: "«Alltid med» er tom, så vi starter med ∅ og prøver deretter enkeltattributter fra «kanskje med»." },
+      { X: [], status: "ikke SN", tekst: "«Alltid med» er tom, så vi starter med ∅ og prøver deretter enkeltattributter fra «mulig med»." },
       { X: ["billettnr"], status: "KN", tekst: "FD1 gir konsert, sete og kjøper. FD2 gir artist, scene og dato. FD5 gir epost. Alt er med." },
       { X: ["konsert"], status: "ikke SN", tekst: "Mangler billettnr, sete, kjøper og epost. sete, kjøper, scene og dato alene feiler også." },
       { X: ["konsert", "sete"], status: "KN", tekst: "FD4 gir billettnr, og billettnr gir resten. Verken konsert⁺ eller sete⁺ er alt, så paret er minimalt." },
@@ -702,7 +702,7 @@
           teknisk: "H − L, der L er attributtene på venstresidene. Å fjerne dem fra en SN endrer ikke tillukningen." },
         { code: "M ← resten", indent: 1,
           eli5: "De usikre brikkene, som vi må prøve.",
-          normal: "«Kanskje med»: står både til venstre og til høyre.",
+          normal: "«Mulig med»: står både til venstre og til høyre.",
           teknisk: "L ∩ H. Søket går bare over delmengder av M." },
         { code: "KN ← ∅", indent: 1,
           normal: "Ingen nøkler funnet ennå." },
@@ -711,7 +711,7 @@
           normal: "Prøv de minste kombinasjonene først. Da ser du minimaliteten med en gang.",
           teknisk: "Stigende størrelse gjør at en SN som ikke inneholder en funnet KN, er minimal." },
         { code: "for each S ⊆ M med k attributter do", indent: 2,
-          normal: "Alle kombinasjoner av k attributter fra «kanskje med»." },
+          normal: "Alle kombinasjoner av k attributter fra «mulig med»." },
         { code: "X ← A ∪ S", indent: 3,
           normal: "Kandidaten er «alltid med» pluss kombinasjonen." },
         { code: "if X inneholder en KN fra før then hopp over X", indent: 3,
@@ -872,7 +872,7 @@
   /* ---------- Kandidatnøkler ---------- */
   function klassText(c) {
     return "Sorter attributtene. Alltid med (står aldri til høyre): <b>" + esc(listText(c.alltid)) +
-      "</b>. Aldri med (bare til høyre): <b>" + esc(listText(c.aldri)) + "</b>. Kanskje med: <b>" + esc(listText(c.kanskje)) + "</b>." +
+      "</b>. Aldri med (bare til høyre): <b>" + esc(listText(c.aldri)) + "</b>. Mulig med: <b>" + esc(listText(c.kanskje)) + "</b>." +
       (c.alltid.length ? "" : " «Alltid med» er tom, så søket starter med ∅.");
   }
   function knSteps(cfg) {
@@ -939,7 +939,7 @@
     var box = E("div", { class: "fdv fdv-kn" });
     box.appendChild(headEl(s.rel));
     box.appendChild(E("div", { class: "fdv-grps" }, [
-      grpEl("Alltid med", s.c.alltid, "g-alltid"), grpEl("Aldri med", s.c.aldri, "g-aldri"), grpEl("Kanskje med", s.c.kanskje, "g-kanskje")
+      grpEl("Alltid med", s.c.alltid, "g-alltid"), grpEl("Aldri med", s.c.aldri, "g-aldri"), grpEl("Mulig med", s.c.kanskje, "g-kanskje")
     ]));
     if (s.type === "test") box.appendChild(E("p", { class: "fdv-now" }, [
       E("span", { class: "mono", text: "X = " + setText(s.X) + "   " + plusName(s.X) + " = " + setText(s.plus) }), " ", statusPill(s.status)

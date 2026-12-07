@@ -187,7 +187,7 @@
       ]
     },
     erOpts: { cell: [180, 80] },
-    merknad: "<b>Øverst, feil:</b> samme konto deles i to entiteter etter hvilken rolle den har. <b>Nederst, riktig:</b> KONTO tegnes én gang, og rollene er de to relasjonene FRA og TIL."
+    merknad: "<b>Øverst, feil:</b> samme konto deles i to entiteter etter hvilken rolle den har. <b>Nederst, riktig:</b> KONTO tegnes én gang, og rollene er de to relasjonene FRA og TIL. I løsningsforslaget til H2023 er transaksjonen i tillegg svak, med FRA og TIL som identifiserende relasjoner."
   };
 
   /* ---------- Svake entiteter ---------- */

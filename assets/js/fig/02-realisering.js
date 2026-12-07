@@ -23,7 +23,7 @@
     },
     erOpts: { cell: [220, 120] },
     skjema: "Plateselskap(Orgnr, Post_gatenavn, Post_postnr, Besok_gatenavn, Besok_postnr)\n  KN: {Orgnr}\n  PN: {Orgnr}",
-    merknad: "Bare bladene blir kolonner. Begge adressene har bladene Gatenavn og Postnr, så kolonnene får et prefiks etter det sammensatte attributtet."
+    merknad: "Bare bladene blir kolonner. Begge adressene har bladene Gatenavn og Postnr, så kolonnene får et prefiks etter det sammensatte attributtet, slik løsningsforslaget til H2025 (1.2) gjør."
   };
 
   /* ---------- Svake: flere identifiserende entiteter ---------- */
@@ -137,7 +137,7 @@
         kolonner: [{ navn: "Frivillig", pk: true, fk: "Frivillig" }, { navn: "Landskode", pk: true }, { navn: "Nummer", pk: true }],
         rader: [["ada@fest.no", "+47", "91234567"], ["ada@fest.no", "+46", "701234567"], ["bo@fest.no", "+47", "92345678"]] }
     ],
-    merknad: "Dobbel oval: flerverdi. Bladene Landskode og Nummer blir kolonner, og alle tre kolonnene sammen er PN. Ada står to ganger, men hver kombinasjon bare én gang."
+    merknad: "Dobbel oval: flerverdi. Bladene Landskode og Nummer blir kolonner, og alle tre kolonnene sammen er PN. Ada står to ganger, men hver kombinasjon bare én gang. (Eget eksempel: forelesningene viser ikke et attributt som er både flerverdi og sammensatt, men reglene er de samme.)"
   };
 
   /* ---------- Hele: total deltakelse på den refererte siden ---------- */
@@ -192,7 +192,7 @@
       ]
     },
     erOpts: { cell: [170, 85] },
-    skjema: "Vakt(Frivillig, Scene, Oppgave, Timer)\n  KN: {Frivillig, Scene}, {Frivillig, Oppgave}\n  PN: {Frivillig, Scene}",
-    merknad: "1 ved OPPGAVE gir KN {Frivillig, Scene}. 1 ved SCENE gir KN {Frivillig, Oppgave}. Hver 1-side gir en KN av de to andre FN-ene, og Timer er aldri med."
+    skjema: "Vakt(Frivillig, Scene, Oppgave, Timer)\n  KN: {Frivillig, Scene}, {Frivillig, Oppgave}\n  PN: {Frivillig, Scene}\n  FN: (Frivillig) -> Frivillig(Epost)\n  FN: (Scene) -> Scene(Navn)\n  FN: (Oppgave) -> Oppgave(Navn)",
+    merknad: "1 ved OPPGAVE gir KN {Frivillig, Scene}. 1 ved SCENE gir KN {Frivillig, Oppgave}. Hver 1-side gir en KN av de to andre FN-ene, og Timer er aldri med. Dette er en variant av VAKT med andre tall enn i hovedeksempelet."
   };
 })();

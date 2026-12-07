@@ -564,7 +564,7 @@
     perfekt: {
       type: "mock",
       svar: [{ del: "Kandidatnøkler",
-        tekst: "<ul><li><b>Alltid med</b> (aldri på en høyreside): B og F. <b>Aldri med</b> (bare på høyresider): E. <b>Kanskje med:</b> A, C, D.</li>" +
+        tekst: "<ul><li><b>Alltid med</b> (aldri på en høyreside): B og F. <b>Aldri med</b> (bare på høyresider): E. <b>Mulig med:</b> A, C, D.</li>" +
           "<li>(BF)⁺ = {B, F}. Ikke nok.</li>" +
           "<li>(ABF)⁺: AB → C gir C, C → D gir D, D → E gir E. = R. <b>KN.</b></li>" +
           "<li>(BCF)⁺: C → A gir A, C → D gir D, D → E gir E. = R. <b>KN.</b></li>" +

@@ -49,8 +49,8 @@
   IN.fig["07-norm-partiell"] = {
     tittel: "konsert → artist med KN {konsert, sete}: artist gjentas for hvert sete",
     tabeller: [
-      { navn: "Billett (utdrag)",
-        kolonner: [PK("konsert"), PK("sete"), "artist"],
+      { navn: "Billett (utdrag, KN {konsert, sete})",
+        kolonner: ["konsert", "sete", "artist"],
         rader: [["K1", 12, "Aurora"], ["K1", 13, "Aurora"], ["K1", 14, "Aurora"], ["K2", 12, "Sigrid"]],
         marks: { rader: { 0: "grp1", 1: "grp1", 2: "grp1" }, celler: { "0,0": "hit", "0,2": "hit", "1,0": "hit", "1,2": "hit", "2,0": "hit", "2,2": "hit" } } }
     ],
@@ -78,7 +78,7 @@
         rader: [["start", "–", "A"], ["1", "A → B", "B"], ["2", "AB → D", "D"]],
         marks: { rader: { 2: "new" } } }
     ],
-    merknad: "A⁺ = {A, B, D}, så A → D følger av FD-ene. A er en ekte del av KN-en AC, og D er ikke-nøkkelattributt: et utledet brudd på 2NF."
+    merknad: "A⁺ = {A, B, D}, så A → D følger av FD-ene. A er en ekte del av KN-en AC, og D er ikke-nøkkelattributt: et utledet brudd på 2NF. Kursets forberedelse (fjern overflødige attributter fra venstresidene) gjør AB → D om til A → D, så bruddet blir synlig."
   };
 
   /* Fane «BCNF-dekomposisjon», forklaringen (eli5/normal): Billett før og etter. */
@@ -122,7 +122,7 @@
         rader: [["Ida", "Mo"], ["Ida", "Li"], ["Even", "Mo"], ["Ida", "Kim"]],
         marks: { rader: { 3: "new" } } }
     ],
-    merknad: "Hver ny rad er lovlig i sin tabell. Sammen gir de Ida to trenere i sprint (Mo og Kim), og ingen av tabellene alene kan stoppe det."
+    merknad: "Hver ny rad er lovlig i sin tabell. Sammen gir de Ida to trenere i sprint (Mo og Kim), og ingen av tabellene alene kan stoppe det. (At en FD kan gå tapt, står ikke i forelesningene, men er nyttig å forstå.)"
   };
 
   /* Fane «Tapsfri», Begrep: Fagins teorem på Billett-utdraget. */

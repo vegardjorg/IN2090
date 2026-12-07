@@ -74,7 +74,7 @@
                 { entitet: "ARTIST", kard: "M", total: false, rolle: "oppvarming" } ],
         attr: [] }
     ],
-    merknad: "OPPVARMING er rekursiv: to streker fra ARTIST til samme rombe, med rollenavn."
+    merknad: "OPPVARMING er rekursiv: to streker fra ARTIST til samme rombe, med rollenavn. Dette er guidens tillegg; forelesningene viser ikke rekursive relasjoner."
   };
 
   var FIG_SJEF = {

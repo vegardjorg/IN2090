@@ -258,22 +258,22 @@
   var KN_FDS = ["AB → C", "C → D", "D → B", "A → E", "E → F"];
   var FD_KN = {
     id: "fd-kn-grupper", mode: "bucket", tittel: "Kandidatnøkkelmetoden: sorter attributtene",
-    intro: "<p>Første steg i kursets metode for å finne alle KN er å se hvor hvert attributt står i FD-ene. Det avgjør om det er <b>alltid med</b>, <b>aldri med</b> eller <b>kanskje med</b> i en kandidatnøkkel.</p>",
+    intro: "<p>Første steg i kursets metode for å finne alle KN er å se hvor hvert attributt står i FD-ene. Det avgjør om det er <b>alltid med</b>, <b>aldri med</b> eller <b>mulig med</b> i en kandidatnøkkel.</p>",
     prompt: "<p>" + m("R(A, B, C, D, E, F, G)") + " med FD-ene " + KN_FDS.map(m).join(", ") + ". Hvor står hvert attributt?</p>",
     zones: [
       { id: "venstre", label: "Bare på venstresider", hint: "alltid med" },
       { id: "hoyre", label: "Bare på høyresider", hint: "aldri med" },
-      { id: "begge", label: "På begge sider", hint: "kanskje med" },
+      { id: "begge", label: "På begge sider", hint: "mulig med" },
       { id: "ingen", label: "I ingen FD", hint: "alltid med" }
     ],
     items: [
-      { id: "C", html: "C", explain: "<p>Til høyre i " + m("AB → C") + " og til venstre i " + m("C → D") + ". Kanskje med.</p>" },
+      { id: "C", html: "C", explain: "<p>Til høyre i " + m("AB → C") + " og til venstre i " + m("C → D") + ". Mulig med.</p>" },
       { id: "G", html: "G", explain: "<p>Står ikke i noen FD. Ingen FD kan gi G, så G må være med i alle KN, akkurat som et attributt som bare står til venstre. Lett å glemme.</p>" },
       { id: "A", html: "A", explain: "<p>Står til venstre i " + m("AB → C") + " og " + m("A → E") + ", men aldri til høyre. Ingen kan bestemme A, så A er med i alle KN.</p>" },
       { id: "F", html: "F", explain: "<p>Bare til høyre (" + m("E → F") + "). F kan alltid utledes og hjelper ikke til med å utlede noe, så F er ikke med i noen KN.</p>" },
-      { id: "D", html: "D", explain: "<p>Til høyre i " + m("C → D") + " og til venstre i " + m("D → B") + ". Kanskje med.</p>" },
-      { id: "B", html: "B", explain: "<p>Til høyre i " + m("D → B") + " og til venstre i " + m("AB → C") + ". Kanskje med.</p>" },
-      { id: "E", html: "E", explain: "<p>Til høyre i " + m("A → E") + " og til venstre i " + m("E → F") + ". Kanskje med etter regelen, men i dette eksempelet havner E ikke i noen KN, fordi A allerede gir E.</p>" }
+      { id: "D", html: "D", explain: "<p>Til høyre i " + m("C → D") + " og til venstre i " + m("D → B") + ". Mulig med.</p>" },
+      { id: "B", html: "B", explain: "<p>Til høyre i " + m("D → B") + " og til venstre i " + m("AB → C") + ". Mulig med.</p>" },
+      { id: "E", html: "E", explain: "<p>Til høyre i " + m("A → E") + " og til venstre i " + m("E → F") + ". Mulig med etter regelen, men i dette eksempelet havner E ikke i noen KN, fordi A allerede gir E.</p>" }
     ],
     answer: medMotor(
       { A: "venstre", B: "begge", C: "begge", D: "begge", E: "begge", F: "hoyre", G: "ingen" },
@@ -286,7 +286,7 @@
         });
         return out;
       }),
-    oppsummering: "<p>Alltid med: A og G. Start med " + m("(AG)⁺ = {A, E, F, G}") + ", som ikke er hele R. Utvid med ett attributt fra «kanskje med»: ABG, ACG og ADG gir alt, mens AEG ikke gjør det. KN = " + m("{A, B, G}") + ", " + m("{A, C, G}") + " og " + m("{A, D, G}") + ".</p>",
+    oppsummering: "<p>Alltid med: A og G. Start med " + m("(AG)⁺ = {A, E, F, G}") + ", som ikke er hele R. Utvid med ett attributt fra «mulig med»: ABG, ACG og ADG gir alt, mens AEG ikke gjør det. KN = " + m("{A, B, G}") + ", " + m("{A, C, G}") + " og " + m("{A, D, G}") + ".</p>",
     kilde: [K("FD-lysarket s. 11–16 (finn alle KN)"), K("Eksamen H2019 3.1 (attributter som er med i alle KN)")]
   };
 
