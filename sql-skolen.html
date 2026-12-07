@@ -7,12 +7,12 @@
   <title>SQL-skolen · IN2090</title>
   <meta name="description" content="SQL-skolen i IN2090: kursets skrivemåte for SQL og relasjonsalgebra, linjeleser med forklaring per linje på tre nivåer, Parsons-oppgaver for spørringer, øving i å lese spørringer og en guide til hvordan eksamenssvar i SQL skrives.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261202a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261202a">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261202a">
-  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261202a">
-  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261202a">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261202a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207a">
   <style>
     /* SQL-skolen: sidespesifikt */
     .sqs-ra { font-family: var(--font-mono, ui-monospace, monospace); }
@@ -44,6 +44,19 @@
     .sqs-pair > div { min-width: 0; }
     .sqs-pair .card { height: 100%; box-sizing: border-box; }
     #ll-resultat { margin-top: .8rem; }
+    .sqs-helhet { margin: .6rem 0 .2rem; }
+    .sqs-helhet > summary { cursor: pointer; font-weight: 600; }
+    .sqs-helhet p { margin: .5rem 0; }
+    .sqs-begreper { margin: .3rem 0 .4rem 1.2rem; padding: 0; }
+    .sqs-begreper li { margin: .35rem 0; }
+    .sqs-les { margin: .35rem 0 .35rem 1.2rem; padding: 0; }
+    .sqs-les li { margin: .15rem 0; }
+    .sqs-fane-intro { margin: .3rem 0 .7rem; }
+    .sqs-om { margin: .4rem 0 .8rem; }
+    .sqs-om p { margin: .35rem 0; }
+    .sqs-om .sqs-les { margin-top: .15rem; }
+    .sqs-etter { margin-top: .8rem; }
+    .sqs-etter .btn { margin-top: .5rem; }
     /* Smal skjerm: tabellradene stables som små kort med etikett per celle */
     @media (max-width: 640px) {
       .sqs-tab, .sqs-tab tbody, .sqs-tab tr, .sqs-tab td { display: block; width: 100%; box-sizing: border-box; }
@@ -81,6 +94,40 @@
 
     <div class="pagehead-info">
       <p class="small merke-forkl">Merkene i overskriftene: <span class="tag tag-kjerne">kommer ofte</span> = spurt om i minst tre av de fem ordinære eksamenene, <span class="tag">eksamensbasert</span> = bygger på en konkret eksamensoppgave, <span class="tag">pensum, ikke spurt før</span>, <span class="tag tag-fordyp">Fordypning, ikke nødvendig til eksamen</span> og <span class="tag">Ikke pensum</span> = utenfor kursets kilder.</p>
+
+      <details class="card sqs-helhet" open>
+        <summary>Hvor siden passer inn, og hva du må forstå</summary>
+        <p><b>Hvor siden passer inn.</b> SQL-skolen kommer etter blokk 3–5. Blokkene forklarer én del av SQL om gangen. Her bruker du
+          alt samtidig, slik eksamen krever: du leser en hel spørring, setter den sammen i riktig rekkefølge og skriver et svar som gir full uttelling.
+          Fanene går fra ordene (Notasjon), via å lese spørringer linje for linje (Linjeleser) og sette dem sammen (Sett linjene i rekkefølge),
+          til å lese og sjekke på egen hånd (Les spørringen) og skrive et eksamenssvar (Skriveguide).</p>
+        <p><b>Dette må du forstå.</b> Åtte begreper bærer hele siden. Er ett av dem uklart, les fanen det lenker til først.</p>
+        <ol class="sqs-begreper">
+          <li><b>Tabeller og nøkler.</b> En tabell er en mengde rader med de samme kolonnene. Primærnøkkelen skiller radene fra hverandre,
+            og en fremmednøkkel peker på primærnøkkelen i en annen tabell. Det er fremmednøklene du følger når du joiner.
+            <a href="00-begreper.html#fane=nokler">Begreper → Nøkler</a></li>
+          <li><b>Skrevet og logisk rekkefølge.</b> En spørring skrives SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, men utføres
+            FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. Mange av navnereglene og fellene følger av dette.
+            <a href="04-sql.html#fane=anatomi">Blokk 4 → Anatomi</a></li>
+          <li><b>Indre og ytre join.</b> Indre join beholder bare rader som har en partner i den andre tabellen. LEFT JOIN beholder også
+            radene uten partner, med NULL i den andre tabellens kolonner. <a href="04-sql.html#fane=join">Join</a> ·
+            <a href="05-sql-videre.html#fane=ytre-join">Ytre join</a></li>
+          <li><b>NULL betyr ukjent.</b> En sammenligning med NULL gir ukjent, ikke TRUE, og WHERE beholder bare rader der betingelsen er TRUE.
+            Derfor tester du med <span class="mono">IS NULL</span>, og derfor kan rader forsvinne uten feilmelding.
+            <a href="05-sql-videre.html#fane=null">NULL</a></li>
+          <li><b>Gruppering og aggregater.</b> GROUP BY lager én rad per gruppe, og <span class="mono">count</span>, <span class="mono">sum</span>
+            og <span class="mono">max</span> regnes per gruppe. WHERE filtrerer rader før grupperingen, HAVING filtrerer grupper etter.
+            <a href="05-sql-videre.html#fane=aggregering">Aggregering</a></li>
+          <li><b>Delspørringer og WITH.</b> En delspørring er en spørring inni en annen. En korrelert delspørring bruker en kolonne fra den ytre
+            spørringen, og regnes (logisk sett) én gang per rad der. WITH gir en delspørring et navn.
+            <a href="05-sql-videre.html#fane=delsporringer">Delspørringer</a> · <a href="05-sql-videre.html#fane=with">WITH</a></li>
+          <li><b>«Minst én» mot «alle» og «ingen».</b> Å filtrere rader gir alltid «minst én». «Alle» og «ingen» krever
+            NOT EXISTS, EXCEPT eller en telling. <a href="05-sql-videre.html#fane=for-alle">«For alle»</a></li>
+          <li><b>Mengder og multimengder.</b> Relasjonsalgebra jobber med mengder, uten duplikater. SQL beholder duplikater til du skriver
+            DISTINCT eller bruker UNION, INTERSECT eller EXCEPT uten ALL. <a href="03-relasjonsalgebra.html#fane=sql">SQL ↔ RA</a></li>
+        </ol>
+        <p class="small muted">Alle eksemplene bruker biblioteksdatabasen rett under. Fest den, så har du radene for hånden mens du leser.</p>
+      </details>
     </div>
 
     <div id="skjema"></div>
@@ -89,6 +136,8 @@
     <!-- ===================== NOTASJON ===================== -->
     <section data-panel="notasjon">
       <h3>SQL og relasjonsalgebra slik kurset skriver dem</h3>
+      <p class="sqs-fane-intro"><b>Hva fanen er til:</b> ordene og tegnene resten av siden bruker. Les forklaringen under én gang,
+        og bruk tabellene som oppslag når du står fast i de andre fanene. Sant/usant nederst sjekker om du har fått med deg fellene.</p>
       <div id="ex-notasjon"></div>
 
       <h4>SQL <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -127,18 +176,40 @@
     <!-- ===================== LINJELESER ===================== -->
     <section data-panel="linjeleser">
       <h3>Linjeleser <span class="tag tag-kjerne">kommer ofte</span></h3>
+      <p class="sqs-fane-intro"><b>Hva du trener på:</b> å lese en ferdig spørring og forstå hvorfor hver linje står der. Kan du forklare
+        hver linje i disse seks spørringene, har du det meste av det eksamen spør om i SQL, og da blir det også lettere å skrive dine egne.</p>
+      <div class="callout begrep"><span class="lbl">Slik leser du en spørring</span>
+        Les i den rekkefølgen databasen arbeider, ikke ovenfra og ned:
+        <ol class="sqs-les">
+          <li><b>FROM og JOIN</b> bygger tabellen alt annet jobber på.</li>
+          <li><b>WHERE</b> kaster rader, én rad om gangen.</li>
+          <li><b>GROUP BY</b> samler radene i grupper, og <b>HAVING</b> kaster hele grupper.</li>
+          <li><b>SELECT</b> velger kolonnene og regner ut aggregatene.</li>
+          <li><b>ORDER BY</b> sorterer det ferdige svaret.</li>
+        </ol>
+        Derfor finnes et navn du lager med AS i SELECT, i ORDER BY, men ikke i WHERE eller HAVING.</div>
+      <p class="small"><b>Rekkefølgen på spørringene.</b> Spørringene bygger på hverandre: grunnform → join → telling med 0 → WHERE mot HAVING →
+        NOT EXISTS → WITH og «flest». Er du ny, ta dem i rekkefølge. Hver spørring sier hva den trener på og hva du bør kunne fra før.</p>
       <p class="muted small">Velg en spørring. Klikk en linje (eller bruk <span class="kbd">↑</span> <span class="kbd">↓</span>) for forklaring.
         Bryteren i forklaringsboksen styrer nivået bare for dette feltet. Linjer med <b>?</b> har en felle forklart under.</p>
       <div class="btn-row" id="ll-picker" role="group" aria-label="Velg spørring"></div>
       <h4 id="ll-title"></h4>
+      <div id="ll-om"></div>
       <div id="ll-explainer"></div>
       <div id="ll-resultat"></div>
+      <div id="ll-etter"></div>
       <p class="small muted">Vil du se spørringene utført steg for steg, med mellomtabellene? Det gjør demoene i <a href="04-sql.html#fane=anatomi">blokk 4</a> og <a href="05-sql-videre.html#fane=aggregering">blokk 5</a>.</p>
     </section>
 
     <!-- ===================== PARSONS ===================== -->
     <section data-panel="parsons">
       <h3>Sett linjene i riktig rekkefølge <span class="tag tag-kjerne">kommer ofte</span></h3>
+      <p class="sqs-fane-intro"><b>Hva du trener på:</b> rekkefølgen klausulene <i>skrives</i> i, og hva hver linje gjør. På eksamen er det
+        denne rekkefølgen du skriver i, og en klausul på feil sted er en feil, ikke en skrivefeil. Gjør gjerne den tilsvarende spørringen i
+        Linjeleser først. Hver oppgave lenker til den.</p>
+      <p class="small"><b>Slik løser du dem:</b> finn først ut hvilke tabeller oppgaven trenger, og sett FROM med join-ene rett under SELECT.
+        Deretter kommer WHERE, GROUP BY, HAVING og ORDER BY, alltid i den rekkefølgen. En delspørring er en hel spørring med samme
+        rekkefølge inne i parentesen, og WITH-delen står helt først.</p>
       <p class="muted small">Linjene til en riktig spørring er stokket. Velg en oppgave og sett linjene på plass.</p>
       <div class="btn-row" id="pa-picker" role="group" aria-label="Velg oppgave"></div>
       <div class="card dra-card"><div id="pa-host"></div></div>
@@ -151,6 +222,9 @@
       <h3>Les spørringen</h3>
       <p>På eksamen må du kunne lese en spørring og si hva den gir, både i flervalget om antall rader og når du sjekker ditt eget svar.
         Skjemaet øverst på siden har alle radene i biblioteksdatabasen. Fest det, så har du det for hånden.</p>
+      <p class="sqs-fane-intro"><b>Hva du trener på:</b> det samme som i Linjeleser, men nå uten forklaringen ved siden av. Øvelsene går fra å
+        tolke hva en spørring spør om, via å regne ut svaret for hånd, til å finne feilen sensor ville trukket for. Til slutt kan du prøve
+        dine egne spørringer. Det som oftest avgjør svaret, er NULL, rader uten partner i en join, og forskjellen på «minst én» og «alle».</p>
 
       <h4>Hva spør spørringen om? <span class="tag tag-kjerne">kommer ofte</span></h4>
       <div id="les-quiz"></div>
@@ -217,20 +291,20 @@
 
   <footer class="footer">IN2090-guide · SQL-skolen</footer>
 
-  <script src="assets/js/core.js?v=20261202a"></script>
-  <script src="assets/js/symboler.js?v=20261202a"></script>
-  <script src="assets/js/data-ordliste.js?v=20261202a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261202a"></script>
-  <script src="assets/js/sql-lang.js?v=20261202a"></script>
-  <script src="assets/js/pseudocode.js?v=20261202a"></script>
-  <script src="assets/js/stepplayer.js?v=20261202a"></script>
-  <script src="assets/js/varline.js?v=20261202a"></script>
-  <script src="assets/js/viz-relation.js?v=20261202a"></script>
-  <script src="assets/js/data-sql.js?v=20261202a"></script>
-  <script src="assets/js/dra.js?v=20261202a"></script>
-  <script src="assets/js/sql-motor.js?v=20261202a"></script>
-  <script src="assets/js/data-sqlskolen.js?v=20261202a"></script>
-  <script src="assets/js/side-sqlskolen.js?v=20261202a"></script>
+  <script src="assets/js/core.js?v=20261207a"></script>
+  <script src="assets/js/symboler.js?v=20261207a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207a"></script>
+  <script src="assets/js/sql-lang.js?v=20261207a"></script>
+  <script src="assets/js/pseudocode.js?v=20261207a"></script>
+  <script src="assets/js/stepplayer.js?v=20261207a"></script>
+  <script src="assets/js/varline.js?v=20261207a"></script>
+  <script src="assets/js/viz-relation.js?v=20261207a"></script>
+  <script src="assets/js/data-sql.js?v=20261207a"></script>
+  <script src="assets/js/dra.js?v=20261207a"></script>
+  <script src="assets/js/sql-motor.js?v=20261207a"></script>
+  <script src="assets/js/data-sqlskolen.js?v=20261207a"></script>
+  <script src="assets/js/side-sqlskolen.js?v=20261207a"></script>
   <script>
   (function () {
     "use strict";

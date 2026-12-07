@@ -563,4 +563,74 @@
     { s: "En enkel skrivefeil i SQL, som et manglende komma, gir alltid trekk på eksamen.", answer: false,
       explain: "Sensorveiledningene H2023 og H2025 sier at enkle syntaksfeil man ville funnet ved å kjøre spørringen, ikke gir trekk. Feil klausul eller feil operator er ikke en skrivefeil." }
   ];
+
+  /* ================= Sammenheng: om hver linjeleser-spørring =================
+     trener: hva spørringen lærer bort · forst: hva du bør kunne fra før · tabeller: hvilke tabeller og radene som avgjør
+     signal: ordene i en oppgavetekst som peker hit · les: linjene i den rekkefølgen databasen bruker dem · huske: det du tar med deg */
+  var OM = {
+    grunnform: {
+      trener: "Grunnformen alle de andre spørringene bygger på: hente rader fra én tabell, filtrere dem og velge kolonner. Den viser også den første NULL-fellen.",
+      forst: "Ingenting spesielt. Dette er startpunktet. Se gjerne på tabellen " + m("bok") + " i skjemaet først.",
+      tabeller: "Bare " + m("bok") + ", med 6 rader. Legg merke til Folkeeventyr: den er fra 1841, men har ikke noe sidetall (NULL).",
+      signal: "«fra før …», «med mer enn …» er betingelser på hver enkelt rad, altså WHERE. «sortert etter …» er ORDER BY.",
+      les: ["FROM bok: alle de 6 bøkene", "WHERE år &lt; 1900 AND sider &gt; 100: behold radene der begge delene er TRUE", "SELECT tittel, år: velg kolonnene", "ORDER BY år: sorter"],
+      huske: "Spørringen skrives SELECT–FROM–WHERE, men leses FROM–WHERE–SELECT. WHERE beholder bare rader der betingelsen er TRUE, så en rad med NULL i kolonnen du sammenligner, forsvinner uten at noe varsler deg. Svaret er Peer Gynt og Et dukkehjem."
+    },
+    join: {
+      trener: "Å hente opplysninger som står i flere tabeller ved å følge fremmednøklene. Nesten alle SQL-oppgaver på eksamen trenger minst én join.",
+      forst: "Grunnformen (forrige spørring), og hva primærnøkler og fremmednøkler er: " + m("utlån.lid") + " peker på " + m("låner.lid") + ", og " + m("utlån.bid") + " peker på " + m("bok.bid") + ".",
+      tabeller: m("utlån") + " (6 lån) binder sammen " + m("låner") + " og " + m("bok") + ". Hver rad i utlån er ett lån, og join-ene henter navnet og tittelen som hører til lånet.",
+      signal: "Oppgaven ber om kolonner som står i forskjellige tabeller, som «navnet på låneren og tittelen på boka». Da trenger du én join for hver fremmednøkkel du må følge.",
+      les: ["FROM utlån: ett lån per rad", "INNER JOIN låner: legg til låneren for hvert lån", "INNER JOIN bok: legg til boka", "WHERE u.levert IS NULL: bare lån som ikke er levert", "SELECT l.navn, b.tittel", "ORDER BY l.navn"],
+      huske: "Start i tabellen som har én rad per ting du lister opp (her lån), og join ut til de andre tabellene med ON på fremmednøklene. Test for NULL med IS NULL. Svaret er de tre lånene som er ute: Ada, Cato og Ibsen."
+    },
+    telle: {
+      trener: "Å telle per gruppe og få med dem som har 0. Dette er en av oppgavetypene eksamen spør oftest om, og den har to feller som begge gir trekk.",
+      forst: "Join (forrige spørring), og at GROUP BY lager én rad per gruppe. Er gruppering nytt, les <a href=\"05-sql-videre.html#fane=aggregering\">Aggregering</a> og <a href=\"05-sql-videre.html#fane=ytre-join\">Ytre join</a> i blokk 5 først.",
+      tabeller: m("låner") + " (5) og " + m("utlån") + " (6). Dina har ingen lån, og det er henne spørringen må passe på.",
+      signal: "«for hver …» og «antall … per …» betyr GROUP BY og count. «også de som ikke har …» og «med 0» betyr LEFT JOIN og count på en kolonne fra den høyre tabellen.",
+      les: ["FROM låner: alle fem lånerne", "LEFT JOIN utlån: lånene til hver låner, og én NULL-rad for Dina", "GROUP BY l.lid, l.navn: én gruppe per låner", "SELECT l.navn, count(u.bid): tell lånene i hver gruppe", "ORDER BY antall DESC, l.navn"],
+      huske: "LEFT JOIN holder Dina med, og " + m("count(u.bid)") + " gir henne 0 i stedet for 1. Du trenger begge deler: med INNER JOIN forsvinner hun, og med " + m("count(*)") + " får hun 1. Svaret er Ada 2, Cato 2, Bo 1, Ibsen 1 og Dina 0."
+    },
+    having: {
+      trener: "Forskjellen på WHERE og HAVING: WHERE filtrerer rader før de grupperes, HAVING filtrerer grupper etter at de er telt.",
+      forst: "Gruppering og count (forrige spørring).",
+      tabeller: m("forfatter") + " (5) og " + m("bok") + " (6). Ibsen har to bøker fra før 1950, de andre har høyst én.",
+      signal: "En betingelse på hver enkelt rad («bøker fra før 1950») hører hjemme i WHERE. En betingelse på noe som må telles («minst to bøker») hører hjemme i HAVING.",
+      les: ["FROM forfatter INNER JOIN bok: én rad per bok med forfatter", "WHERE b.år &lt; 1950: kast rader", "GROUP BY f.fid, f.navn: én gruppe per forfatter", "HAVING count(*) &gt;= 2: kast grupper", "SELECT f.navn, count(*)"],
+      huske: "Spør deg selv om betingelsen gjelder én rad eller en hel gruppe. Én rad: WHERE. En gruppe, altså et aggregat som count: HAVING. Et navn fra SELECT kan ikke brukes i HAVING, fordi SELECT kommer etter. Svaret er Ibsen med 2."
+    },
+    notexists: {
+      trener: "«Ingen», «aldri» og «uten»: å finne rader som ikke har noen partner i en annen tabell, med en korrelert delspørring.",
+      forst: "Join og WHERE. Det hjelper å ha sett LEFT JOIN i «Telle med 0», fordi LEFT JOIN … IS NULL er en annen måte å løse den samme oppgaven på.",
+      tabeller: m("låner") + " (5) og " + m("utlån") + " (6). Delspørringen leter i utlån etter lån som hører til den låneren vi står på.",
+      signal: "«… som aldri har …», «… uten …» og «… som ikke har noen …» peker mot NOT EXISTS. EXCEPT, NOT IN og LEFT JOIN … IS NULL er de andre måtene kurset viser.",
+      les: ["FROM låner: gå gjennom lånerne én om gangen", "For hver låner: kjør delspørringen, altså lån i utlån der u.lid = l.lid", "NOT EXISTS: behold låneren bare hvis delspørringen ga 0 rader", "SELECT l.navn"],
+      huske: "Tenk på delspørringen som et spørsmål som stilles én gang for hver rad i den ytre spørringen: «finnes det et lån for akkurat denne låneren?». Det er koblingen " + m("u.lid = l.lid") + " som gjør det til «denne låneren». Svaret er Dina."
+    },
+    "with": {
+      trener: "Å dele en vanskelig oppgave i to steg, først et mellomresultat med WITH og så hovedspørringen. Og å finne «flest» på en måte som tåler uavgjort.",
+      forst: "GROUP BY og count («Telle med 0») og delspørringer («NOT EXISTS»). WITH er en delspørring med et navn.",
+      tabeller: m("utlån") + " for tellingen og " + m("låner") + " for navnene. Ada og Cato har begge 2 lån, så det er uavgjort om førsteplassen.",
+      signal: "«flest», «høyest» og «den eller de som har mest» betyr " + m("max") + " i en delspørring, eller ORDER BY … DESC LIMIT 1 hvis det bare skal være én. Oppgaver som naturlig løses i flere steg, passer for WITH.",
+      les: ["WITH antall_lån: FROM utlån → GROUP BY lid → SELECT lid, count(*). Én rad per låner med lån", "Hovedspørringen: FROM antall_lån INNER JOIN låner", "WHERE a.antall = (SELECT max(antall) FROM antall_lån): delspørringen gir 2", "SELECT l.navn, a.antall"],
+      huske: "WITH gir et mellomresultat et navn, akkurat som " + m("Navn :=") + " i relasjonsalgebra. Med " + m("max") + " i en delspørring i stedet for LIMIT 1 får du med alle som deler førsteplassen. Svaret er Ada og Cato."
+    }
+  };
+  D.linjeleser.forEach(function (q) { var o = OM[q.id]; if (o) for (var k in o) q[k] = o[k]; });
+
+  /* Parsons: hva oppgaven trener på, et tips og hvilken linjeleser-spørring som har samme mønster */
+  var PA = {
+    ibsen: { trener: "Den vanlige rekkefølgen SELECT, FROM, JOIN, WHERE, ORDER BY, og å filtrere på et navn i stedet for en ID.",
+      tips: "Hvilken tabell står titlene i? Den er FROM. Navnet Ibsen står i forfatter, så du trenger en join for å filtrere på det.", ll: "join" },
+    land: { trener: "Hvor GROUP BY og HAVING står i forhold til de andre klausulene.",
+      tips: "HAVING kommer rett etter GROUP BY, og ORDER BY står alltid sist.", ll: "having" },
+    ikkelevert: { trener: "WITH foran hovedspørringen, og telling med 0 med LEFT JOIN.",
+      tips: "WITH-delen står først og lukkes med ) uten semikolon. Inne i den gjelder vanlig rekkefølge. Etterpå begynner hovedspørringen med SELECT.", ll: "telle" },
+    aldri: { trener: "En korrelert NOT EXISTS-delspørring.",
+      tips: "Delspørringen er en hel SELECT–FROM–WHERE inne i parentesen. Den siste WHERE kobler den til forfatteren i den ytre spørringen.", ll: "notexists" },
+    view: { trener: "CREATE VIEW rundt en vanlig spørring med LEFT JOIN, GROUP BY og ORDER BY.",
+      tips: "CREATE VIEW … AS står øverst, og resten er en vanlig spørring. Alle bøkene skal med, så bok står til venstre i LEFT JOIN.", ll: "telle" }
+  };
+  D.parsons.forEach(function (p) { var o = PA[p.id]; if (o) for (var k in o) p[k] = o[k]; });
 })();

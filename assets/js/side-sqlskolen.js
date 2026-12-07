@@ -107,21 +107,51 @@
       return o;
     }) };
   }
+  /* Kortet over spørringen: hva den trener på, forkunnskaper, tabeller, signalord og leserekkefølge */
+  function omKort(host, q, nr, antall) {
+    IN.clear(host);
+    if (!q.trener) return;
+    var c = el("div", { class: "card sqs-om" });
+    c.appendChild(el("p", { class: "small muted", text: "Spørring " + nr + " av " + antall }));
+    c.appendChild(el("p", { html: "<b>Hva den trener på:</b> " + q.trener }));
+    if (q.forst) c.appendChild(el("p", { html: "<b>Du bør kunne fra før:</b> " + q.forst }));
+    if (q.tabeller) c.appendChild(el("p", { html: "<b>Tabellene:</b> " + q.tabeller }));
+    if (q.signal) c.appendChild(el("p", { html: "<b>Kjenn det igjen på eksamen:</b> " + q.signal }));
+    if (q.les && q.les.length) {
+      c.appendChild(el("p", { html: "<b>Les linjene i denne rekkefølgen:</b>" }));
+      c.appendChild(el("ol", { class: "sqs-les" }, q.les.map(function (s) { return el("li", { html: s }); })));
+    }
+    host.appendChild(c);
+  }
   function linjeleser() {
-    var pick = qs("#ll-picker"), tittel = qs("#ll-title"), exp = qs("#ll-explainer"), res = qs("#ll-resultat");
-    var algos = {};
-    var marker = velger(pick, D.linjeleser, vis);
-    function vis(id) {
-      var q = byId(D.linjeleser, id);
+    var pick = qs("#ll-picker"), tittel = qs("#ll-title"), om = qs("#ll-om"), exp = qs("#ll-explainer"), res = qs("#ll-resultat"), etter = qs("#ll-etter");
+    var algos = {}, liste = D.linjeleser;
+    var marker = velger(pick, liste, vis);
+    function vis(id, rull) {
+      var q = byId(liste, id), i = liste.indexOf(q), neste = liste[i + 1];
       if (!algos[q.id]) algos[q.id] = algoFra(q);
       tittel.textContent = q.tittel;
+      omKort(om, q, i + 1, liste.length);
       IN.pseudo.explainer(exp, algos[q.id], { levelSwitch: true, dedupe: false });
       IN.clear(res);
       res.appendChild(el("p", { class: "small muted", text: "Resultatet på biblioteksdatabasen, regnet ut av guidens SQL-motor:" }));
       resultat(res, q.lines.map(function (l) { return l.code; }).join("\n"), "resultat");
+      IN.clear(etter);
+      if (q.huske) {
+        var box = el("div", { class: "callout snarvei sqs-etter" }, [el("span", { class: "lbl", text: "Ta med deg" })]);
+        box.appendChild(el("p", { html: q.huske }));
+        if (neste) box.appendChild(el("button", { class: "btn sm", type: "button", text: "Neste spørring: " + neste.label + " →",
+          onclick: function () { vis(neste.id, true); } }));
+        else box.appendChild(el("p", { class: "small", html: "Det var den siste. Prøv det samme mønsteret selv i <a href=\"#fane=parsons\">Sett linjene i rekkefølge</a> og <a href=\"#fane=les\">Les spørringen</a>." }));
+        etter.appendChild(box);
+      }
       marker(q.id);
+      if (rull) pick.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    vis(D.linjeleser[0].id);
+    // Lenker som #fane=linjeleser&ll=join (fra Parsons-oppgavene) velger spørringen
+    function fraHash() { var m = /[#&]ll=([\w-]+)/.exec(location.hash); if (m && byId(liste, m[1]).id === m[1]) vis(m[1]); return !!m; }
+    window.addEventListener("hashchange", fraHash);
+    if (!fraHash()) vis(liste[0].id);
   }
 
   /* ================= Parsons ================= */
@@ -132,7 +162,10 @@
     var losning = p.linjer.map(function (l) { return tok(l[0]); }).join("\n");
     return {
       id: "sqlskolen-pa-" + p.id, mode: "sort",
-      prompt: "<p><b>Oppgave:</b> " + p.oppgave + "</p><p class=\"small muted\">Sett linjene i riktig rekkefølge. Innrykket er fjernet, så du må lese hva hver linje gjør.</p>",
+      prompt: "<p><b>Oppgave:</b> " + p.oppgave + "</p>" +
+        (p.trener ? "<p><b>Hva du trener på:</b> " + p.trener + "</p>" : "") +
+        (p.tips ? "<p class=\"small\"><b>Tips:</b> " + p.tips + "</p>" : "") +
+        "<p class=\"small muted\">Sett linjene i riktig rekkefølge. Innrykket er fjernet, så du må lese hva hver linje gjør.</p>",
       items: items,
       answer: items.map(function (it) { return it.id; }),
       godta: p.godta || undefined,
@@ -151,6 +184,8 @@
       d.appendChild(el("summary", { text: "Vis hva spørringen gir på biblioteksdatabasen" }));
       res.appendChild(d);
       resultat(d, sql, /^CREATE VIEW/.test(p.linjer[0][0]) ? "innholdet i viewet" : "resultat");
+      var ll = p.ll && byId(D.linjeleser, p.ll);
+      if (ll && ll.id === p.ll) res.appendChild(el("p", { class: "small", html: "Samme mønster forklart linje for linje: <a href=\"#fane=linjeleser&amp;ll=" + ll.id + "\">Linjeleser → " + ll.label + "</a>." }));
       marker(p.id);
     }
     vis(D.parsons[0].id);
@@ -315,6 +350,13 @@
   IN.sqlSkolen = {
     init: function () {
       safe("skjema", function () { IN.schema("#skjema", IN.dataSql.skjema, { open: false, pin: true }); });
+      // «Hvor siden passer inn»: åpen første gang, deretter slik brukeren sist lot den stå
+      safe("helhet", function () {
+        var d = qs(".sqs-helhet"), KEY = "in2090:sqlskolen-helhet";
+        if (!d) return;
+        if (IN.store.get(KEY, "1") === "0") d.open = false;
+        d.addEventListener("toggle", function () { IN.store.set(KEY, d.open ? "1" : "0"); });
+      });
       safe("notasjon", notasjon);
       safe("linjeleser", linjeleser);
       safe("parsons", parsons);
