@@ -376,7 +376,10 @@
     /* Fast høyde mens man stepper: scenen, forklaringen og kodelinja varierer fra steg til steg, og da
        hopper siden (særlig på mobil). Vi tegner alle stegene én gang, måler høyeste og setter min-height
        på spilleren (og på .et-demo-left rundt den i eksamenskort, der «✓ Samme sluttilstand» kommer til slutt).
-       Måles på nytt ved ny input, nivåbytte og når bredden endres. Usynlig spiller (skjult fane) måles når den vises. */
+       Måles på nytt ved ny input, nivåbytte og når bredden endres. Usynlig spiller (skjult fane) måles når den vises.
+       Smal skjerm (< 620 px) med knappene over scenen: scenen, forklaringen og kortet følger steget, ellers blir det
+       stort tomrom under korte steg og «Gjett før neste steg» havner langt nede. Knappene flytter seg ikke (de står
+       over scenen); bare innholdet under gjør det. Kodelinja holdes fortsatt fast (samme høyde som dokken). */
     var measuring = false, measuredW = 0, measuredVW = 0, pcKeep = false, MAX_MEASURE = 400;
     var outer = host.parentNode && host.parentNode.classList && host.parentNode.classList.contains("et-demo-left") ? host.parentNode : null;
     function hOf(x) { return x.getBoundingClientRect().height; }
@@ -390,6 +393,7 @@
       pcKeep = false;
       if (steps.length > MAX_MEASURE) { renderStep(); return; }
       var keep = idx, mx = [0, 0], mo = 0, pcAny = false, pcMax = 0, i;
+      var fritt = opts.navTopp !== false && !!(MOB && MOB.matches);   // smal skjerm: bare kodelinja holdes fast
       measuring = true;
       try {
         // 1: scenen og forklaringen hver for seg
@@ -401,9 +405,9 @@
         if (pcMax) pcLine.style.minHeight = Math.ceil(pcMax) + "px";
         // Kodelinja på mobil: står den i ett steg, står den (tom) i alle, så kontrollene ikke flytter seg
         pcKeep = pcAny;
-        parts.forEach(function (x, j) { if (mx[j]) x.style.minHeight = Math.ceil(mx[j]) + "px"; });
+        if (!fritt) parts.forEach(function (x, j) { if (mx[j]) x.style.minHeight = Math.ceil(mx[j]) + "px"; });
         // 2: hele demoen i kortet (med «✓ Samme sluttilstand …» i siste steg), nå med fast scene og forklaring
-        if (outer) {
+        if (outer && !fritt) {
           measuring = "outer";
           for (i = 0; i < steps.length; i++) { idx = i; renderStep(); mo = Math.max(mo, hOf(outer)); }
           if (mo) outer.style.minHeight = Math.ceil(mo) + "px";

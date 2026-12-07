@@ -646,7 +646,29 @@
       cfg.initial = cfg.presets[o.preset];
       if (o.bare) { var p = {}; p[o.preset] = cfg.presets[o.preset]; cfg.presets = p; cfg.customInput = false; }
     }
+    medAttrFarge(o, cfg);
     return IN.stepPlayer(h, cfg);
+  }
+  /* Én farge per attributt (IN.attrFarge i nf-ringer.js). Av som standard. Slås på per spiller med
+     {attrFarge:true} i siste argument, eller for en hel side med F.attrFargeStandard = true
+     (data-h2025-fd.js gjør det for FD-fanene 3.1–3.4). {attrFarge:false} slår det av igjen. */
+  function finnAttrs(s) {
+    if (!s) return null;
+    if (s.rel && s.rel.attrs) return s.rel.attrs;
+    if (s.cols) return s.cols;
+    if (s.res && s.res.nodes && s.res.nodes[0] && s.res.nodes[0].attrs) return s.res.nodes[0].attrs;
+    return null;
+  }
+  function medAttrFarge(o, cfg) {
+    var valg = o && typeof o === "object" && !o.nodeType && o.attrFarge != null ? !!o.attrFarge : !!F.attrFargeStandard;
+    if (!valg || !IN.attrFarge || !cfg.render) return;
+    var r0 = cfg.render;
+    cfg.render = function (s, ctx) {
+      var ret = r0.apply(this, arguments);
+      var attrs = finnAttrs(s) || finnAttrs(cfg.initial && cfg.initial[0]);
+      if (attrs && ctx && ctx.stage) IN.attrFarge.farglegg(ctx.stage, attrs);
+      return ret;
+    };
   }
   function E(tag, attrs, kids) { return IN.el(tag, attrs, kids); }
   function host(h) { return typeof h === "string" ? IN.qs(h) : h; }

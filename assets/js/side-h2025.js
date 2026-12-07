@@ -23,6 +23,10 @@
      raMini {uttrykk, db?, inn?} · raOvelse {oppgaver:[{…som data-ra.js ovinger}], db?}
        db: {Navn: {kolonner, pk, rader}}; standard er IN.dataRa.db (har Kunde og Båt fra H2025 1.3)
      sqlTask {spec} · bucket|match|sort {spec}
+     regn {spec}      «Regn ut først», IN.ovelse.regn (ovelse.js): spec = {id, sporsmal, svar?:"tall"|"mengde"|"tekst",
+                      fasit, vanligeFeil?:[{verdi, hint}], hint?, forklaring?, enhet?}. Skriv svaret, typiske gale svar gir målrettet hint.
+     finnFeil {spec}  «Finn feilen», IN.ovelse.finnFeil: spec = {id, sporsmal?, tittel?, linjer:[ren tekst], feil:[indeks],
+                      hint?:{indeks: html}, forklaring, linjeForklaring?}. [[ord]] i en linje gjør bare de ordene trykkbare.
    Bygges først når fanen vises (in:shown), fordi ER-figurer måler bredden.
    ============================================================ */
 (function () {
@@ -144,7 +148,15 @@
     },
     bucket: function (h, d) { IN.bucketTask(h, d.spec, d.opts); },
     match: function (h, d) { IN.matchTask(h, d.spec, d.opts); },
-    sort: function (h, d) { IN.sortTask(h, d.spec, d.opts); }
+    sort: function (h, d) { IN.sortTask(h, d.spec, d.opts); },
+    regn: function (h, d) {
+      if (!IN.ovelse) { h.appendChild(el("p", { class: "muted small", text: "Øvingen er ikke lastet." })); return; }
+      IN.ovelse.regn(h, d.spec);
+    },
+    finnFeil: function (h, d) {
+      if (!IN.ovelse) { h.appendChild(el("p", { class: "muted small", text: "Øvingen er ikke lastet." })); return; }
+      IN.ovelse.finnFeil(h, d.spec);
+    }
   };
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
   function demo(host, d) {

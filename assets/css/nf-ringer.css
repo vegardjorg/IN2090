@@ -1,0 +1,84 @@
+/* ============================================================
+   IN2090 · nf-ringer.css
+   1) Normalformringene (nf-ringer.js, IN.nfRinger). Båndfargene er de samme tonene som .nf-pill i blokk-fd.css.
+   2) Én farge per attributt (IN.attrFarge): merket .af .af-0 … .af-7.
+      Merket har egen bakgrunn, så kontrasten er den samme uansett hva det står på.
+      Tekst mot merkebakgrunn er minst 5,9:1 i lys og 8,4:1 i mørk modus (WCAG AA krever 4,5:1).
+   ============================================================ */
+
+/* ---------- Ringene ---------- */
+.nfr { display: flex; flex-direction: column; gap: .5rem; margin: .6rem 0; max-width: 34rem; }
+.nfr-valg { display: flex; flex-wrap: wrap; gap: .35rem; }
+.nfr-valg .btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.nfr-fig { width: 100%; }
+.nfr-svg { display: block; width: 100%; height: auto; font-family: var(--font-sans, inherit); }
+
+.nfr-band { cursor: pointer; outline: none; }
+.nfr-flate { stroke: var(--color-outline); stroke-width: 1; }
+.nfr-1NF .nfr-flate { fill: var(--color-tone-danger); }
+.nfr-2NF .nfr-flate { fill: var(--color-tone-warn); }
+.nfr-3NF .nfr-flate { fill: var(--color-tone-info); }
+.nfr-BCNF .nfr-flate { fill: var(--color-tone-ok); }
+.nfr-navn { font-size: 13px; font-weight: 700; }
+.nfr-kort { font-size: 11px; }
+.nfr-1NF > text { fill: var(--color-on-tone-danger); }
+.nfr-2NF > text { fill: var(--color-on-tone-warn); }
+.nfr-3NF > text { fill: var(--color-on-tone-info); }
+.nfr-BCNF > text { fill: var(--color-on-tone-ok); }
+.nfr-band.har-r > .nfr-flate { stroke: var(--color-primary); stroke-width: 2.5; }
+.nfr-band[aria-pressed="true"] > .nfr-flate { stroke-dasharray: 6 3; stroke-width: 2.5; stroke: var(--color-on-surface); }
+.nfr-band.har-r[aria-pressed="true"] > .nfr-flate { stroke: var(--color-primary); }
+.nfr-band:focus-visible > .nfr-flate { stroke: var(--color-on-surface); stroke-width: 3.5; stroke-dasharray: none; }
+
+.nfr-brikke rect { fill: var(--color-surface-container-lowest); stroke-width: 1.2; }
+.nfr-brikke text { font-family: var(--font-mono, monospace); font-size: 12px; fill: var(--color-on-surface); }
+.nfr-b-1NF rect { stroke: var(--color-on-tone-danger); }
+.nfr-b-2NF rect { stroke: var(--color-on-tone-warn); }
+.nfr-b-3NF rect { stroke: var(--color-on-tone-info); }
+.nfr-b-BCNF rect { stroke: var(--color-on-tone-ok); }
+.nfr-brikke.utledet rect { stroke-dasharray: 4 3; }
+
+.nfr-punkt { transition: transform .45s ease; pointer-events: none; }
+.nfr-punkt circle { fill: var(--color-primary); stroke: var(--color-surface-container-lowest); stroke-width: 2; }
+.nfr-punkt text { fill: var(--color-on-primary); font-weight: 700; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .nfr-punkt { transition: none; } }
+
+.nfr-ut { margin: 0; font-weight: 600; }
+.nfr-fdliste { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: center; }
+.nfr-fd { white-space: nowrap; }
+.nfr-regler { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: var(--text-sm); }
+.nfr-regler li { padding: .35rem .6rem; border-radius: var(--radius); border: 1px solid var(--color-outline-variant); }
+.nfr-regler li.on { border-color: var(--color-primary); border-width: 2px; background: var(--color-surface-container-low); }
+.nfr-her { display: none; color: var(--color-on-surface-variant); }
+.nfr-regler li.on .nfr-her { display: block; margin-top: .15rem; }
+
+/* ---------- Én farge per attributt ---------- */
+.af { display: inline-block; padding: 0 .18em; margin: 0 .03em; border-radius: 3px; font-weight: 700;
+  line-height: 1.25; border-bottom: 2px solid currentColor; }
+.af-0 { background: #dbe9fb; color: #174a85; }
+.af-1 { background: #fde5cc; color: #8a4300; }
+.af-2 { background: #d9f2dc; color: #1d5e2a; }
+.af-3 { background: #ece0fa; color: #5b2d91; }
+.af-4 { background: #fbdde6; color: #8c1d4a; }
+.af-5 { background: #d3f1ef; color: #0f5c57; }
+.af-6 { background: #f3efc4; color: #5e5400; }
+.af-7 { background: #e3e6eb; color: #3a4554; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .af-0 { background: #1d3553; color: #bcd7f7; }
+  :root:not([data-theme="light"]) .af-1 { background: #47290d; color: #ffd0a3; }
+  :root:not([data-theme="light"]) .af-2 { background: #1c3b22; color: #bfe8c6; }
+  :root:not([data-theme="light"]) .af-3 { background: #33264d; color: #dcc8f7; }
+  :root:not([data-theme="light"]) .af-4 { background: #4a1d2e; color: #f7c4d6; }
+  :root:not([data-theme="light"]) .af-5 { background: #133b39; color: #b2ebe5; }
+  :root:not([data-theme="light"]) .af-6 { background: #3a3610; color: #ece39a; }
+  :root:not([data-theme="light"]) .af-7 { background: #2a2f37; color: #d3d9e2; }
+}
+:root[data-theme="dark"] .af-0 { background: #1d3553; color: #bcd7f7; }
+:root[data-theme="dark"] .af-1 { background: #47290d; color: #ffd0a3; }
+:root[data-theme="dark"] .af-2 { background: #1c3b22; color: #bfe8c6; }
+:root[data-theme="dark"] .af-3 { background: #33264d; color: #dcc8f7; }
+:root[data-theme="dark"] .af-4 { background: #4a1d2e; color: #f7c4d6; }
+:root[data-theme="dark"] .af-5 { background: #133b39; color: #b2ebe5; }
+:root[data-theme="dark"] .af-6 { background: #3a3610; color: #ece39a; }
+:root[data-theme="dark"] .af-7 { background: #2a2f37; color: #d3d9e2; }
+@media (forced-colors: active) { .af { background: Canvas; color: CanvasText; } }

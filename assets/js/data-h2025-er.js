@@ -593,6 +593,29 @@
           ],
           answer: { k1: "bat", k2: "bat", k3: "arb", k4: "fak", k5: "fak", k6: "fak", k7: "port" },
           kilde: [K("Forelesning 06-02, 1-1 og 1-N"), K("UiO IN2090 H2025 oppgave 1.2")]
+        } },
+      { type: "finnFeil", tittel: "Finn feilen: 1-1-relasjonen FOR",
+        spec: {
+          id: "h25-1-2-finnfeil",
+          sporsmal: "<p>Her er en kortversjon av et skjema for 1.2. Én linje realiserer 1-1-relasjonen FOR (ARBEIDSORDRE er partiell, FAKTURA er total) feil. Hvilken?</p>",
+          tittel: "Skjemaet (forkortet)",
+          linjer: [
+            "Kunde(Kundenr, Navn, Telefonnr, …)  KN: {Kundenr}, {Telefonnr}",
+            "Båttype(Kortnavn, Modell, Typebetegnelse)  PN: {Kortnavn}",
+            "Båt(Kortnavn, Eksemplar, Kundenr, Båsnr)  PN: {Kortnavn, Eksemplar}",
+            "Arbeidsordre(Ordrenr, Beskrivelse, Kortnavn, Eksemplar, Fakturanr)  KN: {Ordrenr}, {Fakturanr}  FN: Fakturanr → Faktura(Fakturanr)",
+            "Faktura(Fakturanr, Beløp, Betaler, Dato_sendt)  PN: {Fakturanr}",
+            "Porttelefon(Kundenr, Porttelefonnr)  PN: {Kundenr, Porttelefonnr}"
+          ],
+          feil: [3],
+          hint: {
+            2: "Båsnr i Båt kommer fra LIGGER_I, som er partiell på begge sider. Da er FN på én av sidene greit, og Båsnr er ikke KN fordi den kan være NULL. Den linja er i orden.",
+            4: "Det stemmer at Faktura mangler Ordrenr. Men det er en følge av valget i en annen linje. Se hvor FN-en for FOR er lagt, og hva den linja sier om KN.",
+            0: "Kunde har to KN-er, Kundenr og Telefonnr, slik ER-modellen sier.",
+            5: "Flerverdiattributtet har egen tabell der begge kolonnene er KN. Det er riktig."
+          },
+          forklaring: "<p>FN-en for FOR er lagt i Arbeidsordre, som er den <b>partielle</b> siden. Det er lov, men en ordre uten faktura får da NULL i Fakturanr. En kolonne som kan være NULL, kan ikke være KN, så <b>KN: {Fakturanr}</b> er feil. Det bedre valget er FN-en på den <b>totale</b> siden. Da står Ordrenr i Faktura, er aldri NULL, og blir KN fordi relasjonen er 1-1. Det er også FN-en Faktura → Arbeidsordre sensor gir poeng for.</p>",
+          linjeForklaring: { 3: "Fakturanr kan være NULL her og er derfor ikke KN. Bedre: Faktura(Fakturanr, Beløp, Ordrenr, …), KN: {Fakturanr}, {Ordrenr}, FN: Ordrenr → Arbeidsordre(Ordrenr)." }
         } }
     ],
 

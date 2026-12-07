@@ -13,11 +13,17 @@
 
   function K(ref) { return { ref: ref, egneOrd: true }; }
   function fig(id) { return "<div data-fig=\"" + id + "\"></div>"; }
+  /* Normalformringene (nf-ringer.js), oppsettet ligger i fig/h2025-fd.js. */
+  function ringer(id) { return "<div data-nf-ringer=\"" + id + "\"></div>"; }
+  /* Én farge per attributt i FD-spillerne på denne siden (FD-fanene 3.1–3.4). Se medAttrFarge i data-fd.js. */
+  if (IN.fd) IN.fd.attrFargeStandard = true;
 
   /* ---------- Lekeplassen i 3.4 ---------- */
   var ATTR = ["A", "B", "C", "D"];
   function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
   function mengde(a) { return "{" + a.join(", ") + "}"; }
+  /* Escapet tekst med A, B, C og D merket i hver sin faste farge (IN.attrFarge), ellers bare escapet. */
+  function af(s) { return IN.attrFarge ? IN.attrFarge.tekstHtml(s, ATTR) : escH(s); }
   function lekUt(ekstra) {
     var F = IN.fd;
     if (!F || !F.parseSpec || !F.nf) return "<p class=\"muted small\">FD-motoren er ikke lastet.</p>";
@@ -25,22 +31,22 @@
     var p = F.parseSpec("ABCD; A->B, B->C" + (e ? ", " + e : ""));
     if (p.error) return "<p class=\"callout warn small\">" + p.error + "</p>";
     var r = F.nf(p.attrs, p.fds), u = F.util;
-    var h = "<p><b>FD-ene nå:</b> <span class=\"mono\">" + escH(p.fds.map(u.fdText).join(", ")) + "</span></p>";
+    var h = "<p><b>FD-ene nå:</b> <span class=\"mono\">" + af(p.fds.map(u.fdText).join(", ")) + "</span></p>";
     h += "<p><b>Tillukninger:</b> " + ATTR.map(function (a) {
-      return "<span class=\"mono\">" + a + "⁺ = " + mengde(u.order(F.closure([a], p.fds).plus, ATTR)) + "</span>";
+      return "<span class=\"mono\">" + af(a) + "⁺ = " + af(mengde(u.order(F.closure([a], p.fds).plus, ATTR))) + "</span>";
     }).join(" · ") + "</p>";
-    h += "<p><b>KN:</b> " + escH(r.kn.map(mengde).join(", ")) + "</p>";
+    h += "<p><b>KN:</b> " + "<span class=\"mono\">" + af(r.kn.map(mengde).join(", ")) + "</span>" + "</p>";
     h += "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>FD (splittet)</th><th>X⁺</th><th>X er SN?</th><th>FD-en gir</th></tr></thead><tbody>";
     r.rows.forEach(function (w) {
-      h += "<tr><td class=\"mono\">" + escH(u.fdText(w.fd)) + (w.derived ? " (utledet)" : "") + "</td>" +
-        "<td class=\"mono\">" + escH(w.plus ? mengde(w.plus) : "") + "</td>" +
+      h += "<tr><td class=\"mono\">" + af(u.fdText(w.fd)) + (w.derived ? " (utledet)" : "") + "</td>" +
+        "<td class=\"mono\">" + af(w.plus ? mengde(w.plus) : "") + "</td>" +
         "<td>" + (w.sn ? "ja" : "nei") + "</td>" +
         "<td><span class=\"nf-pill nf-" + w.nf + "\">" + w.nf + "</span></td></tr>";
     });
     h += "</tbody></table></div>";
     var hvorfor = r.nf === "BCNF"
       ? "Alle venstresider er SN. Det er akkurat det BCNF krever."
-      : "Svakeste FD er <span class=\"mono\">" + escH(u.fdText(r.svakest.fd)) + "</span>: " + escH(r.svakest.X.join("")) +
+      : "Svakeste FD er <span class=\"mono\">" + af(u.fdText(r.svakest.fd)) + "</span>: <span class=\"mono\">" + af(r.svakest.X.join("")) + "</span>" +
         " er ikke SN. " + (r.nf === "1NF" ? "Den er i tillegg en partiell avhengighet (ekte del av en KN)." :
           r.nf === "2NF" ? "Høyresiden er ikke et nøkkelattributt." : "Høyresiden er et nøkkelattributt, så 3NF holder.");
     h += "<p><b>R er på</b> <span class=\"nf-pill nf-" + r.nf + "\">" + r.nf + "</span> " + hvorfor + "</p>";
@@ -228,12 +234,15 @@
       },
       {
         tittel: "Normalformene, per FD", merke: "kommer ofte",
-        eli5: "Hver regel får en karakter. BCNF er best, 1NF er dårligst. Tabellen får karakteren til den dårligste regelen.",
+        eli5: "<p>Hver regel får en karakter. BCNF er best, 1NF er dårligst. Tabellen får karakteren til den dårligste regelen.</p>" +
+          "<p>Tenk på ringene som rom inni hverandre. Jo lenger inn, jo strengere krav. R må stå i det ytterste rommet som en av reglene står i.</p>" + ringer("h25-32"),
         normal: "<p>For hver ikke-triviell X → A (høyresiden splittet):</p><ul>" +
           "<li><b>BCNF</b> hvis X er SN.</li><li><b>3NF</b> hvis X ikke er SN, men A er et nøkkelattributt.</li>" +
           "<li><b>2NF</b> hvis A ikke er nøkkelattributt og X ikke er en ekte del av en KN.</li>" +
-          "<li><b>1NF</b> hvis A ikke er nøkkelattributt og X er en ekte del av en KN (partiell avhengighet).</li></ul>",
-        teknisk: "<p>BCNF: X er SN. 3NF: X er SN eller A er nøkkelattributt. 2NF: ingen ikke-nøkkelattributt avhenger av en ekte delmengde av en KN. Kurset antar at 1NF alltid holder. BCNF ⇒ 3NF ⇒ 2NF ⇒ 1NF.</p>",
+          "<li><b>1NF</b> hvis A ikke er nøkkelattributt og X er en ekte del av en KN (partiell avhengighet).</li></ul>" +
+          "<p>Ringene under viser hvor hver FD havner. Trykk på en ring for å lese regelen.</p>" + ringer("h25-32"),
+        teknisk: "<p>BCNF: X er SN. 3NF: X er SN eller A er nøkkelattributt. 2NF: ingen ikke-nøkkelattributt avhenger av en ekte delmengde av en KN. Kurset antar at 1NF alltid holder. BCNF ⇒ 3NF ⇒ 2NF ⇒ 1NF.</p>" +
+          "<p>Ringene viser det samme som mengder inni hverandre. A → B havner i 1NF-ringen og B → C i 2NF-ringen. R havner der den svakeste FD-en er.</p>" + ringer("h25-32"),
         lenke: { href: "07-normalisering.html#fane=normalformer", tekst: "Normalformene →" }
       },
       {
@@ -315,6 +324,19 @@
           answer: { ab: "1NF", bc: "2NF", ac: "1NF", adb: "BCNF" },
           oppsummering: "<p>Laveste er 1NF, så R er på 1NF. Ingen FD her gir 3NF, fordi ingen høyreside er et nøkkelattributt.</p>",
           kilde: [K("Lysarkene om å bestemme normalform (F08-01 s. 5–10)")]
+        } },
+      { type: "regn", tittel: "Regn ut først: A⁺",
+        spec: {
+          id: "h25-fd-32-regn-aplus", svar: "mengde",
+          sporsmal: "<p>R(A, B, C, D) med A → B og B → C. Regn ut tillukningen A⁺. Skriv mengden, for eksempel <span class=\"mono\">{A, B}</span>.</p>",
+          fasit: "{A, B, C}", fasitTekst: "A⁺ = {A, B, C}",
+          vanligeFeil: [
+            { verdi: "{A, B}", hint: "Du stoppet etter A → B. Nå har du B, så gå gjennom FD-ene en gang til: B → C gir også C." },
+            { verdi: "{A, B, C, D}", hint: "Ingen FD har D på høyresiden, så D kan aldri komme med i A⁺. Det er derfor A alene ikke er en SN." },
+            { verdi: ["{B, C}", "{B}"], hint: "X⁺ inneholder alltid X selv. Start med A⁺ = {A}." }
+          ],
+          hint: "Start med {A}. Legg til høyresiden i hver FD der hele venstresiden allerede er med, og fortsett til ingenting nytt kommer.",
+          forklaring: "<p>Start {A}. A → B gir {A, B}. B → C gir {A, B, C}. Ingen FD gir mer, så <b>A⁺ = {A, B, C}</b>. Siden A⁺ ikke er hele R, er A ikke en SN. Det er grunnen til at A → B bryter BCNF, og at KN-en må ha med D.</p>"
         } }
     ],
     lf:
@@ -364,8 +386,8 @@
       {
         tittel: "BCNF-algoritmen, ett steg", merke: "kommer ofte",
         eli5: "Ta ut alt A bestemmer i en egen tabell. La A bli igjen i den gamle tabellen som lim.",
-        normal: "<p>Velg en FD Y → A som bryter BCNF. Regn Y⁺. Del R i <b>S₁(Y⁺)</b> og <b>S₂(Y ∪ (R ∖ Y⁺))</b>. Med A → B: A⁺ = {A, B, C}, så R1(A, B, C) og R2(A, D).</p>",
-        teknisk: "<p>Algoritmen: finn KN-ene, splitt høyresidene, finn Y → A som bryter BCNF, beregn Y⁺, del i S₁(Y⁺) og S₂(Y, R ∖ Y⁺), og fortsett rekursivt på hver del med FD-ene som gjelder der. Stopp når alle deler er på BCNF. Oppgi KN og FD-er for hver ny relasjon.</p>",
+        normal: "<p>Velg en FD Y → A som bryter BCNF. Regn Y⁺. Del R i <b>S₁(Y⁺)</b> og <b>S₂(Y ∪ (R − Y⁺))</b>. Med A → B: A⁺ = {A, B, C}, så R1(A, B, C) og R2(A, D).</p>",
+        teknisk: "<p>Algoritmen: finn KN-ene, splitt høyresidene, finn Y → A som bryter BCNF, beregn Y⁺, del i S₁(Y⁺) og S₂(Y ∪ (R − Y⁺)), og fortsett rekursivt på hver del med FD-ene som gjelder der. Stopp når alle deler er på BCNF. Oppgi KN og FD-er for hver ny relasjon.</p>",
         lenke: { href: "07-normalisering.html#fane=bcnf-dekomp", tekst: "BCNF-dekomposisjon →" }
       },
       {
@@ -399,7 +421,7 @@
       "Finn KN-ene og splitt høyresidene.",
       "Finn en FD Y → A der Y ikke er SN (Y⁺ ≠ R). Det er bruddet i a).",
       "Regn Y⁺ og vis stegene.",
-      "Del: S₁ = Y⁺ og S₂ = Y ∪ (R ∖ Y⁺). Skriv begge med attributter.",
+      "Del: S₁ = Y⁺ og S₂ = Y ∪ (R − Y⁺). Skriv begge med attributter.",
       "Oppgi FD-ene og KN-ene i hver del, også FD-er som følger av de oppgitte.",
       "Tapsfrihet: finn snittet (det er Y) og vis at det bestemmer hele S₁. Si «Fagins teorem».",
       "Sjekk om delene er på BCNF. Spør oppgaven bare om første steg, holder det å nevne hva som gjenstår."
@@ -418,7 +440,7 @@
       { tittel: "b) Regn A⁺",
         html: "<p>Start {A}. A → B gir {A, B}. B → C gir {A, B, C}. Ingen FD gir mer. A⁺ = {A, B, C}.</p>" },
       { tittel: "b) Del R",
-        html: "<p>S₁ = A⁺ = <b>R1(A, B, C)</b>. S₂ = {A} ∪ (R ∖ A⁺) = {A} ∪ {D} = <b>R2(A, D)</b>.</p>" +
+        html: "<p>S₁ = A⁺ = <b>R1(A, B, C)</b>. S₂ = {A} ∪ (R − A⁺) = {A} ∪ {D} = <b>R2(A, D)</b>.</p>" +
           "<p>R1 har FD-ene A → B og B → C og KN {A}. R2 har ingen ikke-trivielle FD-er og KN {A, D}.</p>" },
       { tittel: "Sensors variant: R1(A, B), R2(A, C, D)",
         html: "<p>Sensorveiledningen gir R1(A, B) og R2(A, C, D). Det er varianten der man tar ut bare A og B, ikke hele A⁺. Sensorveiledningen gir denne varianten, LF gir R1(A, B, C), R2(A, D).</p>" +
@@ -463,6 +485,40 @@
           ],
           answer: ["s1", "s2", "s3", "s4", "s5", "s6"],
           kilde: [K("Lysarkene om dekomponering (F08-02 s. 7)")]
+        } },
+      { type: "regn", tittel: "Regn ut først: hvor mange tabeller til slutt?",
+        spec: {
+          id: "h25-fd-33-regn-antall",
+          sporsmal: "<p>Oppgaven spør bare om første steg. Men hvis du fortsetter BCNF-algoritmen til alle delene er på BCNF, hvor mange relasjoner ender du med? Start med A → B.</p>",
+          fasit: 3, enhet: "relasjoner",
+          vanligeFeil: [
+            { verdi: 2, hint: "2 er etter første steg: R1(A, B, C) og R2(A, D). Men R1 bryter fortsatt BCNF med B → C, fordi B ikke er SN i R1." },
+            { verdi: 4, hint: "R2(A, D) har ingen ikke-trivielle FD-er og er allerede på BCNF. Den skal ikke deles mer." }
+          ],
+          hint: "Ta ett steg om gangen. Etter hvert steg: sjekk hver del. Er det en FD i delen der venstresiden ikke er SN?",
+          forklaring: "<p>Steg 1 på A → B: A⁺ = {A, B, C} gir R1(A, B, C) og R2(A, D). R2 er ferdig. Steg 2 på B → C i R1: B⁺ = {B, C} gir (B, C) og (A, B). Resultatet er R ⟶ {(B, C), (A, B), (A, D)}: <b>3 relasjoner</b>. Starter du med B → C, ender du på de samme tre.</p>"
+        } },
+      { type: "finnFeil", tittel: "Finn feilen i et BCNF-steg med B → C",
+        spec: {
+          id: "h25-fd-33-finnfeil",
+          sporsmal: "<p>En student valgte B → C i stedet for A → B. Én linje i svaret er feil. Hvilken?</p>",
+          tittel: "Studentens svar",
+          linjer: [
+            "a) B → C bryter BCNF, fordi B ikke er SN i R.",
+            "b) B⁺ = {B, C}.",
+            "   S₁ = B⁺, altså R1(B, C).",
+            "   S₂ = R − B⁺, altså R2(A, D).",
+            "   R1 har KN {B} og FD-en B → C."
+          ],
+          feil: [3],
+          hint: {
+            0: "B⁺ = {B, C} er ikke hele R, så B er ikke SN. Bruddet er ekte, og B → C er et lovlig valg.",
+            1: "Start {B}. B → C gir {B, C}. A → B kan ikke brukes, for A er ikke med. B⁺ er riktig.",
+            2: "S₁ er hele tillukningen B⁺. Det stemmer.",
+            4: "I R1(B, C) gjelder B → C, og B bestemmer hele R1. KN {B} er riktig."
+          },
+          forklaring: "<p>S₂ skal være <b>Y ∪ (R − Y⁺)</b>, ikke bare R − Y⁺. Med Y = B blir det {B} ∪ {A, D}, altså <b>R2(A, B, D)</b>. Uten B har R1 og R2 ingen felles attributter. Da blir joinen et kryssprodukt, og dekomposisjonen er ikke tapsfri. Med B i begge er snittet {B}, og B → C bestemmer hele R1, så Fagins teorem gir tapsfri.</p>",
+          linjeForklaring: { 3: "Riktig: S₂ = {B} ∪ (R − B⁺) = R2(A, B, D), med KN {A, D}." }
         } }
     ],
     lf:
@@ -505,9 +561,11 @@
     kunnskap: [
       {
         tittel: "BCNF: hver venstreside er en SN", merke: "kommer ofte",
-        eli5: "Hver regel må starte med noe som åpner hele tabellen.",
-        normal: "<p>R er på BCNF når venstresiden i hver ikke-triviell FD er en SN. A → B og B → C må bli stående. Da må både A og B bli SN-er.</p>",
-        teknisk: "<p>Krav: for hver ikke-triviell X → Y som følger av FD-ene, er X⁺ = R. Det holder å vise at A⁺ = R og B⁺ = R, og at alle andre venstresider bare gir trivielle FD-er.</p>",
+        eli5: "<p>Hver regel må starte med noe som åpner hele tabellen.</p><p>Velg et tillegg og se om R hopper helt inn i den innerste ringen.</p>" + ringer("h25-34"),
+        normal: "<p>R er på BCNF når venstresiden i hver ikke-triviell FD er en SN. A → B og B → C må bli stående. Da må både A og B bli SN-er.</p>" +
+          "<p>Velg et tillegg under. Bare B → AD flytter alle FD-ene, og dermed R, inn i BCNF-ringen.</p>" + ringer("h25-34"),
+        teknisk: "<p>Krav: for hver ikke-triviell X → Y som følger av FD-ene, er X⁺ = R. Det holder å vise at A⁺ = R og B⁺ = R, og at alle andre venstresider bare gir trivielle FD-er.</p>" +
+          "<p>Ringene regner ut KN-ene og normalformen per FD på nytt for hvert tillegg. Legg merke til B → A: B blir nøkkelattributt, så A → B går opp til 3NF, men B → C faller til 1NF fordi B nå er en ekte del av KN-en {B, D}.</p>" + ringer("h25-34"),
         lenke: { href: "07-normalisering.html#fane=normalformer", tekst: "Normalformene →" }
       },
       {

@@ -112,4 +112,22 @@
     ],
     merknad: "Alle mengder med A eller B er SN. Mengdene uten A og B bestemmer bare seg selv. Alle ikke-trivielle FD-er har altså SN på venstresiden, og R er på BCNF. KN-ene er nå {A} og {B}."
   };
+
+  /* Normalformringer (nf-ringer.js). Plassholder: <div data-nf-ringer="id"></div>.
+     Ringen hver FD og R havner i, regnes ut med IN.fd.nf når figuren tegnes. */
+  IN.NF_RINGER = IN.NF_RINGER || {};
+  IN.NF_RINGER["h25-32"] = {
+    tittel: "Normalformringene for R(A, B, C, D) med A → B og B → C",
+    varianter: [{ navn: "H2025: A → B, B → C", spec: "ABCD; A->B, B->C" }]
+  };
+  IN.NF_RINGER["h25-34"] = {
+    tittel: "Normalformringene for R(A, B, C, D) når du legger til FD-er",
+    varianter: [
+      { navn: "Ingen tillegg", spec: "ABCD; A->B, B->C" },
+      { navn: "+ B → AD", spec: "ABCD; A->B, B->C, B->AD" },
+      { navn: "+ B → D", spec: "ABCD; A->B, B->C, B->D" },
+      { navn: "+ AB → D", spec: "ABCD; A->B, B->C, AB->D" },
+      { navn: "+ B → A", spec: "ABCD; A->B, B->C, B->A" }
+    ]
+  };
 })();

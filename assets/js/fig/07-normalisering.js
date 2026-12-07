@@ -170,4 +170,18 @@
     ],
     merknad: "B = x matcher begge radene i S₂, så (1, x, q) og (2, x, p) dukker opp uten å ha vært i R. Med A felles og A → B skjer ikke dette."
   };
+
+  /* Fane «Normalformer»: ringene (nf-ringer.js). Plassholder: <div data-nf-ringer="07-normalformer"></div>.
+     Billett viser de fire FD-ene fra tabellen i fanen, R regnes ut fra alle FD-ene.
+     Ringen hver FD og R havner i, regnes ut med IN.fd.nf når figuren tegnes. */
+  IN.NF_RINGER = IN.NF_RINGER || {};
+  IN.NF_RINGER["07-normalformer"] = {
+    tittel: "Normalformene som ringer inni hverandre, med FD-er plassert i ringen de gir",
+    varianter: [
+      { navn: "Billett", ex: "billett",
+        vis: ["billettnr → kjøper", "konsert → artist", "konsert → scene", "kjøper → epost"] },
+      { navn: "Bokstaver (A–F)", ex: "tillEks2" },
+      { navn: "H2025: A → B, B → C", spec: "ABCD; A->B, B->C" }
+    ]
+  };
 })();

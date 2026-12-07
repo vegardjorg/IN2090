@@ -2680,6 +2680,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var
 .stepplayer.sp-navtopp > .sp-frame > .sp-foot { order: -1; padding-top: .3rem; }
 .stepplayer.sp-navtopp > .sp-frame > .sp-stage { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .stepplayer.sp-navtopp > .sp-explain { margin-top: .6rem; }
+/* Smal skjerm: scenen følger steget (stepplayer.js holder ikke høyden fast her), så «Gjett før neste steg»
+   står rett under innholdet. Demoenes faste minstehøyde (260–300 px) gir ellers tomrom under korte steg.
+   Gjelder bare scener med height: auto; de med fast høyde er uendret. */
+@media (max-width: 619.98px) {
+  .stepplayer.sp-navtopp > .sp-frame > .sp-stage { min-height: 120px; }
+}
 
 /* Eksamensrelevans-merker (fra IN2120, 27.11.2026). Står sist i en h4 og sier hvor viktig delen er:
      <span class="tag tag-kjerne">kommer ofte</span>                         spurt om i minst tre av fem ordinære eksamener
@@ -2741,3 +2747,14 @@ h4 > .tag, h3 > .tag, summary > .tag { vertical-align: .15em; margin-left: .35re
 .sp-gjett-bar { display: flex; flex-wrap: wrap; gap: var(--d-sm); align-items: center; margin-top: 6px; }
 .sp-gjett-fb:empty { display: none; }
 .sp-gjett-fb { margin-top: 6px; font-size: var(--text-sm); }
+
+/* Menypiler (PC): vises bare når lenkeraden kan rulles den veien. Touch sveiper i stedet. */
+.nav-pil {
+  flex: none; width: 30px; height: 36px; padding: 0;
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest); color: var(--color-on-surface);
+  font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.nav-pil:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.nav-pil[hidden] { display: none; }
+@media (hover: none) and (pointer: coarse) { .nav-pil { display: none; } }

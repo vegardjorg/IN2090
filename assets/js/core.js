@@ -44,6 +44,7 @@
   IN.PAGES = [
     /* ready:false = vises nedtonet i menyen som «kommer», uten lenke. Sett true når siden er bygget. */
     { id: "index",             href: "index.html",                 label: "Forside",                  ready: true },
+    { id: "h2025",             href: "eksamen-h2025.html",         label: "Eksamen H2025",            ready: true },
     { id: "crash",             href: "crash.html",                 label: "Crash course",             ready: true },
     { id: "sql-skolen",        href: "sql-skolen.html",            label: "SQL-skolen",               ready: true },
     { id: "pugg",              href: "pugg.html",                  label: "Puggekort",                ready: true },
@@ -58,7 +59,6 @@
     { id: "sql-programmering", href: "08-sql-programmering.html",  label: "8 · Views & programmering",  ready: true },
     { id: "sikkerhet",         href: "09-sikkerhet.html",          label: "9 · Sikkerhet",            ready: true },
     { id: "indekser",          href: "10-indekser.html",           label: "10 · Indekser",  ready: true },
-    { id: "h2025",             href: "eksamen-h2025.html",         label: "Eksamen H2025",            ready: true },
     { id: "mock",              href: "mock.html",                  label: "Mock-eksamen",             ready: true }
   ];
 
@@ -81,7 +81,25 @@
       }));
     });
     // Temaknapp ligger helt ute til siden (utenfor lenkeraden), med luft, så den ikke er i veien for menyen.
+    // PC: piler til venstre og høyre for lenkeraden når den er bredere enn plassen (mus har ingen vannrett sveip).
+    function pil(dir, tegn, navn) {
+      var b = el("button", { type: "button", class: "nav-pil nav-pil-" + dir, "aria-label": navn, title: navn, text: tegn });
+      b.addEventListener("click", function () {
+        inner.scrollBy({ left: (dir === "v" ? -1 : 1) * Math.max(160, inner.clientWidth * 0.7), behavior: "smooth" });
+      });
+      return b;
+    }
+    var pilV = pil("v", "‹", "Rull menyen til venstre"), pilH = pil("h", "›", "Rull menyen til høyre");
+    row.appendChild(pilV);
     row.appendChild(inner);
+    row.appendChild(pilH);
+    // Musehjul over menyen ruller den vannrett (bare når den faktisk kan rulles, ellers ruller siden som vanlig).
+    inner.addEventListener("wheel", function (e) {
+      if (inner.scrollWidth <= inner.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var før = inner.scrollLeft;
+      inner.scrollLeft += e.deltaY;
+      if (inner.scrollLeft !== før) e.preventDefault();
+    }, { passive: false });
     clear(host);
     host.appendChild(row);
     host.appendChild(buildThemeToggle());
@@ -93,6 +111,8 @@
       // Uttoning bare på den siden der det finnes flere lenker
       inner.classList.toggle("fade-l", over && inner.scrollLeft > 2);
       inner.classList.toggle("fade-r", over && inner.scrollLeft + inner.clientWidth < inner.scrollWidth - 2);
+      pilV.hidden = !(over && inner.scrollLeft > 2);
+      pilH.hidden = !(over && inner.scrollLeft + inner.clientWidth < inner.scrollWidth - 2);
     }
     syncNavScroll();
     // Mobil: rull aktiv side inn i menyen, så man ser hvor man er
@@ -2086,7 +2106,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261207g";
+  IN.VERSION = "20261207h";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;

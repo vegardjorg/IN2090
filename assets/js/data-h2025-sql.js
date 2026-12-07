@@ -204,7 +204,21 @@
           zones: [{ id: "z0", label: "0" }, { id: "z1", label: "1" }, { id: "z2", label: "2" }, { id: "z3", label: "3" }, { id: "z5", label: "5" }, { id: "z9", label: "9" }],
           answer: { a: "z0", b: "z1", c: "z2", d: "z3", e: "z2", f: "z9" }
         }
-      }
+      },
+      { type: "regn", tittel: "Regn ut først: join i stedet for EXISTS",
+        spec: {
+          id: "h25-2-1-regn-join",
+          sporsmal: "<p>Samme spørsmål som spørring 5 uten NOT, men nå skrevet som en join. Hvor mange rader gir den på eksempeldataene?</p>" +
+            pre("SELECT *\nFROM ansatt AS a, prosjekt AS p\nWHERE a.aid = p.leder;"),
+          fasit: 5, enhet: "rader",
+          vanligeFeil: [
+            { verdi: 3, hint: "3 er antall <i>ulike</i> ledere, og det er det EXISTS-varianten gir. En join gir én rad per par (ansatt, prosjekt) som passer. Ole og Nasir leder to prosjekter hver." },
+            { verdi: 25, hint: "25 er hele kryssproduktet, 5 · 5. WHERE beholder bare parene der aid = leder." },
+            { verdi: 2, hint: "2 er de som <i>ikke</i> leder noe (NOT EXISTS). Her telles parene der den ansatte er leder." }
+          ],
+          hint: "Gå gjennom de 5 prosjektene. Hvert prosjekt har nøyaktig én leder, og den lederen finnes i ansatt.",
+          forklaring: "<p>Hvert prosjekt har én leder, så hvert prosjekt gir nøyaktig ett par: 5 rader. Ole (prosjekt 1 og 4) og Nasir (prosjekt 2 og 5) står to ganger hver. Det er forskjellen på en join og EXISTS: EXISTS filtrerer bare ansatt, mens en join lager én rad per treff.</p>"
+        } }
     ],
     lf:
       "<p>Løsningsforslaget gir bare de fem tallene, uten forklaring. Det er nok for poeng, men ikke for å lære. Over har hvert tall en begrunnelse. Tre ting LF ikke nevner:</p><ul>" +
@@ -665,7 +679,44 @@
           "Joiner du medlem og oppgave i samme FROM, teller count(*) medlemmer × oppgaver."
         ],
         tester: "Jobbportal har 4 medlemmer og Billettsystem 3"
-      } }
+      } },
+      { type: "regn", tittel: "Regn ut først: hva teller count(*)?",
+        spec: {
+          id: "h25-2-5-regn-count",
+          sporsmal: "<p>Den naive spørringen joiner prosjekt med både medlem og oppgave, og på eksempeldataene viser den " + m("rader = 4") + " for Jobbportal:</p>" +
+            pre((S["2-5-naiv"] || "").replace(/^--.*\n/, "")) +
+            "<p>Hvor mange <b>medlemmer</b> har Jobbportal egentlig? Tell i medlem.</p>",
+          fasit: 2, enhet: "medlemmer",
+          vanligeFeil: [
+            { verdi: 4, hint: "4 er det count(*) viser, men det er antall rader etter joinen, ikke antall medlemmer. Jobbportal har 2 medlemmer og 2 oppgaver, og joinen lager én rad for hver kombinasjon av medlem og oppgave: 2 · 2 = 4." },
+            { verdi: 1, hint: "Tell radene i medlem der prosjekt = 2. Det er mer enn én." }
+          ],
+          hint: "Se bare på medlem: hvor mange rader har prosjekt = 2 (Jobbportal)?",
+          forklaring: "<p>medlem har to rader for prosjekt 2, så Jobbportal har <b>2</b> medlemmer. Etter joinen med oppgave (også 2 rader) står hvert medlem én gang per oppgave, og count(*) teller 2 · 2 = 4. Derfor slipper Jobbportal, Sikre internett og Fiks klimaendringene gjennom " + m("HAVING count(*) > 3") + ", selv om ingen av dem har flere enn 2 medlemmer.</p>"
+        } },
+      { type: "finnFeil", tittel: "Finn feilen i den naive spørringen",
+        spec: {
+          id: "h25-2-5-finnfeil",
+          sporsmal: "<p>Spørringen skal finne lengden til prosjekter med flere enn 3 medlemmer. Den gir 3 rader på eksempeldataene, men riktig svar er tomt. Hvilken linje er med på å lage feilen?</p>",
+          tittel: "Den naive spørringen",
+          linjer: [
+            "SELECT p.navn, count(*) AS rader,",
+            "       max(o.frist) - min(o.frist) AS lengde",
+            "FROM prosjekt AS p",
+            "  INNER JOIN medlem AS m ON (m.prosjekt = p.pid)",
+            "  INNER JOIN oppgave AS o ON (o.prosjekt = p.pid)",
+            "GROUP BY p.pid, p.navn",
+            "HAVING count(*) > 3;"
+          ],
+          feil: [3, 4],
+          hint: {
+            6: "HAVING count(*) > 3 er riktig regel, og > er riktig for «flere enn». Men count(*) teller rader, og noe tidligere i spørringen har ganget opp radene.",
+            1: "max − min er en grei måte å regne lengden på, og max og min tåler like rader. Feilen sitter et annet sted.",
+            5: "GROUP BY per prosjekt er riktig. Se på hva som står i FROM."
+          },
+          forklaring: "<p>Feilen er at linje 4 og 5 står i samme FROM. Både medlem og oppgave har mange rader per prosjekt, så hvert prosjekt får medlemmer × oppgaver rader, og count(*) i linje 7 teller produktet i stedet for medlemmene. Løsningen er å finne de store prosjektene i en egen delspørring eller WITH på medlem, og bare joine oppgave i hoveddelen.</p>",
+          linjeForklaring: { 3: "Første «mange»-tabell.", 4: "Andre «mange»-tabell i samme FROM: radene ganges.", 6: "Riktig regel, men den teller nå medlemmer × oppgaver." }
+        } }
     ],
     lf:
       "<p>LF teller medlemmene i en egen WITH og regner lengden etterpå. Det er riktig, men LF forklarer ikke <i>hvorfor</i> delingen er nødvendig: joiner man medlem og oppgave i samme spørring, blir count(*) medlemmer × oppgaver, og tre prosjekter med bare 2 medlemmer ser store ut. " +
@@ -792,7 +843,21 @@
           "Er svaret riktig på eksempeldataene, men feil på testdatabasen? Da deler du sannsynligvis heltall."
         ],
         tester: "oppgave 7 er ferdig og oppgave 9 i prosjekt 1 ikke, så to prosjekter er 50 % ferdige"
-      } }
+      } },
+      { type: "regn", tittel: "Regn ut først: heltallsdivisjon",
+        spec: {
+          id: "h25-2-6-regn-heltall",
+          sporsmal: "<p>På testdatabasen har Sikre internett to oppgaver, og én av dem er ferdig. Altså er F = " + m("count(o.ferdig)") + " = 1 og T = " + m("count(*)") + " = 2. Hva gir dette uttrykket for Sikre internett?</p>" +
+            pre("100 * (count(o.ferdig) / count(*))"),
+          fasit: 0,
+          vanligeFeil: [
+            { verdi: 50, hint: "50 er riktig prosent, men det er ikke det uttrykket gir. Parentesen gjør at F / T regnes først, og count gir heltall." },
+            { verdi: 0.5, hint: "0,5 er F / T med desimaler. Men count gir heltall, og da kutter divisjonen bort alt etter komma før vi ganger med 100." },
+            { verdi: 100, hint: "100 får du bare når F = T. Her er F = 1 og T = 2." }
+          ],
+          hint: "Regn innenfra og ut. Hva blir 1 / 2 når begge er heltall?",
+          forklaring: "<p>Parentesen regnes først: 1 / 2 med heltall gir <b>0</b>, fordi resten kastes. 100 · 0 = 0. Motoren gir 0 for Sikre internett med dette uttrykket, og 50 med " + m("100 * count(o.ferdig)::float / count(*)") + ". På eksempeldataene synes ikke feilen, fordi alle prosjektene der er 0 % eller 100 % ferdige.</p>"
+        } }
     ],
     lf:
       "<p>LF bruker " + m("f::float / t") + ", men forklarer ikke hvorfor. Uten cast er F/T heltallsdivisjon og gir 0 for alt under 100 %. " +
@@ -919,7 +984,37 @@
           "Start fra ansatt med LEFT JOIN, og grupper på aid. To ansatte kan ha samme navn."
         ],
         tester: "Ida og en ekstra Kari har ingen timer"
-      } }
+      } },
+      { type: "finnFeil", tittel: "Finn feilen: ett ord gir for få timer",
+        spec: {
+          id: "h25-2-7-finnfeil",
+          sporsmal: "<p>Denne versjonen gir Kari 7, Ole 9 og Nasir 9 timer på eksempeldataene. Riktig er 14, 13 og 15. Ett av de markerte ordene er galt. Hvilket?</p>",
+          tittel: "Timeregnskap med én feil",
+          linjer: [
+            "WITH arbeid AS (",
+            "  SELECT o.ansvarlig AS aid, [[7]] AS timer",
+            "  FROM oppgave AS o",
+            "  [[UNION]]",
+            "  SELECT p.leder AS aid, [[2]] AS timer",
+            "  FROM prosjekt AS p",
+            "    [[INNER JOIN]] oppgave AS o ON (o.prosjekt = p.pid)",
+            ")",
+            "SELECT a.navn, [[sum]](ar.timer) AS timer",
+            "FROM ansatt AS a",
+            "  [[LEFT JOIN]] arbeid AS ar ON (ar.aid = a.aid)",
+            "GROUP BY [[a.aid]], a.navn;"
+          ],
+          feil: [1],
+          hint: {
+            0: "7 timer per oppgave man er ansvarlig for, slik oppgaven sier.",
+            2: "2 timer per oppgave i prosjekter man leder, slik oppgaven sier.",
+            3: "INNER JOIN mellom prosjekt og oppgave gir én rad per oppgave i prosjektet. Det er nettopp det vi vil: 2 timer per oppgave.",
+            4: "sum er riktig aggregat. Tallene er for små fordi noen rader i arbeid har forsvunnet før sum ser dem.",
+            5: "LEFT JOIN fra ansatt gjør at ansatte uten timer kommer med. Det gir ikke færre timer til Kari.",
+            6: "Å gruppere på aid er riktig, ellers slås to ansatte med samme navn sammen."
+          },
+          forklaring: "<p>UNION fjerner like rader. Kari er ansvarlig for oppgave 1 og 7, og begge gir raden (1, 7). UNION beholder bare én, så Kari får 7 i stedet for 14. Det samme skjer med lederradene til Ole og Nasir. Like rader er her ekte arbeid, så det skal stå <b>UNION ALL</b>. Tallene er kjørt i motoren.</p>"
+        } }
     ],
     lf:
       "<p>LF bruker UNION ALL, men sier ikke hvorfor. Det er hele fellen: med UNION får Kari 7, Ole 9 og Nasir 9 i stedet for 14, 13 og 15 (motorverifisert). " +
