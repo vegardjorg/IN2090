@@ -7,11 +7,11 @@
   <title>Blokk 2 · Realisering · IN2090</title>
   <meta name="description" content="Realisering i IN2090: fra ER-diagram til relasjonsskjema med kursets algoritme. Entiteter, svake entiteter, 1:1, 1:N, M:N, flerverdiattributter, ternære relasjoner og subklasser, med KN, PN og FN i kursets notasjon, stegspiller over et helt eksempel, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-realisering.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-realisering.css?v=20261207e">
 </head>
 <body data-page="realisering">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -201,7 +201,8 @@
         En svak entitet blir en tabell der <b>PN = PN-en til den identifiserende entiteten + den svake nøkkelen</b>. Attributtene hentet
         fra den identifiserende entitetens PN utgjør <b>FN-en</b> tilbake til denne. Den identifiserende relasjonen er dermed realisert og skal ikke realiseres
         en gang til. Har den svake entiteten flere identifiserende entiteter, kommer PN-en til alle med. Er den identifiserende
-        entiteten selv svak, må den realiseres først.</div>
+        entiteten selv svak, må den realiseres først.
+        <div data-fig="real-svak-to-identifiserende"></div></div>
       <div id="ex-svake"></div>
 
       <h4>Eksempel: KONSERT og LÅTPLASS <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -223,7 +224,8 @@
           <p>PÅ er identifiserende. Koblingen ligger allerede i PN-en til Konsert. SPILLER er M:N og har ingen tabell den kan bo i.</p></details>
         <ul>
           <li><b>Bare den svake nøkkelen som PN.</b> {Start} er ikke unik.</li>
-          <li><b>FN mot bare en del av PN-en til den identifiserende entiteten</b> når nivåene stables. <span class="mono">(Start) -&gt; Konsert(Start)</span> er feil, fordi Start ikke er en KN i Konsert.</li>
+          <li><b>FN mot bare en del av PN-en til den identifiserende entiteten</b> når nivåene stables. <span class="mono">(Start) -&gt; Konsert(Start)</span> er feil, fordi Start ikke er en KN i Konsert.
+            <div data-fig="real-svak-fn-del-av-pn"></div></li>
         </ul></div>
 
       <div class="callout snarvei"><span class="lbl">Hva eksamen spør om</span>
@@ -246,7 +248,8 @@
           <li><b>Egen tabell</b> med FN til begge. Hver av dem er en KN.</li>
         </ol>
         Velg FN på den siden som har <b>total</b> deltakelse, så slipper du NULL. Fordi relasjonen er 1:1, er FN-verdien unik.
-        Er siden den står i i tillegg total, er den aldri NULL. Da er FN-en også en <b>KN</b>.</div>
+        Er siden den står i i tillegg total, er den aldri NULL. Da er FN-en også en <b>KN</b>.
+        <div data-fig="real-11-fire-valg"></div></div>
       <div id="ex-en-til-en"></div>
 
       <h4>Eksempel A: FN på den totale siden (SJEF) <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -283,7 +286,8 @@
           <li><b>Sammensmelting når bare én side er total.</b> Det gir NULL i nøkkelen til den totale siden for alle på den partielle siden som ikke har partner.</li>
         </ul>
         <details class="grense"><summary>Hvorfor ikke slå Scene og Frivillig sammen, når relasjonen er 1:1?</summary>
-          <p>Fordi de fleste frivillige ikke er sjef. De ville enten mistet raden sin eller fått NULL i scenekolonnene, også i Navn, som er en KN.</p></details>
+          <p>Fordi de fleste frivillige ikke er sjef. De ville enten mistet raden sin eller fått NULL i scenekolonnene, også i Navn, som er en KN.</p>
+          <div data-fig="real-11-sammensmelting-feil"></div></details>
         <ul>
           <li><b>FN på den partielle siden uten begrunnelse.</b> Det er ikke galt, men det gir NULL. Skriv hvorfor hvis du likevel velger det.</li>
           <li><b>Å glemme at FN-en er en KN.</b> Står FN-en på en total side i en 1:1, skal den også stå under KN.</li>
@@ -341,7 +345,8 @@
           <li><b>PN = {Artist, Plateselskap} i en egen tabell.</b> Da kunne samme artist fått to plateselskaper.</li>
         </ul>
         <details class="grense"><summary>Hvorfor er PN i Kontrakt bare {Artist}, når M:N-tabeller bruker begge FN-ene?</summary>
-          <p>Fordi hver artist høyst kan stå én gang. Det er nettopp «høyst ett plateselskap» som håndheves av at {Artist} er nøkkelen. I M:N kan begge sider gjentas, og da er det bare paret som er unikt.</p></details>
+          <p>Fordi hver artist høyst kan stå én gang. Det er nettopp «høyst ett plateselskap» som håndheves av at {Artist} er nøkkelen. I M:N kan begge sider gjentas, og da er det bare paret som er unikt.</p>
+          <div data-fig="real-1n-feil-pn"></div></details>
         <ul>
           <li><b>Relasjonsattributt i feil tabell.</b> Signert skal stå sammen med FN-en, ikke i Plateselskap.</li>
           <li><b>FN-en markert som KN.</b> I 1:N er den ikke unik.</li>
@@ -379,7 +384,8 @@
         <details class="grense"><summary>Hvorfor holder det ikke med en FN-kolonne Konsert i Artist?</summary>
           <p>En artist spiller på mange konserter. Én kolonne har bare plass til én.</p></details>
         <ul>
-          <li><b>Honorar i PN.</b> Relasjonsattributter er aldri en del av nøkkelen. Var det det, kunne samme par stått to ganger med forskjellig honorar.</li>
+          <li><b>Honorar i PN.</b> Relasjonsattributter er aldri en del av nøkkelen. Var det det, kunne samme par stått to ganger med forskjellig honorar.
+            <div data-fig="real-mn-honorar-i-pn"></div></li>
           <li><b>FN mot bare Start.</b> Konsert er svak, så FN-en må peke på hele PN-en (Scene, Start).</li>
           <li><b>Like kolonnenavn i en rekursiv relasjon.</b> Bruk rollenavn (Hovedartist, Oppvarmer).</li>
         </ul></div>
@@ -527,7 +533,8 @@
 
       <div class="callout eksempel"><span class="lbl">Hva skjemaet ikke håndhever</span>
         At hvert plateselskap har minst én artist, at hver konsert har minst én artist, og at hver oppgave brukes i minst én vakt.
-        Total deltakelse på den <i>refererte</i> siden kan ikke uttrykkes med KN og FN. (Guidens egen observasjon. Lysarkene sier det ikke rett ut.)</div>
+        Total deltakelse på den <i>refererte</i> siden kan ikke uttrykkes med KN og FN. (Guidens egen observasjon. Lysarkene sier det ikke rett ut.)
+        <div data-fig="real-ikke-handhevet"></div></div>
 
       <div class="callout uni"><span class="lbl">Bare 1NF er garantert</span>
         Realiseringen gir et skjema på minst 1NF, men det kan bryte BCNF hvis domenet har funksjonelle avhengigheter som ER-diagrammet
@@ -535,7 +542,8 @@
         <span class="mono">Frivillig(Epost, Postnr, Poststed)</span> er {Epost} den eneste KN-en. FD-en <span class="mono">Postnr → Poststed</span>
         har en venstreside som ikke er en supernøkkel, så tabellen bryter BCNF. Den bryter også 3NF, siden Poststed ikke er et
         nøkkelattributt, men 2NF holder, fordi Postnr ikke er en del av noen KN. Det er normaliseringen i
-        <a href="07-normalisering.html">blokk 7</a> som fanger slike avhengigheter.</div>
+        <a href="07-normalisering.html">blokk 7</a> som fanger slike avhengigheter.
+        <div data-fig="real-bcnf-postnr"></div></div>
 
       <h4>Fra skjema til SQL (utdrag) <span class="tag">eksamensbasert</span></h4>
       <p>PN blir <span class="mono">PRIMARY KEY</span>, og en ekstra KN blir <span class="mono">UNIQUE NOT NULL</span> (lysarket om datamanipulering s. 8).
@@ -651,29 +659,30 @@
 
   <footer class="footer">IN2090-guide · Blokk 2 · Realisering · <a href="03-relasjonsalgebra.html">Neste: blokk 3, relasjonsalgebra</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-realisering.js?v=20261207d"></script>
-<script src="assets/js/dra.js?v=20261207d"></script>
-<script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/02-realisering.js?v=20261207e"></script>
+  <script src="assets/js/data-realisering.js?v=20261207e"></script>
+<script src="assets/js/dra.js?v=20261207e"></script>
+<script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";
@@ -789,7 +798,7 @@
       "ex-entiteter": {
         eli5: "<p>Hver boks blir et ark. Overskriftene er egenskapene. Det du kan regne ut selv, trenger ikke egen kolonne. Et navn som består av fornavn og etternavn, får to kolonner. Lister (flere språk) venter du med, for de passer ikke inn i én rute.</p>",
         normal: "<p>Gå gjennom entitetene én om gangen. Skriv tabellnavnet og alle enkle attributter. For et sammensatt attributt skriver du bare delene nederst i treet. Er det sammensatte attributtet en nøkkel, blir <b>alle bladene sammen</b> én KN. Har entiteten flere nøkler, blir hver av dem en egen KN. Velg den enkleste som PN, og skriv alle KN-ene.</p>",
-        teknisk: "<p>Én celle skal inneholde én verdi (1NF). Det er derfor sammensatte attributter flates ut til bladene og flerverdiattributter flyttes til egne tabeller. Navnet på en bladkolonne kan få et prefiks hvis to sammensatte attributter har deler med samme navn (for eksempel <span class=\"mono\">Post_gatenavn</span> og <span class=\"mono\">Besok_gatenavn</span> for en postadresse og en besøksadresse).</p><p>Utledbare attributter droppes fordi de ville gitt dobbeltlagring som kan bli inkonsistent. Valget av PN påvirker bare hva fremmednøklene peker på. Alle KN-ene skal skrives uansett.</p>"
+        teknisk: "<p>Én celle skal inneholde én verdi (1NF). Det er derfor sammensatte attributter flates ut til bladene og flerverdiattributter flyttes til egne tabeller. Navnet på en bladkolonne kan få et prefiks hvis to sammensatte attributter har deler med samme navn (for eksempel <span class=\"mono\">Post_gatenavn</span> og <span class=\"mono\">Besok_gatenavn</span> for en postadresse og en besøksadresse).</p><div data-fig=\"real-prefiks-sammensatt\"></div><p>Utledbare attributter droppes fordi de ville gitt dobbeltlagring som kan bli inkonsistent. Valget av PN påvirker bare hva fremmednøklene peker på. Alle KN-ene skal skrives uansett.</p>"
       },
       "ex-svake": {
         eli5: "<p>Sete 12 er bare unikt i én sal. På arket for seter skriver du derfor både salen og setenummeret, og salen peker tilbake til arket for saler.</p>",
@@ -813,7 +822,7 @@
       },
       "ex-flerverdi": {
         eli5: "<p>En artist kan ha mange sjangre. I stedet for å presse en liste inn i én rute lager du et eget ark der hver rad er én artist og én sjanger.</p>",
-        normal: "<p>Tabellen har to deler: kolonnene som peker på entitetens tabell (entitetens PN) og kolonnen for verdien. Hver rad er ett par, og hele paret er PN. Er flerverdiattributtet samtidig sammensatt (for eksempel flere telefonnumre med landskode og nummer), blir alle bladene kolonner, og alle sammen inngår i PN.</p>",
+        normal: "<p>Tabellen har to deler: kolonnene som peker på entitetens tabell (entitetens PN) og kolonnen for verdien. Hver rad er ett par, og hele paret er PN. Er flerverdiattributtet samtidig sammensatt (for eksempel flere telefonnumre med landskode og nummer), blir alle bladene kolonner, og alle sammen inngår i PN.</p><div data-fig=\"real-flerverdi-sammensatt\"></div>",
         teknisk: "<p>Dette er nødvendig for 1NF, siden en celle bare kan ha én atomær verdi. PN består av alle kolonnene, fordi både entiteten og verdien gjentas på tvers av rader, men aldri samme par. Steget kommer etter M:N i rekkefølgen, men det avhenger bare av at entitetens tabell finnes. Er entiteten svak, blir hele dens sammensatte PN med.</p>"
       },
       "ex-naere": {

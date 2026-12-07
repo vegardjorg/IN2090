@@ -7,9 +7,9 @@
   <title>Blokk 3 · Relasjonsalgebra · IN2090</title>
   <meta name="description" content="Relasjonsalgebra i IN2090: π, σ, ρ, kryssprodukt, join med betingelse og naturlig join, union, snitt og differanse, navngitte resultater og RA-trær. Med stegvis evaluering av uttrykkstrær, fellen med naturlig join, oversettelse mellom SQL og RA, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
   <style>
     /* Blokk 3 · relasjonsalgebra (sidens egen stil) */
     .ra-ops { width: 100%; }
@@ -135,7 +135,7 @@
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor gir π<sub>by</sub>(Student) 3 rader og ikke 4?</summary>
-          <p>To studenter bor i Oslo. Etter projeksjonen er de to radene like (bare «Oslo»), og en mengde har hvert element én gang. SQL er en multimengde og gir 4 rader med mindre du skriver <span class="mono">DISTINCT</span>.</p></details>
+          <p>To studenter bor i Oslo. Etter projeksjonen er de to radene like (bare «Oslo»), og en mengde har hvert element én gang. SQL er en multimengde og gir 4 rader med mindre du skriver <span class="mono">DISTINCT</span>.</p><div data-fig="ra-pi-duplikat"></div></details>
         <details class="grense"><summary>Hvorfor «divisjon» og «ytre join» ikke står her</summary>
           <p>Kursets relasjonsalgebra har bare operatorene i tabellen over. Ytre join finnes bare i SQL i kurset (blokk 5). «For alle»-spørsmål løses med differanse, se fanen <a href="#fane=mengde">∪, ∩ og ∖</a>.</p></details>
         <ul>
@@ -170,7 +170,7 @@
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor σ innerst og ikke π innerst?</summary>
-          <p>Det innerste kjøres først. <span class="mono">σ<sub>by = 'Oslo'</sub>(π<sub>navn</sub>(Student))</span> virker ikke, fordi π allerede har fjernet <span class="mono">by</span>. Velg radene først, og klipp bort kolonnene til slutt. Samme rekkefølge som i SQL: WHERE ser alle kolonnene, SELECT velger til slutt.</p></details>
+          <p>Det innerste kjøres først. <span class="mono">σ<sub>by = 'Oslo'</sub>(π<sub>navn</sub>(Student))</span> virker ikke, fordi π allerede har fjernet <span class="mono">by</span>. Velg radene først, og klipp bort kolonnene til slutt. Samme rekkefølge som i SQL: WHERE ser alle kolonnene, SELECT velger til slutt.</p><div data-fig="ra-pi-fjerner-by"></div></details>
         <details class="grense"><summary>Hvorfor er σ<sub>by = Oslo</sub> uten fnutter feil?</summary>
           <p>Uten fnutter leses <span class="mono">Oslo</span> som et attributtnavn. Konstanter i tekst skrives <span class="mono">'Oslo'</span>. Tall skrives uten fnutter.</p></details>
         <details class="grense"><summary>Hvorfor går pilen i ρ fra gammelt til nytt?</summary>
@@ -204,7 +204,7 @@
         <details class="grense"><summary>Hvorfor gir Student ⋈ Emne 12 rader og ikke en feilmelding?</summary>
           <p>Naturlig join uten felles attributtnavn er lovlig og betyr kryssproduktet. Du merker det bare på at svaret blir altfor stort. Sjekk alltid hvilke navn som er felles før du skriver ⋈ uten betingelse.</p></details>
         <details class="grense"><summary>Hvorfor ble svaret tomt med Foreleser?</summary>
-          <p>Student og Foreleser har begge <span class="mono">navn</span>. Naturlig join krever at alle felles attributter er like, også de som tilfeldigvis heter det samme. Bruk ρ, eller skriv betingelsen selv.</p></details>
+          <p>Student og Foreleser har begge <span class="mono">navn</span>. Naturlig join krever at alle felles attributter er like, også de som tilfeldigvis heter det samme. Bruk ρ, eller skriv betingelsen selv.</p><div data-fig="ra-join-navnefelle"></div></details>
         <details class="grense"><summary>Hvorfor ⋈ med betingelse og ikke naturlig join på eksamen?</summary>
           <p>Med betingelse står det svart på hvitt hva som kobles, og du kan ikke gå i navnefellen. Sensor i H2025 viste join med betingelse (<span class="mono">Kunde.Kundenr = Båt.Kundenr</span>). Naturlig join er like riktig når du har sjekket at det bare finnes ett felles navn.</p></details>
         <ul>
@@ -237,11 +237,11 @@
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor kan jeg ikke ta π<sub>snr</sub>(Student) ∖ Tatt?</summary>
-          <p>Signaturene er (snr) og (snr, kode, kar). Mengdeoperatorene sammenligner hele rader, så begge sidene må ha de samme attributtene. Projiser Tatt også: <span class="mono">π<sub>snr</sub>(Student) ∖ π<sub>snr</sub>(Tatt)</span>.</p></details>
+          <p>Signaturene er (snr) og (snr, kode, kar). Mengdeoperatorene sammenligner hele rader, så begge sidene må ha de samme attributtene. Projiser Tatt også: <span class="mono">π<sub>snr</sub>(Student) ∖ π<sub>snr</sub>(Tatt)</span>.</p><div data-fig="ra-signatur"></div></details>
         <details class="grense"><summary>Hvorfor R ∖ S og ikke S ∖ R?</summary>
-          <p>Differanse er ikke symmetrisk. Les den som «det som er i R, men ikke i S». Tenk på hva du vil ha igjen, og sett det til venstre.</p></details>
+          <p>Differanse er ikke symmetrisk. Les den som «det som er i R, men ikke i S». Tenk på hva du vil ha igjen, og sett det til venstre.</p><div data-fig="ra-diff-retning"></div></details>
         <details class="grense"><summary>Hvorfor ∩ og ikke ∧ for «både IN2090 og IN2010»?</summary>
-          <p>σ ser på én rad om gangen, og én rad i Tatt har bare én kode. «Både og» handler om to forskjellige rader for samme student. Lag to mengder og ta snittet.</p></details>
+          <p>σ ser på én rad om gangen, og én rad i Tatt har bare én kode. «Både og» handler om to forskjellige rader for samme student. Lag to mengder og ta snittet.</p><div data-fig="ra-snitt-to-rader"></div></details>
       </div>
 
       <h4>Test deg selv</h4>
@@ -314,7 +314,7 @@
         <details class="grense"><summary>Hvorfor står π ytterst når SELECT står først?</summary>
           <p>SQL skrives i en fast rekkefølge, men SELECT er noe av det siste som skjer. I RA står det som skjer sist, ytterst.</p></details>
         <details class="grense"><summary>Hvorfor ikke <span class="mono">!=</span> i stedet for EXCEPT?</summary>
-          <p><span class="mono">WHERE s.snr != t.snr</span> over et produkt gir studenter som har <i>en</i> rad i Tatt med et annet snr, ikke studenter <i>uten</i> rader. «Ingen» krever differanse (<span class="mono">EXCEPT</span>, <span class="mono">NOT EXISTS</span> eller <span class="mono">NOT IN</span> i SQL).</p></details>
+          <p><span class="mono">WHERE s.snr != t.snr</span> over et produkt gir studenter som har <i>en</i> rad i Tatt med et annet snr, ikke studenter <i>uten</i> rader. «Ingen» krever differanse (<span class="mono">EXCEPT</span>, <span class="mono">NOT EXISTS</span> eller <span class="mono">NOT IN</span> i SQL).</p><div data-fig="ra-ulik-sql"></div></details>
       </div>
 
       <h4>Test deg selv</h4>
@@ -348,27 +348,28 @@
 
   <footer class="footer">IN2090-guide · Blokk 3 · Relasjonsalgebra · <a href="04-sql.html">Neste: blokk 4, SQL</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-ra.js?v=20261207d"></script>
-  <script src="assets/js/side-ra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/03-relasjonsalgebra.js?v=20261207e"></script>
+  <script src="assets/js/data-ra.js?v=20261207e"></script>
+  <script src="assets/js/side-ra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";

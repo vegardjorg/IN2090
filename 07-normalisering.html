@@ -7,11 +7,11 @@
   <title>Blokk 7 · Normalisering · IN2090</title>
   <meta name="description" content="Normalisering i IN2090: anomalier, normalformene 1NF–BCNF, kursets tre spørsmål per FD, hele relasjonens normalform, BCNF-dekomposisjon med S₁(Y⁺) og S₂(Y ∪ (X − Y⁺)), tapsfrihet og Fagins teorem, og svarmalen sensor vil se – med stegspillere, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207e">
 </head>
 <body data-page="normalisering">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -91,13 +91,16 @@
           <li><b>Innsetting:</b> en konsert uten solgte billetter kan ikke registreres.</li>
           <li><b>Sletting:</b> sletter du den siste billetten til en kjøper, forsvinner e-postadressen.</li>
         </ul>
-        Et 1NF-brudd ser slik ut: <span class="mono">Kjøper(kjøper, telefoner)</span> med verdien <span class="mono">"91234567, 98765432"</span>. Løsningen er en egen tabell <span class="mono">Telefon(kjøper, telefon)</span>.</div>
+        <div data-fig="07-norm-anomalier"></div>
+        Et 1NF-brudd ser slik ut: <span class="mono">Kjøper(kjøper, telefoner)</span> med verdien <span class="mono">"91234567, 98765432"</span>. Løsningen er en egen tabell <span class="mono">Telefon(kjøper, telefon)</span>.
+        <div data-fig="07-norm-1nf"></div></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor bryter ikke <span class="mono">konsert → scene</span> 3NF når konsert ikke er en nøkkel?</summary>
           <p>scene er et nøkkelattributt (med i <span class="mono">{scene, dato, sete}</span>), og 3NF har unntak for nøkkelattributter på høyresiden.</p></details>
         <details class="grense"><summary>Hvorfor bryter <span class="mono">kjøper → epost</span> 3NF, men ikke 2NF?</summary>
-          <p>2NF gjelder bare venstresider som er en ekte del av en KN. kjøper er ikke med i noen KN, så FD-en er en transitiv avhengighet (<span class="mono">billettnr → kjøper → epost</span>). Den fanges først av 3NF.</p></details>
+          <p>2NF gjelder bare venstresider som er en ekte del av en KN. kjøper er ikke med i noen KN, så FD-en er en transitiv avhengighet (<span class="mono">billettnr → kjøper → epost</span>). Den fanges først av 3NF.</p>
+          <div data-fig="07-norm-transitiv"></div></details>
         <details class="grense"><summary>Hvorfor «ekte delmengde» i 2NF?</summary>
           <p>Er X en hel KN, er X en SN, og da er FD-en i orden. Noen lysark sier bare «delmengde», men den presise formen er «ekte delmengde». Bruk den.</p></details>
         <details class="grense"><summary>Kan en FD med et nøkkelattributt på høyresiden bryte 2NF?</summary>
@@ -183,7 +186,8 @@
       <div class="callout eksempel"><span class="lbl">En partiell avhengighet kan være utledet</span>
         <span class="mono">R(A, B, C, D)</span> med <span class="mono">A → B, B → A, AB → D</span> har KN <span class="mono">AC</span> og <span class="mono">BC</span>.
         De oppgitte FD-ene gir isolert sett ikke noe 2NF-brudd etter de tre spørsmålene. Men <span class="mono">A⁺ = {A, B, D}</span>, så <span class="mono">A → D</span> følger av dem.
-        A er en ekte del av AC, og D er ikke-nøkkelattributt. Relasjonen er derfor bare på <b>1NF</b>. Velg eksemplet «Utledet A → D» i spilleren.</div>
+        A er en ekte del av AC, og D er ikke-nøkkelattributt. Relasjonen er derfor bare på <b>1NF</b>. Velg eksemplet «Utledet A → D» i spilleren.
+        <div data-fig="07-norm-utledet"></div></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor laveste og ikke høyeste?</summary>
@@ -233,7 +237,8 @@
         FD-er: <span class="mono">utøver, øvelse → trener</span> og <span class="mono">trener → øvelse</span>. KN = <span class="mono">{utøver, øvelse}</span> og <span class="mono">{utøver, trener}</span>.
         Alle attributtene er nøkkelattributter, så relasjonen er på 3NF, men <span class="mono">trener → øvelse</span> bryter BCNF.
         Dekomposisjonen gir <span class="mono">S1(øvelse, trener)</span> og <span class="mono">S2(utøver, trener)</span>, begge på BCNF.
-        Legg merke til at <span class="mono">utøver, øvelse → trener</span> nå ikke ligger i noen av tabellene. Ingen enkelt tabell kan lenger sikre at en utøver bare har én trener per øvelse.</div>
+        Legg merke til at <span class="mono">utøver, øvelse → trener</span> nå ikke ligger i noen av tabellene. Ingen enkelt tabell kan lenger sikre at en utøver bare har én trener per øvelse.
+        <div data-fig="07-norm-trening"></div></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor <span class="mono">S₁(Y⁺)</span> og ikke <span class="mono">S₁(Y, A)</span>?</summary>
@@ -270,6 +275,7 @@
         En <b>dekomposisjon</b> av <span class="mono">R(X)</span> er relasjoner <span class="mono">S₁(Y₁), …, Sₙ(Yₙ)</span> der hver <span class="mono">Yᵢ ⊆ X</span> og <span class="mono">Y₁ ∪ ⋯ ∪ Yₙ = X</span>.
         Den er <b>tapsfri</b> hvis du for hver lovlige instans kan projisere ned på delene, joine dem (naturlig join) og få nøyaktig R tilbake.
         <p><b>Fagins teorem:</b> <span class="mono">R(X, Y, Z) ⟶ {S₁(X, Y), S₂(X, Z)}</span> er tapsfri hvis <span class="mono">X → Y</span> eller <span class="mono">X → Z</span>. Fellesattributtene bestemmer altså resten av minst én av delene.</p>
+        <div data-fig="07-norm-taps-fagin"></div>
         Hvert steg i BCNF-algoritmen er tapsfritt per konstruksjon: fellesattributtene er Y, og <span class="mono">Y → Y⁺</span>, altså hele S₁.</div>
       <div id="ex-tapsfri"></div>
 
@@ -374,29 +380,30 @@ R er på den laveste av disse: …NF.</pre></div>
 
   <footer class="footer">IN2090-guide · Blokk 7 · Normalisering · <a href="06-fd.html">Forrige: blokk 6, funksjonelle avhengigheter</a> · <a href="08-sql-programmering.html">Neste: blokk 8, views og programmering</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-fd.js?v=20261207d"></script>
-<script src="assets/js/dra.js?v=20261207d"></script>
-<script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/07-normalisering.js?v=20261207e"></script>
+  <script src="assets/js/data-fd.js?v=20261207e"></script>
+<script src="assets/js/dra.js?v=20261207e"></script>
+<script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";
@@ -407,7 +414,7 @@ R er på den laveste av disse: …NF.</pre></div>
     var EX = {
       "ex-normalformer": {
         eli5: "<p>Tenk på et kartotek der hvert kort skal handle om én ting. 2NF betyr at ingen opplysning bare hører til en del av det som identifiserer kortet. 3NF betyr at ingen opplysning hører til en annen opplysning på kortet i stedet for til kortet selv. BCNF betyr at det eneste som får bestemme noe på kortet, er det som identifiserer kortet.</p>",
-        normal: "<p>Hvert normalformnivå forbyr en ny type «feilplassert» FD. 2NF forbyr at et ikke-nøkkelattributt avhenger av bare <i>en del</i> av en sammensatt nøkkel (<span class=\"mono\">konsert → artist</span>, der konsert bare er en del av KN-en <span class=\"mono\">{konsert, sete}</span>). 3NF forbyr i tillegg at et ikke-nøkkelattributt avhenger av noe som ikke er en nøkkel (<span class=\"mono\">kjøper → epost</span>). BCNF fjerner unntaket for nøkkelattributter, slik at <i>alle</i> venstresider må være supernøkler.</p>",
+        normal: "<p>Hvert normalformnivå forbyr en ny type «feilplassert» FD. 2NF forbyr at et ikke-nøkkelattributt avhenger av bare <i>en del</i> av en sammensatt nøkkel (<span class=\"mono\">konsert → artist</span>, der konsert bare er en del av KN-en <span class=\"mono\">{konsert, sete}</span>). 3NF forbyr i tillegg at et ikke-nøkkelattributt avhenger av noe som ikke er en nøkkel (<span class=\"mono\">kjøper → epost</span>). BCNF fjerner unntaket for nøkkelattributter, slik at <i>alle</i> venstresider må være supernøkler.</p><div data-fig=\"07-norm-partiell\"></div>",
         teknisk: "<p>Definisjonene gjelder for hver ikke-triviell <span class=\"mono\">X → A</span> med ett attributt på høyresiden. Er X en SN, er FD-en uproblematisk på alle nivåer. 3NF tillater i tillegg at A er et nøkkelattributt. 2NF krever bare at et ikke-nøkkelattributt ikke avhenger av en ekte delmengde av en KN.</p><p>En FD fra en ikke-nøkkel (eller fra en blanding av nøkkel- og ikke-nøkkelattributter) til et ikke-nøkkelattributt bryter derfor 3NF, men ikke 2NF. En relasjon er på en normalform når alle FD-ene oppfyller den.</p>"
       },
       "ex-nf-per-fd": {
@@ -421,13 +428,13 @@ R er på den laveste av disse: …NF.</pre></div>
         teknisk: "<p>Normalformene er krav til <i>alle</i> ikke-trivielle FD-er. Relasjonen oppfyller derfor NF k nøyaktig når hver FD oppfyller NF k, og høyeste oppfylte NF er minimum over FD-ene.</p><p>Det omvendte spørsmålet (H2025 3.4) er å <i>legge til</i> FD-er slik at hver venstreside blir en SN. Da blir relasjonen BCNF uten dekomposisjon. Det endrer påstanden om virkeligheten, så de nye FD-ene må være noe du kan forsvare.</p>"
       },
       "ex-bcnf-dekomp": {
-        eli5: "<p>Finn én regel som er på feil sted. Klipp ut alt den regelen styrer, og legg det i en egen boks. La «limet» (venstresiden) ligge igjen i den gamle boksen, så du kan sette sammen boksene igjen. Gjenta til ingen regel er på feil sted.</p>",
-        normal: "<p>Hvert steg tar en FD som bryter BCNF og skiller ut venstresiden sammen med alt den bestemmer (<span class=\"mono\">Y⁺</span>). Venstresiden blir værende i resten også, slik at tabellene kan joines tilbake. I den nye tabellen S₁ blir Y en nøkkel, så FD-en som skapte problemet, er i orden der. Etter hvert steg finner du FD-er og KN-er for begge de nye tabellene og sjekker dem på nytt.</p>",
+        eli5: "<p>Finn én regel som er på feil sted. Klipp ut alt den regelen styrer, og legg det i en egen boks. La «limet» (venstresiden) ligge igjen i den gamle boksen, så du kan sette sammen boksene igjen. Gjenta til ingen regel er på feil sted.</p><div data-fig=\"07-norm-bcnf-billett\"></div>",
+        normal: "<p>Hvert steg tar en FD som bryter BCNF og skiller ut venstresiden sammen med alt den bestemmer (<span class=\"mono\">Y⁺</span>). Venstresiden blir værende i resten også, slik at tabellene kan joines tilbake. I den nye tabellen S₁ blir Y en nøkkel, så FD-en som skapte problemet, er i orden der. Etter hvert steg finner du FD-er og KN-er for begge de nye tabellene og sjekker dem på nytt.</p><div data-fig=\"07-norm-bcnf-billett\"></div>",
         teknisk: "<p>S₁ = <span class=\"mono\">Y⁺</span> og S₂ = <span class=\"mono\">Y ∪ (X − Y⁺)</span> har snittet Y, og <span class=\"mono\">Y → Y⁺</span> gjelder. Etter Fagins teorem er hvert steg dermed tapsfritt. I S₁ er Y en SN per konstruksjon. Algoritmen stopper, fordi hver splitt gir to ekte mindre relasjoner (Y er ikke SN, så Y⁺ ≠ X, og A ∈ Y⁺ − Y, så S₂ mangler A).</p><p>Valget av FD kan gi ulike, like riktige sluttresultater. Kurset tar bare med de oppgitte FD-ene som ligger helt inne i hver delrelasjon. For egen input kan også utledede FD-er være nødvendige. Motoren supplerer med en basis for projeksjonen og markerer hvilke FD-er som er utledet.</p>"
       },
       "ex-tapsfri": {
-        eli5: "<p>Du klipper et bilde i to og vil kunne teipe det sammen igjen. Har bitene en tydelig felles kant som bare passer på én måte, går det fint. Er kanten for vag, kan bitene settes sammen på flere måter, og du får bilder som aldri fantes.</p>",
-        normal: "<p>«Tap» betyr ikke at rader forsvinner. Det betyr at joinen gir <i>falske rader</i> som ikke var der før, slik at du ikke lenger vet hvilke som er ekte. Det skjer når fellesattributtet ikke bestemmer noen av delene. Bestemmer fellesattributtet hele den ene delen, finnes det bare én mulig match per rad, og joinen gir originalen.</p>",
+        eli5: "<p>Du klipper et bilde i to og vil kunne teipe det sammen igjen. Har bitene en tydelig felles kant som bare passer på én måte, går det fint. Er kanten for vag, kan bitene settes sammen på flere måter, og du får bilder som aldri fantes.</p><div data-fig=\"07-norm-taps-falske\"></div>",
+        normal: "<p>«Tap» betyr ikke at rader forsvinner. Det betyr at joinen gir <i>falske rader</i> som ikke var der før, slik at du ikke lenger vet hvilke som er ekte. Det skjer når fellesattributtet ikke bestemmer noen av delene. Bestemmer fellesattributtet hele den ene delen, finnes det bare én mulig match per rad, og joinen gir originalen.</p><div data-fig=\"07-norm-taps-falske\"></div>",
         teknisk: "<p>Joinen av projeksjonene inneholder alltid R. Spørsmålet er om den inneholder <i>mer</i>. Hvis <span class=\"mono\">X → Y</span>, har hver X-verdi bare én Y-verdi i π<sub>XY</sub>(R). Hver rad i π<sub>XZ</sub>(R) matcher dermed nøyaktig én Y-verdi, nemlig den den hadde i R, og ingen falske kombinasjoner oppstår.</p><p>Tapsfrihet er en egenskap ved <i>skjemaet</i> (alle lovlige instanser). Ett eksempel med falske rader motbeviser den, men ett eksempel uten falske rader beviser den ikke.</p>"
       },
       "ex-svarform": {

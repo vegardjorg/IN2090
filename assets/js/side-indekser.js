@@ -251,7 +251,7 @@
         explain: "Formen er CREATE INDEX navn ON tabell(kolonner);. Databasen velger selv en passende struktur, typisk B-tre." },
       { q: "Hva skjer med CREATE INDEX ix ON vare(kategori, pris);?",
         options: ["To indekser, én på hver kolonne", "Én indeks over begge kolonnene samtidig", "En feil, fordi bare én kolonne er lov", "En indeks bare på pris"], answer: 1,
-        explain: "Lister du flere kolonner, blir det én indeks over kombinasjonen av dem." }
+        explain: "Lister du flere kolonner, blir det én indeks over kombinasjonen av dem.<div data-fig=\"ix-flerkolonne\"></div>" }
     ]
   };
 

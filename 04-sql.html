@@ -7,15 +7,15 @@
   <title>Blokk 4 · SQL · IN2090</title>
   <meta name="description" content="SQL grunnleggende i IN2090: spørringens anatomi, join (kryssprodukt, indre, selvjoin, NATURAL JOIN-fellen), DISTINCT, ORDER BY og LIMIT, CREATE TABLE og skranker, INSERT, UPDATE og DELETE, med stegvise demoer på en liten biblioteksdatabase og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207e">
 </head>
 <body data-page="sql">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -69,6 +69,7 @@
           <li><span class="mono">LIMIT</span> og <span class="mono">OFFSET</span>: kutt.</li>
         </ol>
         Skriverekkefølgen er fast: <span class="mono">WITH, SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, OFFSET</span> (LIMIT og OFFSET kan bytte plass).
+        <div data-fig="sql-rekkefolge"></div>
         <span class="small muted">Lysarkene viser skriverekkefølgen og navnereglene. Lista med evalueringsrekkefølgen er vår oppsummering.</span></div>
 
       <h4>Under panseret: hva databasen gjør med spørringen <span class="tag tag-fordyp">Fordypning, ikke nødvendig til eksamen</span></h4>
@@ -103,7 +104,8 @@
         <details class="grense"><summary>Hvorfor IS NULL og ikke = NULL?</summary>
           <p><span class="mono">sted = NULL</span> blir NULL for alle rader, så du får 0 rader. Mer om dette i <a href="05-sql-videre.html#fane=null">blokk 5, fanen NULL</a>.</p></details>
         <details class="grense"><summary>Hvorfor slår ikke WHERE sted != 'Oslo' til for Dina?</summary>
-          <p>Dina har <span class="mono">sted</span> lik NULL, og <span class="mono">NULL != 'Oslo'</span> blir NULL, ikke TRUE. Svaret blir Bo og Ibsen.</p></details>
+          <p>Dina har <span class="mono">sted</span> lik NULL, og <span class="mono">NULL != 'Oslo'</span> blir NULL, ikke TRUE. Svaret blir Bo og Ibsen.</p>
+          <div data-fig="sql-ulik-oslo-null"></div></details>
         <details class="grense"><summary>Hvorfor kan jeg ikke bruke et SELECT-alias i WHERE?</summary>
           <p>WHERE evalueres før SELECT, så navnet finnes ikke ennå. Se eksemplet over.</p></details>
         <details class="grense"><summary>Hvorfor 'Oslo' med fnutter?</summary>
@@ -154,7 +156,8 @@
         <details class="grense"><summary>Hvorfor INNER JOIN … ON og ikke NATURAL JOIN?</summary>
           <p>NATURAL JOIN joiner på alle like kolonnenavn, også de du ikke tenkte på (<span class="mono">navn</span>). Sensor trakk −1 i H2020 og −2 i H2019 for NATURAL JOIN der tabellene delte <span class="mono">navn</span>. Bruk ON eller <span class="mono">USING (kol)</span> og vær eksplisitt.</p></details>
         <details class="grense"><summary>Hvorfor gir låner NATURAL JOIN låner AS l2 4 rader og ikke 5?</summary>
-          <p>En tabell joinet naturlig med seg selv gir tabellen tilbake (H2025 2.1), <i>men bare</i> radene uten NULL. Dina har NULL i <span class="mono">sted</span>, og NULL er ikke lik seg selv.</p></details>
+          <p>En tabell joinet naturlig med seg selv gir tabellen tilbake (H2025 2.1), <i>men bare</i> radene uten NULL. Dina har NULL i <span class="mono">sted</span>, og NULL er ikke lik seg selv.</p>
+          <div data-fig="sql-natural-selv-null"></div></details>
         <details class="grense"><summary>Hvorfor l1.lid &lt; l2.lid og ikke !=?</summary>
           <p><span class="mono">!=</span> gir hvert par to ganger (Ada–Cato og Cato–Ada). Spør oppgaven etter unike par, bruk <span class="mono">&lt;</span>, eller DISTINCT hvis oppgaven godtar begge rekkefølger.</p></details>
         <details class="grense"><summary>Hvorfor ikke bare FROM bok, forfatter?</summary>
@@ -162,7 +165,8 @@
         <details class="grense"><summary>Hvorfor alias på begge navn-kolonnene?</summary>
           <p>To kolonner som heter <span class="mono">navn</span> i svaret er uklart og gir problemer i et VIEW. H2019 2.7 trakk −0,5 for ikke å gi kolonnene egne navn.</p></details>
         <details class="grense"><summary>Hvorfor forsvinner Ferrante og Folkeeventyr?</summary>
-          <p>Indre join beholder bare rader med partner. Skal de være med, trenger du ytre join (<a href="05-sql-videre.html#fane=ytre-join">blokk 5</a>).</p></details>
+          <p>Indre join beholder bare rader med partner. Skal de være med, trenger du ytre join (<a href="05-sql-videre.html#fane=ytre-join">blokk 5</a>).</p>
+          <div data-fig="sql-indre-uten-partner"></div></details>
       </div>
 
       <div class="callout snarvei"><span class="lbl">Hva eksamen spør om</span>
@@ -210,7 +214,8 @@
         <details class="grense"><summary>Hvorfor ORDER BY før LIMIT?</summary>
           <p>Uten sortering er det tilfeldig hvilke rader LIMIT gir deg. «De fem dyreste» krever <span class="mono">ORDER BY pris DESC LIMIT 5</span>.</p></details>
         <details class="grense"><summary>Hvorfor DISTINCT her?</summary>
-          <p>Når en join kan gi samme svar flere ganger (en låner som har lånt flere Ibsen-bøker), og oppgaven sier «unike» eller «hvilke», trenger du DISTINCT. Ikke legg den til overalt: den endrer ikke svaret der radene allerede er unike, og den kan skjule en feil join.</p></details>
+          <p>Når en join kan gi samme svar flere ganger (en låner som har lånt flere Ibsen-bøker), og oppgaven sier «unike» eller «hvilke», trenger du DISTINCT. Ikke legg den til overalt: den endrer ikke svaret der radene allerede er unike, og den kan skjule en feil join.</p>
+          <div data-fig="sql-distinct-join"></div></details>
         <details class="grense"><summary>Hvorfor gir DISTINCT én NULL-rad når NULL = NULL ikke er TRUE?</summary>
           <p>DISTINCT (og GROUP BY) bruker en egen likhetsregel der to NULL-er regnes som like. WHERE gjør det ikke. Dette er en kjent inkonsekvens i SQL.</p></details>
         <details class="grense"><summary>Hvorfor står NULL øverst i «topp n»? <span class="tag">Ikke pensum</span></summary>
@@ -253,13 +258,16 @@
         <details class="grense"><summary>Hvorfor UNIQUE NOT NULL og ikke en PRIMARY KEY til?</summary>
           <p>En tabell kan bare ha én primærnøkkel. Ekstra kandidatnøkler markeres med UNIQUE NOT NULL.</p></details>
         <details class="grense"><summary>Hvorfor CHECK (sider &gt; 0) og NOT NULL?</summary>
-          <p>CHECK alene slipper gjennom NULL. Skal kolonnen alltid ha en gyldig verdi, trengs begge.</p></details>
+          <p>CHECK alene slipper gjennom NULL. Skal kolonnen alltid ha en gyldig verdi, trengs begge.</p>
+          <div data-fig="sql-check-null"></div></details>
         <details class="grense"><summary>Hvorfor PRIMARY KEY (bid, lid, dato) og ikke PRIMARY KEY på hver kolonne?</summary>
-          <p>Tre separate PRIMARY KEY er ikke lov, og tre separate UNIQUE ville betydd at en bok bare kan lånes én gang totalt. Den sammensatte nøkkelen sier at <i>kombinasjonen</i> er unik.</p></details>
+          <p>Tre separate PRIMARY KEY er ikke lov, og tre separate UNIQUE ville betydd at en bok bare kan lånes én gang totalt. Den sammensatte nøkkelen sier at <i>kombinasjonen</i> er unik.</p>
+          <div data-fig="sql-pk-sammensatt"></div></details>
         <details class="grense"><summary>Hvorfor REFERENCES bok(bid) og ikke bare bid int?</summary>
           <p>Uten REFERENCES håndheves ikke fremmednøkkelen, og du kan låne ut bøker som ikke finnes. På eksamen gir manglende fremmednøkkel trekk.</p></details>
         <details class="grense"><summary>Hvorfor lykkes DELETE FROM forfatter WHERE fid = 5, men ikke fid = 1?</summary>
-          <p>Fremmednøkler beskytter begge veier: du kan ikke sette inn en peker til noe som ikke finnes, og du kan ikke slette noe det pekes på (med mindre fremmednøkkelen er laget med <span class="mono">ON DELETE CASCADE</span>).</p></details>
+          <p>Fremmednøkler beskytter begge veier: du kan ikke sette inn en peker til noe som ikke finnes, og du kan ikke slette noe det pekes på (med mindre fremmednøkkelen er laget med <span class="mono">ON DELETE CASCADE</span>).</p>
+          <div data-fig="sql-fk-slett"></div></details>
         <ul>
           <li><b>DROP mot DELETE.</b> <span class="mono">DROP TABLE</span> sletter hele tabellen, <span class="mono">DELETE FROM</span> sletter rader. H2019 2.6 trakk −1 for DROP der det skulle vært DELETE.</li>
           <li><b>DROP TABLE … CASCADE</b> fjerner i PostgreSQL skranker og views som avhenger av tabellen, ikke de andre tabellene selv. En fremmednøkkel i en annen tabell forsvinner, men tabellen blir stående (relevant for H2019 2.1). Lysarket om datamanipulering, s. 20, sier at også tabeller som avhenger av den slettes. Det stemmer ikke med PostgreSQL, så regn med det PostgreSQL faktisk gjør.</li>
@@ -294,6 +302,7 @@
       <p>Gi alle bøkene 10 sider mer. <b>Se etter:</b> uten WHERE berøres alle radene. Følg med på Folkeeventyr, som har NULL i sider.</p>
       <div id="eks-e2"></div>
       <p>Alle 6 rader berøres. Fem bøker får 10 sider mer (130, 260, 1010, 210, 240), mens Folkeeventyr fortsatt har NULL, fordi <span class="mono">NULL + 10</span> er NULL.</p>
+      <div data-fig="sql-update-null"></div>
 
       <h4 class="demo-h">Steg for steg: DELETE <span class="tag">eksamensbasert</span></h4>
       <p>Slett lånene fra før 1. oktober. <b>Se etter:</b> WHERE velger radene som skal bort, og DELETE fjerner hele rader, ikke enkeltverdier.</p>
@@ -312,6 +321,7 @@
       <p>Ny tabell og data som én enhet, samme mønster som H2025 2.3:</p>
       <div id="eks-e6"></div>
       <p>Hadde den siste raden vært <span class="mono">(14, 'ok')</span>, ville CHECK feilet, INSERT feilet, og hele transaksjonen blitt rullet tilbake. Da finnes heller ikke tabellen <span class="mono">emneord</span> etterpå.</p>
+      <div data-fig="sql-transaksjon-check"></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor WHERE i UPDATE og DELETE?</summary>
@@ -374,37 +384,38 @@
 
   <footer class="footer">IN2090-guide · Blokk 4 · SQL · <a href="05-sql-videre.html">Neste: blokk 5, SQL videregående</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-sql.js?v=20261207d"></script>
-  <script src="assets/js/dra.js?v=20261207d"></script>
-  <script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
-  <script src="assets/js/sql-motor.js?v=20261207d"></script>
-  <script src="assets/js/sql-oppgave.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-ovelser.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-panser.js?v=20261207d"></script>
-  <script src="assets/js/sql-panser.js?v=20261207d"></script>
-  <script src="assets/js/sql-pipeline.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-bygger.js?v=20261207d"></script>
-  <script src="assets/js/sql-bygger.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/04-sql.js?v=20261207e"></script>
+  <script src="assets/js/data-sql.js?v=20261207e"></script>
+  <script src="assets/js/dra.js?v=20261207e"></script>
+  <script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
+  <script src="assets/js/sql-motor.js?v=20261207e"></script>
+  <script src="assets/js/sql-oppgave.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-ovelser.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-panser.js?v=20261207e"></script>
+  <script src="assets/js/sql-panser.js?v=20261207e"></script>
+  <script src="assets/js/sql-pipeline.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-bygger.js?v=20261207e"></script>
+  <script src="assets/js/sql-bygger.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";

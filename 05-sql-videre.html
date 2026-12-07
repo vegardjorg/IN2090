@@ -7,15 +7,15 @@
   <title>Blokk 5 · SQL videregående · IN2090</title>
   <meta name="description" content="SQL videregående i IN2090: aggregering, GROUP BY og HAVING, delspørringer, WITH, ytre join, NULL, mengdeoperatorer, «for alle» og «Hvor mange rader?», med stegvise demoer på en liten biblioteksdatabase og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207e">
 </head>
 <body data-page="sql-videre">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -91,7 +91,8 @@
         <details class="grense"><summary>Hvorfor HAVING count(*) &gt;= 2 og ikke HAVING antall &gt;= 2?</summary>
           <p>Et navn laget med AS i SELECT finnes ikke ennå når HAVING evalueres. Kursets navneregel tillater SELECT-navn bare i ORDER BY og i ytre spørringer.</p></details>
         <details class="grense"><summary>Hvorfor stemmer ikke snittet mitt?</summary>
-          <p><span class="mono">sum(sider) / count(*)</span> tar med NULL-raden i nevneren og gir 300. Bruk <span class="mono">avg(sider)</span>, som gir 360.</p></details>
+          <p><span class="mono">sum(sider) / count(*)</span> tar med NULL-raden i nevneren og gir 300. Bruk <span class="mono">avg(sider)</span>, som gir 360.</p>
+          <div data-fig="sqlv-avg-null"></div></details>
         <ul>
           <li><b>Meningsløs GROUP BY.</b> Å gruppere på en kolonne som ikke hører til spørsmålet (for eksempel på <span class="mono">bid</span> når du vil ha én rad per forfatter) gir feil antall grupper. H2019 2.3 trakk −2.</li>
         </ul></div>
@@ -128,6 +129,7 @@
       <p>Lånere som har lånt en bok av Ibsen:</p>
       <div id="eks-ds2"></div>
       <p>Med en vanlig join over de fire tabellene ville Ada stått to ganger, fordi hun har lånt både Et dukkehjem og Peer Gynt. Da måtte du brukt DISTINCT.</p>
+      <div data-fig="sqlv-in-mot-join"></div>
 
       <h4 class="demo-h">Steg for steg: NOT EXISTS, korrelert <span class="tag tag-kjerne">kommer ofte</span></h4>
       <p>Forfattere uten bøker. Delspørringen kjøres én gang per forfatter, med forfatterens egen <span class="mono">fid</span>.</p>
@@ -152,7 +154,8 @@
         <details class="grense"><summary>Hvorfor SELECT * i EXISTS?</summary>
           <p>EXISTS bryr seg bare om at det finnes rader, ikke om hva de inneholder. <span class="mono">SELECT 1</span> virker like godt.</p></details>
         <details class="grense"><summary>Hvorfor må delspørringen være korrelert?</summary>
-          <p>Uten <span class="mono">WHERE b.fid = f.fid</span> spør <span class="mono">NOT EXISTS (SELECT * FROM bok)</span> bare om bok-tabellen er tom. Den er ikke tom, så svaret blir 0 rader.</p></details>
+          <p>Uten <span class="mono">WHERE b.fid = f.fid</span> spør <span class="mono">NOT EXISTS (SELECT * FROM bok)</span> bare om bok-tabellen er tom. Den er ikke tom, så svaret blir 0 rader.</p>
+          <div data-fig="sqlv-ukorrelert"></div></details>
         <ul>
           <li><b>Hardkoding.</b> Skriv ikke <span class="mono">WHERE lid IN (1, 3)</span> fordi du har sett på dataene. Spørringen skal virke på alle lovlige instanser.</li>
         </ul></div>
@@ -183,6 +186,7 @@
       <h4>Samme spørsmål med ORDER BY og LIMIT <span class="tag tag-kjerne">kommer ofte</span></h4>
       <div id="eks-w2"></div>
       <p>Gir <b>én</b> rad, enten Ada eller Cato, og det er ikke bestemt hvem. Ved likhet mister du altså den andre.</p>
+      <div data-fig="sqlv-limit-mot-max"></div>
 
       <h4>To steg <span class="tag tag-kjerne">kommer ofte</span></h4>
       <p>Lån som ikke er levert, gruppert på sted:</p>
@@ -240,15 +244,18 @@
         <details class="grense"><summary>Hvorfor LEFT JOIN og ikke INNER JOIN?</summary>
           <p>Står det «også de som har 0» eller «alle X», forsvinner radene uten partner med indre join. H2019 2.5 trakk −2 for dette.</p></details>
         <details class="grense"><summary>Hvorfor count(b.bid) og ikke count(*)?</summary>
-          <p><span class="mono">count(*)</span> teller NULL-raden fra LEFT JOIN som 1. Tell en kolonne fra høyre tabell, helst nøkkelen. H2019 2.5 trakk −1.</p></details>
+          <p><span class="mono">count(*)</span> teller NULL-raden fra LEFT JOIN som 1. Tell en kolonne fra høyre tabell, helst nøkkelen. H2019 2.5 trakk −1.</p>
+          <div data-fig="sqlv-count-stjerne"></div></details>
         <details class="grense"><summary>Hvorfor filtrere i WITH (eller ON) og ikke i WHERE?</summary>
           <p>WHERE kommer etter joinen og fjerner NULL-radene, slik demoen over viser. Kursets løsning er å filtrere i en WITH først. Fellen står ikke rett ut i lysarkene.</p></details>
         <details class="grense"><summary>Hvorfor LEFT JOIN også i den andre joinen?</summary>
-          <p>En indre join etter en LEFT JOIN fjerner NULL-radene igjen.</p></details>
+          <p>En indre join etter en LEFT JOIN fjerner NULL-radene igjen.</p>
+          <div data-fig="sqlv-to-left-join"></div></details>
         <details class="grense"><summary>Hvorfor 0 og ikke NULL?</summary>
           <p><span class="mono">count</span> gir 0, men <span class="mono">sum</span> over bare NULL gir NULL. H2025 2.7 godtok både 0 og NULL for «ansatte uten timer». Vil du ha 0, kan du bruke <span class="mono">coalesce(sum(x), 0)</span>. <span class="tag">Ikke pensum</span> coalesce står ikke i lysarkene.</p></details>
         <details class="grense"><summary>Hvorfor forfatter LEFT JOIN bok og ikke bok LEFT JOIN forfatter?</summary>
-          <p>Tabellen du vil beholde alle radene fra, skal stå til venstre. <span class="mono">bok LEFT JOIN forfatter</span> beholder Folkeeventyr, men ikke Ferrante.</p></details>
+          <p>Tabellen du vil beholde alle radene fra, skal stå til venstre. <span class="mono">bok LEFT JOIN forfatter</span> beholder Folkeeventyr, men ikke Ferrante.</p>
+          <div data-fig="sqlv-venstre-side"></div></details>
       </div>
 
       <div class="callout snarvei"><span class="lbl">Hva eksamen spør om</span>
@@ -303,7 +310,8 @@
         <details class="grense"><summary>Hvorfor IS NULL og ikke = NULL?</summary>
           <p><span class="mono">= NULL</span> blir aldri TRUE. <span class="mono">adresse != NULL</span> ga −1 i H2020 S5, og å ikke fjerne NULL-radene der oppgaven krevde det, ga −2.</p></details>
         <details class="grense"><summary>Hvorfor er ikke Dina med i sted != 'Oslo'?</summary>
-          <p><span class="mono">NULL != 'Oslo'</span> er NULL. Vil du ha henne med, skriv <span class="mono">sted != 'Oslo' OR sted IS NULL</span>.</p></details>
+          <p><span class="mono">NULL != 'Oslo'</span> er NULL. Vil du ha henne med, skriv <span class="mono">sted != 'Oslo' OR sted IS NULL</span>.</p>
+          <div data-fig="sqlv-ikke-oslo-null"></div></details>
         <details class="grense"><summary>Hvorfor ::float?</summary>
           <p>Uten cast blir andelen 0 eller 1, fordi <span class="mono">count</span> gir heltall. Kurset bruker <span class="mono">::float</span> (H2025 2.6).</p></details>
         <details class="grense"><summary>Hvorfor count(levert) og ikke count(*)?</summary>
@@ -345,6 +353,7 @@
       <p>En låner får 2 poeng per lån og 5 ekstra poeng per lån av en norsk forfatter. Alle lånerne skal med.</p>
       <div id="eks-m3"></div>
       <p>Ada har to lån (2 + 2), begge av Ibsen (5 + 5), og får 14. Med UNION i stedet for UNION ALL blir Adas to rader (1, 2) til én og de to radene (1, 5) til én, og hun får 7. Cato får også 7. Dina får NULL, fordi <span class="mono">sum</span> over bare NULL er NULL.</p>
+      <div data-fig="sqlv-union-all-poeng"></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor UNION ALL og ikke UNION?</summary>
@@ -393,6 +402,7 @@
 
       <h4>«Lånere som har lånt alle Ibsen-bøkene» <span class="tag">pensum, ikke spurt før</span></h4>
       <p>Ibsen-bøkene er 10 og 11. To nivåer: det finnes ingen Ibsen-bok som låneren <i>ikke</i> har lånt.</p>
+      <div data-fig="sqlv-alle-ibsen"></div>
       <div id="eks-fa4"></div>
       <p>Den samme med telling:</p>
       <div id="eks-fa5"></div>
@@ -489,37 +499,38 @@
 
   <footer class="footer">IN2090-guide · Blokk 5 · SQL videregående · <a href="06-fd.html">Neste: blokk 6, funksjonelle avhengigheter</a> · <a href="sql-skolen.html">Øv: SQL-skolen</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-sql.js?v=20261207d"></script>
-  <script src="assets/js/dra.js?v=20261207d"></script>
-  <script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
-  <script src="assets/js/sql-motor.js?v=20261207d"></script>
-  <script src="assets/js/sql-oppgave.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-ovelser.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-panser.js?v=20261207d"></script>
-  <script src="assets/js/sql-panser.js?v=20261207d"></script>
-  <script src="assets/js/sql-pipeline.js?v=20261207d"></script>
-  <script src="assets/js/data-sql-bygger.js?v=20261207d"></script>
-  <script src="assets/js/sql-bygger.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/05-sql-videre.js?v=20261207e"></script>
+  <script src="assets/js/data-sql.js?v=20261207e"></script>
+  <script src="assets/js/dra.js?v=20261207e"></script>
+  <script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
+  <script src="assets/js/sql-motor.js?v=20261207e"></script>
+  <script src="assets/js/sql-oppgave.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-ovelser.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-panser.js?v=20261207e"></script>
+  <script src="assets/js/sql-panser.js?v=20261207e"></script>
+  <script src="assets/js/sql-pipeline.js?v=20261207e"></script>
+  <script src="assets/js/data-sql-bygger.js?v=20261207e"></script>
+  <script src="assets/js/sql-bygger.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";

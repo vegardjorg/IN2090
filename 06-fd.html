@@ -7,11 +7,11 @@
   <title>Blokk 6 · FD · IN2090</title>
   <meta name="description" content="Funksjonelle avhengigheter i IN2090: hva en FD er, instanser som bryter FD-er, tillukning X⁺, supernøkkel, kandidatnøkkel og nøkkelattributt, og kursets metode for å finne alle kandidatnøkler – med stegspillere, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-fd.css?v=20261207e">
 </head>
 <body data-page="fd">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -81,7 +81,8 @@
           <li><span class="mono">billettnr → konsert</span> og <span class="mono">konsert → artist</span> gir <span class="mono">billettnr → artist</span> (transitivitet).</li>
           <li><span class="mono">konsert → scene</span> gir <span class="mono">konsert, kjøper → scene</span> (utvidet venstreside). Den trenger ikke listes, fordi den følger av en FD vi allerede har.</li>
           <li>FD2 splittet: <span class="mono">konsert → artist</span>, <span class="mono">konsert → scene</span>, <span class="mono">konsert → dato</span>.</li>
-        </ul></div>
+        </ul>
+        <div data-fig="06-fd-en-vei"></div></div>
 
       <h4>Prøv selv: holder FD-en i radene? <span class="tag">eksamensbasert</span></h4>
       <p class="small muted">Fire rader fra Billett. Velg en påstått FD. Grønne rader har lik venstreside og lik høyreside, røde rader viser et brudd.</p>
@@ -93,7 +94,8 @@
         <details class="grense"><summary>Hvorfor tar vi ikke med <span class="mono">konsert, kjøper → artist</span>?</summary>
           <p>Den følger allerede av <span class="mono">konsert → artist</span> og gir ingen ny informasjon. Vi lister FD-ene slik de er oppgitt, med høyresiden splittet.</p></details>
         <details class="grense"><summary>Hvorfor kan vi ikke finne FD-ene ved å se på dataene?</summary>
-          <p>Dataene viser bare én tilstand. FD-ene er regler for alle tilstander og må oppgis. I eksempelet over holder <span class="mono">scene → artist</span> i radene, men det er ikke en regel.</p></details>
+          <p>Dataene viser bare én tilstand. FD-ene er regler for alle tilstander og må oppgis. I eksempelet over holder <span class="mono">scene → artist</span> i radene, men det er ikke en regel.</p>
+          <div data-fig="06-fd-ikke-fra-data"></div></details>
         <ul>
           <li><b>Komma eller ikke komma?</b> <span class="mono">AB → C</span> betyr <span class="mono">{A, B} → C</span>, ikke «A eller B». Med lange navn skrives kommaet: <span class="mono">scene, dato → konsert</span>.</li>
         </ul></div>
@@ -111,7 +113,8 @@
       <h3>FD-er og instanser</h3>
       <div class="callout begrep"><span class="lbl">Begrep</span>
         En instans kan <b>motbevise</b> en FD (to rader med lik X og ulik A), men den kan aldri <b>bevise</b> en FD.
-        At FD-en holder i dataene i dag, sier ingenting om alle lovlige tilstander.</div>
+        At FD-en holder i dataene i dag, sier ingenting om alle lovlige tilstander.
+        <div data-fig="06-fd-motbevis"></div></div>
       <div id="ex-fd-instans"></div>
 
       <h4>Eksempel A: bryter instansen FD-ene? <span class="tag">eksamensbasert</span></h4>
@@ -159,7 +162,8 @@
       <div class="callout begrep"><span class="lbl">Begrep</span>
         Tillukningen <span class="mono">X⁺</span> er mengden av alle attributter som er funksjonelt avhengige av X, gitt FD-ene.
         Start med X, og legg til høyresiden til hver FD der hele venstresiden allerede er med, helt til ingenting nytt kommer til.
-        <b>X er en supernøkkel hvis og bare hvis X⁺ inneholder alle attributtene i R.</b></div>
+        <b>X er en supernøkkel hvis og bare hvis X⁺ inneholder alle attributtene i R.</b>
+        <div data-fig="06-fd-tillukning-trinn"></div></div>
       <div id="ex-tillukning"></div>
 
       <h4>Algoritmen steg for steg <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -185,7 +189,7 @@
         <details class="grense"><summary>Hvorfor er <span class="mono">B⁺ = {B}</span> og ikke <span class="mono">{B, C, …}</span>?</summary>
           <p><span class="mono">AB → C</span> krever <i>både</i> A og B. Én av dem er ikke nok. Det er den vanligste feilen i tillukning.</p></details>
         <details class="grense"><summary>Hvorfor fortsette etter første runde?</summary>
-          <p>Nye attributter kan åpne FD-er du allerede har gått forbi. I <span class="mono">(AC)⁺</span> kom D først sent, og da ble <span class="mono">D → B</span> brukbar. Stopp først når en hel runde ikke gir noe.</p></details>
+          <p>Nye attributter kan åpne FD-er du allerede har gått forbi. I <span class="mono">(AC)⁺</span> hopper du over <span class="mono">AB → C</span> i første omgang, fordi B mangler. B kommer først etter <span class="mono">C → D</span> og <span class="mono">D → B</span>, og da må <span class="mono">AB → C</span> sjekkes igjen. Her gir den ikke noe nytt, men det vet du bare ved å ta en runde til. Stopp først når en hel runde ikke gir noe.</p></details>
         <details class="grense"><summary>Hvorfor står X selv i X⁺?</summary>
           <p>Algoritmen starter med <span class="mono">X⁺ = X</span>, og <span class="mono">X → X</span> er triviell. Glemmer du X, blir svaret feil, og sensor trekker for feil tillukning.</p></details>
         <ul>
@@ -236,7 +240,8 @@
         <details class="grense"><summary>Hvorfor er kjøper ikke nøkkelattributt når kjøper står på en venstreside (FD5)?</summary>
           <p>Å bestemme noe er ikke det samme som å være med i en KN. kjøper inngår ikke i noen minimal SN.</p></details>
         <details class="grense"><summary>Hvorfor er sete et nøkkelattributt når det ikke er med i PN <span class="mono">{billettnr}</span>?</summary>
-          <p>Det holder å være med i én KN. «Ikke i PN» betyr ikke «ikke-nøkkelattributt». Dette er den typiske misforståelsen på nøkkelattributt-oppgavene.</p></details>
+          <p>Det holder å være med i én KN. «Ikke i PN» betyr ikke «ikke-nøkkelattributt». Dette er den typiske misforståelsen på nøkkelattributt-oppgavene.</p>
+          <div data-fig="06-fd-nokkelattr"></div></details>
         <details class="grense"><summary>Hvorfor er scene et nøkkelattributt når det ikke er med i alle KN?</summary>
           <p>«Minst én» er nok.</p></details>
         <details class="grense"><summary>Hvorfor supernøkkel og ikke kandidatnøkkel?</summary>
@@ -282,7 +287,8 @@
       <div class="callout eksempel"><span class="lbl">Snarvei for Billett</span>
         «Alltid med» er tom, fordi alle åtte står på en høyreside. Aldri med: artist, epost.
         Resonnement som er godt å skrive på eksamen: sete kommer bare fra billettnr (FD1), og billettnr kommer bare fra konsert og sete (FD4).
-        En KN må derfor inneholde billettnr eller sete. Med sete trengs i tillegg konsert, enten direkte eller via scene og dato (FD3).</div>
+        En KN må derfor inneholde billettnr eller sete. Med sete trengs i tillegg konsert, enten direkte eller via scene og dato (FD3).
+        <div data-fig="06-fd-kn-grupper"></div></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor må et attributt som aldri står til høyre, være med i alle KN?</summary>
@@ -335,29 +341,30 @@
 
   <footer class="footer">IN2090-guide · Blokk 6 · Funksjonelle avhengigheter · <a href="07-normalisering.html">Neste: blokk 7, normalisering</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-fd.js?v=20261207d"></script>
-<script src="assets/js/dra.js?v=20261207d"></script>
-<script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/06-fd.js?v=20261207e"></script>
+  <script src="assets/js/data-fd.js?v=20261207e"></script>
+<script src="assets/js/dra.js?v=20261207e"></script>
+<script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";
@@ -373,8 +380,8 @@
       },
       "ex-fd-instans": {
         eli5: "<p>Du ser tre hvite svaner og tror at alle svaner er hvite. Én svart svane holder for å vise at du tok feil, men ingen mengde hvite svaner beviser at du har rett.</p>",
-        normal: "<p>Når du sjekker en instans mot <span class=\"mono\">X → A</span>, grupperer du radene etter verdiene i X. Har to rader i samme gruppe ulik A, er FD-en brutt. Like A-verdier i ulike X-grupper er helt i orden.</p><p>Skal du fylle inn en <span class=\"mono\">?</span>, finner du en FD med den ukjente kolonnen på høyresiden og en annen rad med samme venstreside. Den raden avgjør verdien.</p>",
-        teknisk: "<p>En instans I bryter <span class=\"mono\">X → A</span> hvis det finnes t₁, t₂ ∈ I med t₁[X] = t₂[X] og t₁[A] ≠ t₂[A]. I utfyllingsoppgaver er t[A] tvunget av <span class=\"mono\">X → A</span> hvis det finnes en annen rad t′ med t′[X] = t[X]. Da må t[A] = t′[A].</p><p>Venstresiden i FD-en du bruker, kan ikke være en supernøkkel: to rader med lik venstreside ville da vært like i alt. Sensor i H2025 3.1 regnet NULL på høyresiden som brudd (NULL = ukjent). Det er en konvensjon fra den oppgaven.</p>"
+        normal: "<p>Når du sjekker en instans mot <span class=\"mono\">X → A</span>, grupperer du radene etter verdiene i X. Har to rader i samme gruppe ulik A, er FD-en brutt. Like A-verdier i ulike X-grupper er helt i orden.</p><p>Skal du fylle inn en <span class=\"mono\">?</span>, finner du en FD med den ukjente kolonnen på høyresiden og en annen rad med samme venstreside. Den raden avgjør verdien.</p><div data-fig=\"06-fd-fyll\"></div>",
+        teknisk: "<p>En instans I bryter <span class=\"mono\">X → A</span> hvis det finnes t₁, t₂ ∈ I med t₁[X] = t₂[X] og t₁[A] ≠ t₂[A]. I utfyllingsoppgaver er t[A] tvunget av <span class=\"mono\">X → A</span> hvis det finnes en annen rad t′ med t′[X] = t[X]. Da må t[A] = t′[A].</p><p>Venstresiden i FD-en du bruker, kan ikke være en supernøkkel: to rader med lik venstreside ville da vært like i alt. Sensor i H2025 3.1 regnet NULL på høyresiden som brudd (NULL = ukjent). Det er en konvensjon fra den oppgaven.</p><div data-fig=\"06-fd-fyll\"></div>"
       },
       "ex-tillukning": {
         eli5: "<p>Som dominobrikker: du dytter de første (X). Hver brikke som faller, kan velte nye. Når ingen flere faller, er de liggende brikkene tillukningen.</p>",

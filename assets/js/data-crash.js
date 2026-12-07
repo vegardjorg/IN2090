@@ -154,13 +154,13 @@
         ekstra: ["H2020-M1", "H2019-1_1"],
         sjekk: [{ type: "quiz", items: [
           { q: "BOK N – UTGITT_AV – 1 FORLAG. Hva betyr 1-tallet ved FORLAG?", options: ["Det finnes bare ett forlag", "En bok har høyst ett forlag", "Et forlag har høyst én bok", "Hver bok må ha et forlag"], answer: 1,
-            explain: "Tallet ved en entitet sier hvor mange av den den andre siden kan relateres til. «Må ha» er deltakelse (dobbel strek), ikke kardinalitet." },
+            explain: "Tallet ved en entitet sier hvor mange av den den andre siden kan relateres til. «Må ha» er deltakelse (dobbel strek), ikke kardinalitet.<div data-fig=\"crash-1a-bok-forlag\"></div>" },
           { q: "Kravteksten sier «hver ansatt jobber i nøyaktig én avdeling». Hva tegner du ved relasjonen?", options: ["1 ved AVDELING og enkel strek fra ANSATT", "1 ved AVDELING og dobbel strek fra ANSATT", "N ved AVDELING og dobbel strek fra AVDELING", "Bare 1 ved ANSATT"], answer: 1,
-            explain: "«Høyst én» gir 1 ved AVDELING. «Minst én» gir total deltakelse, altså dobbel strek fra ANSATT til romben." },
+            explain: "«Høyst én» gir 1 ved AVDELING. «Minst én» gir total deltakelse, altså dobbel strek fra ANSATT til romben.<div data-fig=\"crash-1a-ansatt-avdeling\"></div>" },
           { q: "En person kan ha flere telefonnumre. Hvordan tegner du telefon?", options: ["Vanlig oval", "Dobbel oval (flerverdiattributt)", "Stiplet oval", "Egen entitet med nøkkel"], answer: 1,
             explain: "Flere verdier av samme attributt = flerverdiattributt, tegnet som dobbel oval. Stiplet oval er utledbart." },
           { q: "En overføring går fra én konto til én annen konto. Hva er riktig modellering?", options: ["To entiteter: FRA-KONTO og TIL-KONTO", "Én entitet KONTO med to relasjoner (FRA og TIL) til OVERFØRING", "Ett flerverdiattributt konto på OVERFØRING", "Én ternær relasjon med KONTO to ganger"], answer: 1,
-            explain: "Å dele én entitet i to roller ga −2 på H2023. Bruk to relasjoner mellom de samme entitetene." }
+            explain: "Å dele én entitet i to roller ga −2 på H2023. Bruk to relasjoner mellom de samme entitetene.<div data-fig=\"crash-overforing\"></div>" }
         ] }],
         feller: [
           "Kardinaliteten på feil side (−0,5). Husk: tallet ved E sier hvor mange E den andre siden kan ha.",
@@ -188,11 +188,11 @@
         ekstra: ["H2019-1_2", "H2020-M3", "H2020-M2", "H2025-1_1"],
         sjekk: [{ type: "quiz", items: [
           { q: "Et rom identifiseres med romnummer innenfor et bygg. Hvordan modellerer du ROM?", options: ["Vanlig entitet med romnummer som nøkkel", "Svak entitet: stiplet romnummer, dobbel rombe til BYGG, dobbel strek fra ROM og 1 ved BYGG", "Flerverdiattributt på BYGG", "Ternær relasjon mellom ROM, BYGG og romnummer"], answer: 1,
-            explain: "Romnummeret er bare unikt innenfor bygget. Da er ROM en svak entitet med BYGG som identifiserende entitet." },
+            explain: "Romnummeret er bare unikt innenfor bygget. Da er ROM en svak entitet med BYGG som identifiserende entitet.<div data-fig=\"crash-1b-rom-bygg\"></div>" },
           { q: "UNDERVISER(LÆRER, FAG, KLASSE) er ternær, med 1 ved LÆRER. Hva betyr det?", options: ["Hver lærer underviser bare ett fag", "Gitt et fag og en klasse, er det høyst én lærer", "Det finnes bare én lærer", "Hver klasse har én lærer i alle fag"], answer: 1,
-            explain: "I en ternær relasjon leser du kardinaliteten ved en entitet med de to andre faste." },
+            explain: "I en ternær relasjon leser du kardinaliteten ved en entitet med de to andre faste.<div data-fig=\"crash-1b-underviser\"></div>" },
           { q: "Hvorfor kan du ikke alltid bytte en ternær relasjon med tre binære?", options: ["Det kan du alltid", "Tre binære husker bare parene, ikke hvilken kombinasjon av tre som hører sammen", "Binære relasjoner kan ikke ha kardinalitet", "Ternære relasjoner er ikke lov i kurset"], answer: 1,
-            explain: "Fra parene (lærer, fag), (fag, klasse) og (lærer, klasse) kan du ikke alltid gjenskape hvilke tripler som faktisk finnes." },
+            explain: "Fra parene (lærer, fag), (fag, klasse) og (lærer, klasse) kan du ikke alltid gjenskape hvilke tripler som faktisk finnes.<div data-fig=\"crash-1b-tre-binaere\"></div>" },
           { q: "Hva står ved den identifiserende entiteten i en identifiserende relasjon?", options: ["N", "1", "M", "Ingenting"], answer: 1,
             explain: "Gjennom hver identifiserende relasjon har en svak entitet nøyaktig én identifiserende entitet: 1 ved den identifiserende entiteten og dobbel strek fra den svake entiteten." }
         ] }],
@@ -219,7 +219,7 @@
         ekstra: ["H2023-1_2"],
         sjekk: [{ type: "quiz", items: [
           { q: "A N – R – 1 B, enkel strek på begge sider. «Hver A er relatert til høyst én B.»", options: ["JA", "NEI"], answer: 0,
-            explain: "Tallet ved B er 1, og det sier hvor mange B en A kan ha." },
+            explain: "Tallet ved B er 1, og det sier hvor mange B en A kan ha.<div data-fig=\"crash-1c-a-r-b\"></div>" },
           { q: "Samme diagram. «Hver A må være relatert til en B.»", options: ["JA", "NEI"], answer: 1,
             explain: "Enkel strek fra A betyr partiell deltakelse: en A kan stå uten B." },
           { q: "Dobbel strek fra B til R. «Det kan finnes en B som ikke er med i R.»", options: ["JA", "NEI"], answer: 1,
@@ -253,15 +253,15 @@
         ekstra: ["H2023-1_3", "H2020-M4", "H2019-1_3", "H2025-1_2"],
         sjekk: [{ type: "quiz", items: [
           { q: "Hver ansatt jobber i høyst én avdeling, og en avdeling har mange ansatte. Hvor legger du FN-en?", options: ["I Avdeling", "I Ansatt: avdnr → Avdeling(avdnr)", "Egen relasjon er påkrevd", "I begge"], answer: 1,
-            explain: "1-N: FN på N-siden, altså i Ansatt. En egen relasjon er også lov, men gir flere relasjoner." },
+            explain: "1-N: FN på N-siden, altså i Ansatt. En egen relasjon er også lov, men gir flere relasjoner.<div data-fig=\"crash-2a-fn-n-siden\"></div>" },
           { q: "M-N-relasjonen SKREVET_AV mellom BOK og FORFATTER har attributtet rekkefølge. Hva er PN i SkrevetAv?", options: ["{bok, forfatter, rekkefølge}", "{bok, forfatter}", "{rekkefølge}", "{bok}"], answer: 1,
             explain: "PN i en M-N-relasjon er FN-ene til begge sider. Relasjonsattributter blir aldri del av PN." },
           { q: "PERSON(pnr) har flerverdiattributtet telefon. Hvordan realiseres det?", options: ["Kolonnen telefon i Person", "Telefon(pnr, telefon) med KN {pnr, telefon} og FN pnr → Person(pnr)", "Telefon(telefon) med PN {telefon}", "Det droppes"], answer: 1,
-            explain: "Flerverdiattributter blir egen relasjon der alle attributtene sammen er KN." },
+            explain: "Flerverdiattributter blir egen relasjon der alle attributtene sammen er KN.<div data-fig=\"crash-2a-telefon\"></div>" },
           { q: "Den svake entiteten ROM (svak nøkkel romnr) har identifiserende entitet BYGG(bnr). Hva er PN i Rom?", options: ["{romnr}", "{bnr, romnr}", "{bnr}", "Rom trenger en egen relasjon for den identifiserende relasjonen"], answer: 1,
-            explain: "PN = PN-en til den identifiserende entiteten + den svake nøkkelen. Den identifiserende relasjonen er dermed realisert og skal ikke realiseres en gang til." },
+            explain: "PN = PN-en til den identifiserende entiteten + den svake nøkkelen. Den identifiserende relasjonen er dermed realisert og skal ikke realiseres en gang til.<div data-fig=\"crash-2a-rom-pn\"></div>" },
           { q: "1-1 der bare den ene siden har total deltakelse. Kan du smelte sammen til én relasjon?", options: ["Ja, alltid", "Nei: sammensmelting krever total deltakelse på begge sider. Legg FN på én side, helst den med total deltakelse", "Ja, hvis begge har samme PN", "Nei, 1-1 krever alltid egen relasjon"], answer: 1,
-            explain: "Med FN på siden med total deltakelse blir den aldri NULL." }
+            explain: "Med FN på siden med total deltakelse blir den aldri NULL.<div data-fig=\"crash-2a-1-1-null\"></div>" }
         ] }],
         feller: [
           "Manglende forklaring av valgene (−0,5 per valg, H2020: −2 hvis ingen er forklart).",
@@ -288,7 +288,7 @@
           { q: "Hva tilsvarer SELECT navn FROM kunde WHERE by = 'Oslo' i RA?", options: ["σ_{navn}(π_{by='Oslo'}(Kunde))", "π_{navn}(σ_{by='Oslo'}(Kunde))", "Kunde × Oslo", "ρ_{navn}(Kunde)"], answer: 1,
             explain: "σ velger rader (WHERE), π velger kolonner (SELECT)." },
           { q: "To kunder bor i Oslo. Hvor mange rader har π_{by}(σ_{by='Oslo'}(Kunde))?", options: ["2", "1", "0", "Det kommer an på PN"], answer: 1,
-            explain: "RA er mengdebasert, så duplikater forsvinner. SQL uten DISTINCT ville gitt 2 rader." }
+            explain: "RA er mengdebasert, så duplikater forsvinner. SQL uten DISTINCT ville gitt 2 rader.<div data-fig=\"crash-2b-mengde\"></div>" }
         ] }],
         feller: [
           "π og σ byttet om.",
@@ -319,13 +319,13 @@
           { q: "SELECT count(*) FROM t WHERE false; Hvor mange rader?", options: ["0", "1", "NULL", "Feilmelding"], answer: 1,
             explain: "Aggregat uten GROUP BY gir alltid én rad. Her er verdien 0." },
           { q: "R har x-verdiene 1, 1, 2 og S har 1. Hvor mange rader gir SELECT x FROM R EXCEPT ALL SELECT x FROM S?", options: ["1", "2", "3", "0"], answer: 1,
-            explain: "EXCEPT ALL trekker fra én 1-er: {1, 1, 2} − {1} = {1, 2}. Uten ALL ville svaret vært {2}, altså én rad." },
+            explain: "EXCEPT ALL trekker fra én 1-er: {1, 1, 2} − {1} = {1, 2}. Uten ALL ville svaret vært {2}, altså én rad.<div data-fig=\"crash-3a-except-all\"></div>" },
           { q: "t har 5 rader. Hvor mange rader gir SELECT * FROM t LIMIT 2 OFFSET 4?", options: ["0", "1", "2", "5"], answer: 1,
             explain: "OFFSET 4 hopper over fire rader. Bare én er igjen, og LIMIT 2 tar høyst to." },
           { q: "t(a) har verdiene 1, NULL og 3. Hvor mange rader gir SELECT * FROM t WHERE a != 1?", options: ["1", "2", "3", "0"], answer: 0,
             explain: "NULL != 1 gir NULL, ikke sann, så den raden faller bort. Bare 3 blir igjen." },
           { q: "t har 4 forskjellige rader, og én av dem har NULL i en kolonne. Hvor mange rader gir SELECT * FROM t AS t1 NATURAL JOIN t AS t2?", options: ["4", "3", "16", "0"], answer: 1,
-            explain: "NATURAL JOIN sammenligner alle kolonnene. Raden med NULL matcher ikke seg selv, fordi NULL = NULL gir NULL." },
+            explain: "NATURAL JOIN sammenligner alle kolonnene. Raden med NULL matcher ikke seg selv, fordi NULL = NULL gir NULL.<div data-fig=\"crash-3a-natural-null\"></div>" },
           { q: "Du står mellom to alternativer på et radantall-spørsmål (+2/−0,5). Lønner det seg å svare?", options: ["Nei", "Ja: 0,5 · 2 − 0,5 · 0,5 = +0,75"], answer: 1,
             explain: "Forventet gevinst er positiv så lenge sjansen for riktig svar er over 20 %." }
         ] }],
@@ -361,11 +361,11 @@
           { q: "WHERE år > 2000 OR navn LIKE 'King'. Hva er galt?", options: ["Ingenting", "LIKE uten % treffer bare navnet «King». Skriv '%King%'", "OR må være AND", "LIKE kan ikke brukes på tekst"], answer: 1,
             explain: "Uten jokertegn virker LIKE som =. Sensor trakk −2 for LIKE uten %." },
           { q: "Hvorfor er NATURAL JOIN risikabelt mellom band(bid, navn) og person(pid, navn, bid)?", options: ["Den joiner på både bid og navn", "Den er tregere", "Den fjerner alle NULL", "Den finnes ikke i PostgreSQL"], answer: 0,
-            explain: "NATURAL JOIN bruker alle like kolonnenavn, og da må bandet og personen hete det samme. Bruk INNER JOIN … ON (…)." },
+            explain: "NATURAL JOIN bruker alle like kolonnenavn, og da må bandet og personen hete det samme. Bruk INNER JOIN … ON (…).<div data-fig=\"crash-3b-natural-navn\"></div>" },
           { q: "Oppgaven gjelder «byer i Italia». Du skriver WHERE lid = 3 fordi Italia har id 3 i eksempeldataene. Hva skjer?", options: ["Full pott", "Trekk: join mot land og filtrer på navnet 'Italia'", "Feilmelding", "Ingen rader"], answer: 1,
             explain: "Spørringen skal virke på alle data, ikke bare eksempeldataene. Hardkodede ID-er ga −1 til −2." },
           { q: "Hva gir WHERE a = 1 AND b = 2 OR b = 3?", options: ["a = 1 og b er 2 eller 3", "(a = 1 og b = 2), eller b = 3 uansett a", "Feilmelding", "Det samme som uten OR"], answer: 1,
-            explain: "AND binder sterkere enn OR. Skriv parentes: a = 1 AND (b = 2 OR b = 3)." }
+            explain: "AND binder sterkere enn OR. Skriv parentes: a = 1 AND (b = 2 OR b = 3).<div data-fig=\"crash-3b-and-or\"></div>" }
         ] }],
         feller: [
           "LIKE uten % (−2), eller = i stedet for LIKE (−1).",
@@ -399,13 +399,13 @@
           { q: "Hva er avg av verdiene 2, NULL og 4?", options: ["2", "3", "NULL", "6"], answer: 1,
             explain: "Aggregater hopper over NULL: (2 + 4) / 2 = 3." },
           { q: "Antall sanger per band, også band uten sanger. Hva teller du etter band LEFT JOIN sang?", options: ["count(*)", "count(s.sid), en kolonne fra sang", "sum(1)", "count(b.bid)"], answer: 1,
-            explain: "count(*) og count(b.bid) gir 1 for band uten sanger. count(s.sid) teller ikke NULL og gir 0." },
+            explain: "count(*) og count(b.bid) gir 1 for band uten sanger. count(s.sid) teller ikke NULL og gir 0.<div data-fig=\"crash-3c-count-null\"></div>" },
           { q: "Hvor skal betingelsen count(*) > 2 stå?", options: ["I WHERE", "I HAVING, etter GROUP BY", "I ORDER BY", "I SELECT"], answer: 1,
             explain: "WHERE ser bare enkeltrader. Aggregat i WHERE ga −2." },
           { q: "SELECT by, navn, count(*) FROM … GROUP BY by, der by ikke er en nøkkel. Hva er problemet?", options: ["Ingenting", "navn står verken i GROUP BY eller i et aggregat", "count(*) må stå først", "GROUP BY må stå før FROM"], answer: 1,
             explain: "Én gruppe kan ha mange navn, så databasen vet ikke hvilket den skal vise." },
           { q: "bok LEFT JOIN lån … WHERE l.dager > 10, og du vil ha alle bøker med antall lange lån (også 0). Hva skjer?", options: ["Bøkene uten lange lån kommer med med 0", "WHERE fjerner radene med NULL, så bøkene med 0 forsvinner. Filtrer lånene i en WITH først og LEFT JOIN mot den", "Feilmelding", "Alle bøker får 0"], answer: 1,
-            explain: "En tilleggsfelle: NULL > 10 er ikke sann, så radene fra LEFT JOIN uten treff faller bort." }
+            explain: "En tilleggsfelle: NULL > 10 er ikke sann, så radene fra LEFT JOIN uten treff faller bort.<div data-fig=\"crash-3c-where-etter-left\"></div>" }
         ] }],
         feller: [
           "INNER JOIN der de med 0 skal med (−2).",
@@ -436,7 +436,7 @@
         ekstra: ["H2019-2_6", "H2019-2_4"],
         sjekk: [{ type: "quiz", items: [
           { q: "x NOT IN (SELECT y FROM s), der kolonnen y har en NULL. Hva får du?", options: ["Riktig svar", "Ingen rader: x != NULL er NULL, så NOT IN blir aldri sann", "Alle rader", "Feilmelding"], answer: 1,
-            explain: "En tilleggsfelle. NOT EXISTS gir riktig svar også med NULL." },
+            explain: "En tilleggsfelle. NOT EXISTS gir riktig svar også med NULL.<div data-fig=\"crash-3d-not-in-null\"></div>" },
           { q: "Album uten sanger skal fjernes. Hva skriver du?", options: ["DROP TABLE album", "DELETE FROM album AS a WHERE NOT EXISTS (SELECT * FROM sang AS s WHERE s.album = a.aid)", "DELETE album", "UPDATE album SET sanger = 0"], answer: 1,
             explain: "DROP fjerner hele tabellen (−1). DELETE med NOT EXISTS fjerner bare radene uten sanger." },
           { q: "Hva er forskjellen på UNION og UNION ALL?", options: ["UNION fjerner duplikater, UNION ALL beholder dem", "UNION ALL fjerner duplikater", "Ingen", "UNION ALL krever like kolonnenavn"], answer: 0,
@@ -472,7 +472,7 @@
           { q: "Oppgaven ber om et view, og du skriver bare SELECT … FROM …. Hva mangler?", options: ["Ingenting", "CREATE VIEW navn AS foran spørringen", "En PRIMARY KEY", "COMMIT"], answer: 1,
             explain: "Manglende CREATE VIEW ga −3." },
           { q: "WHERE vind != NULL. Hva skjer?", options: ["Radene med vind kommer med", "Ingen rader: sammenligning med NULL gir NULL. Skriv IS NOT NULL", "Feilmelding", "Alle rader kommer med"], answer: 1,
-            explain: "!= NULL i stedet for IS NOT NULL ga −1." },
+            explain: "!= NULL i stedet for IS NOT NULL ga −1.<div data-fig=\"crash-3e-ulik-null\"></div>" },
           { q: "ferdig og totalt er heltall, 3 og 4. Hva gir ferdig / totalt i PostgreSQL?", options: ["0,75", "0", "1", "NULL"], answer: 1,
             explain: "Heltall delt på heltall gir heltallsdivisjon. Skriv 100.0 * ferdig / totalt eller ferdig::float / totalt." }
         ] }],
@@ -506,11 +506,11 @@
         ekstra: ["H2020-S6", "H2019-2_8", "H2025-2_5", "H2025-2_7", "H2024-2_6"],
         sjekk: [{ type: "quiz", items: [
           { q: "Hva er forskjellen på ORDER BY n DESC LIMIT 1 og WHERE n = (SELECT max(n) …)?", options: ["Ingen", "LIMIT 1 gir én rad selv om flere deler førsteplassen. max-varianten gir alle", "max-varianten gir bare én rad", "LIMIT 1 gir den minste"], answer: 1,
-            explain: "Skriv gjerne en kommentar om hvordan du tolker likt resultat." },
+            explain: "Skriv gjerne en kommentar om hvordan du tolker likt resultat.<div data-fig=\"crash-3f-likt\"></div>" },
           { q: "Hvilken klausulrekkefølge er riktig?", options: ["SELECT, WITH, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT", "WITH, SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT", "WITH, FROM, SELECT, GROUP BY, WHERE, HAVING, LIMIT, ORDER BY", "SELECT, FROM, HAVING, WHERE, GROUP BY, ORDER BY, LIMIT, WITH"], answer: 1,
             explain: "WITH kommer først, LIMIT og OFFSET til slutt." },
           { q: "«Området med høyest snittnedbør per dag.» Hva gjør du først?", options: ["max(avg(nedbør))", "Lag en WITH med sum nedbør per område per dag, ta så snittet per område, og finn til slutt det høyeste", "ORDER BY nedbør LIMIT 1", "GROUP BY nedbør"], answer: 1,
-            explain: "Aggregat av aggregat krever flere lag, og WITH gjør hvert lag lett å lese." }
+            explain: "Aggregat av aggregat krever flere lag, og WITH gjør hvert lag lett å lese.<div data-fig=\"crash-3f-to-lag\"></div>" }
         ] }],
         feller: [
           "Aggregat inni aggregat i samme lag.",
@@ -629,7 +629,7 @@
         oppgaver: ["H2023-3_2", "H2025-3_1"],
         sjekk: [{ type: "quiz", items: [
           { q: "Radene (a1, b1) og (a1, b2) står i R(A, B). Holder A → B i instansen?", options: ["Ja", "Nei, den er brutt"], answer: 1,
-            explain: "Lik A og ulik B bryter A → B." },
+            explain: "Lik A og ulik B bryter A → B.<div data-fig=\"crash-4b-brudd\"></div>" },
           { q: "En instans bryter ikke A → B. Holder A → B da for R?", options: ["Ja, alltid", "Ikke nødvendigvis: en instans kan motbevise en FD, aldri bevise den"], answer: 1,
             explain: "FD-er er regler for alle lovlige instanser, ikke bare den du ser." }
         ] }],
@@ -657,7 +657,7 @@
           { q: "Samme R. Hvilken normalform har B → D?", options: ["BCNF", "3NF", "2NF", "1NF"], answer: 3,
             explain: "B er ikke SN, D er ikke nøkkelattributt, og B er en ekte delmengde av KN-en {A, B}. Det bryter 2NF." },
           { q: "Samme R. Hvilken normalform har hele relasjonen?", options: ["BCNF", "3NF", "2NF", "1NF"], answer: 3,
-            explain: "Den laveste blant FD-ene, altså 1NF på grunn av B → D." },
+            explain: "Den laveste blant FD-ene, altså 1NF på grunn av B → D.<div data-fig=\"crash-4c-nf-tabell\"></div>" },
           { q: "X → A der A er nøkkelattributt og X er en del av en KN. Bryter FD-en 2NF?", options: ["Ja", "Nei: 2NF gjelder bare ikke-nøkkelattributter, så FD-en er minst 3NF"], answer: 1,
             explain: "En vanlig felle. Når A er nøkkelattributt, er FD-en på 3NF eller BCNF." }
         ] }],
@@ -682,7 +682,7 @@
           "Gjenta til alle delene er på BCNF. Forklar hvert valg med én setning."
         ],
         eksempel: [
-          { html: "<p>R(A, B, C, D) med A → B og B → C. KN: {A, D}. A → B bryter BCNF (A er ikke SN). A⁺ = {A, B, C}, så S₁(A, B, C) med FD A → B, B → C og KN {A}, og S₂(A, D) uten ikke-trivielle FD-er, KN {A, D}, som er på BCNF. S₁ bryter BCNF med B → C (B⁺ = {B, C}): S₃(B, C) med KN {B} og S₄(A, B) med KN {A}. Svar: S₂(A, D), S₃(B, C), S₄(A, B), alle på BCNF.</p>" },
+          { html: "<p>R(A, B, C, D) med A → B og B → C. KN: {A, D}. A → B bryter BCNF (A er ikke SN). A⁺ = {A, B, C}, så S₁(A, B, C) med FD A → B, B → C og KN {A}, og S₂(A, D) uten ikke-trivielle FD-er, KN {A, D}, som er på BCNF. S₁ bryter BCNF med B → C (B⁺ = {B, C}): S₃(B, C) med KN {B} og S₄(A, B) med KN {A}. Svar: S₂(A, D), S₃(B, C), S₄(A, B), alle på BCNF.</p><div data-fig=\"crash-4d-tre\"></div>" },
           ["normalisering", "bcnf-dekomp", "sp-bcnf", "Stegvis dekomposisjon på emnesiden"]
         ],
         oppgaver: ["H2023-3_3"],

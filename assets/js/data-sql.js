@@ -741,7 +741,7 @@
   D.explain5 = {
     aggregering: {
       eli5: "<p>Du tømmer en pose med kuler på bordet. <span class=\"mono\">count</span> er å telle alle kulene. <span class=\"mono\">GROUP BY farge</span> er å sortere kulene i hauger etter farge og så telle hver haug for seg.</p><p><span class=\"mono\">WHERE</span> er å kaste de knuste kulene <i>før</i> du lager hauger. <span class=\"mono\">HAVING</span> er å fjerne de haugene som har færre enn to kuler <i>etter</i> at du har telt.</p>",
-      normal: "<p>Uten GROUP BY blir hele tabellen én gruppe, og svaret blir én rad. Med <span class=\"mono\">GROUP BY f.fid, f.navn</span> får du én rad per forfatter.</p><p>Alt du skriver i SELECT, må enten stå i GROUP BY eller være inne i en aggregatfunksjon. Ellers vet ikke databasen hvilken av radene i gruppa den skal hente verdien fra.</p><p>Aggregater kan ikke stå i WHERE, fordi WHERE ser på én rad om gangen og gruppene ikke finnes ennå. Det er derfor HAVING finnes. Aggregatene hopper over NULL, unntatt <span class=\"mono\">count(*)</span>, som teller rader.</p>",
+      normal: "<p>Uten GROUP BY blir hele tabellen én gruppe, og svaret blir én rad. Med <span class=\"mono\">GROUP BY f.fid, f.navn</span> får du én rad per forfatter.</p><p>Alt du skriver i SELECT, må enten stå i GROUP BY eller være inne i en aggregatfunksjon. Ellers vet ikke databasen hvilken av radene i gruppa den skal hente verdien fra.</p><p>Aggregater kan ikke stå i WHERE, fordi WHERE ser på én rad om gangen og gruppene ikke finnes ennå. Det er derfor HAVING finnes. Aggregatene hopper over NULL, unntatt <span class=\"mono\">count(*)</span>, som teller rader.</p><div data-fig=\"sqlv-rader-mot-grupper\"></div>",
       teknisk: "<p>Den logiske rekkefølgen er <span class=\"mono\">FROM → WHERE → GROUP BY → aggregat → HAVING → SELECT → ORDER BY</span>. Hver gruppe blir én rad i svaret. Kolonner som verken grupperes på eller aggregeres, er bare lovlige hvis de er funksjonelt avhengige av gruppekolonnene. I PostgreSQL gjelder det når du grupperer på primærnøkkelen til en tabell: da kan du velge andre kolonner fra samme tabell, og sensor trekker ikke for det.</p><p>Et SELECT-alias kan ikke brukes i HAVING, så skriv <span class=\"mono\">HAVING count(*) &gt;= 2</span>, ikke <span class=\"mono\">HAVING antall &gt;= 2</span>. Typer: <span class=\"mono\">count</span> gir <span class=\"mono\">bigint</span>, <span class=\"mono\">sum</span> av <span class=\"mono\">int</span> gir <span class=\"mono\">bigint</span>, og <span class=\"mono\">avg</span> av <span class=\"mono\">int</span> gir <span class=\"mono\">numeric</span>.</p><p>Grupperer man på en kolonne med NULL, havner alle NULL-ene i <i>én</i> gruppe. Et aggregat uten GROUP BY gir alltid nøyaktig én rad, også på tom input, mens GROUP BY på tom input gir null rader.</p>"
     },
     delsporringer: {
@@ -771,7 +771,7 @@
     },
     "for-alle": {
       eli5: "<p>«Har alle elevene levert leksene?» kan du sjekke ved å lete etter én elev som <i>ikke</i> har levert. Finner du ingen, har alle levert. Det er dobbel negasjon.</p><p>Det motsatte, «har noen levert?», er mye enklere: du leter etter én som har levert.</p>",
-      normal: "<p>Den vanligste eksamensfeilen er å svare på «finnes» når oppgaven spør om «for alle». «Lånere som har levert <i>alle</i> lånene sine» blir feil hvis du bare plukker lånere med <i>ett</i> levert lån (<span class=\"mono\">WHERE levert IS NOT NULL</span> + DISTINCT). Det riktige er å plukke lånere der det <i>ikke finnes</i> et ulevert lån.</p><p>Merk at en låner uten lån oppfyller «alle lånene er levert»: det finnes ingen ulevert lån å vise til. Påstanden er <b>tomt sann</b>. Vil du ikke ha med disse, kreves en join eller en ekstra EXISTS.</p>",
+      normal: "<p>Den vanligste eksamensfeilen er å svare på «finnes» når oppgaven spør om «for alle». «Lånere som har levert <i>alle</i> lånene sine» blir feil hvis du bare plukker lånere med <i>ett</i> levert lån (<span class=\"mono\">WHERE levert IS NOT NULL</span> + DISTINCT). Det riktige er å plukke lånere der det <i>ikke finnes</i> et ulevert lån.</p><p>Merk at en låner uten lån oppfyller «alle lånene er levert»: det finnes ingen ulevert lån å vise til. Påstanden er <b>tomt sann</b>. Vil du ikke ha med disse, kreves en join eller en ekstra EXISTS.</p><div data-fig=\"sqlv-finnes-mot-alle\"></div>",
       teknisk: "<p>Mønsteret er <span class=\"mono\">NOT EXISTS (SELECT … WHERE &lt;korrelert&gt; AND NOT &lt;betingelse&gt;)</span>. Gjelder «for alle» en annen tabell («har lånt <i>alle</i> Ibsen-bøkene»), blir det to nivåer: det finnes ingen Ibsen-bok som det ikke finnes et lån av for denne låneren.</p><p>Tellevarianten sammenligner antall: <span class=\"mono\">HAVING count(DISTINCT b.bid) = (SELECT count(*) …)</span> eller <span class=\"mono\">HAVING count(*) = count(u.levert)</span>. Tellevarianten tar ikke med tomt sanne tilfeller når den bruker indre join. Begge variantene er riktige, og sensor vurderer dem etter spørsmålet.</p>"
     },
     radantall: {
@@ -923,7 +923,7 @@
     ],
     distinct: [
       { q: "Hvor mange rader gir spørringen?", sql: "SELECT *\nFROM bok\nORDER BY år\nLIMIT 3 OFFSET 4;", options: ["0", "2", "3", "6"], answer: 1,
-        explain: "Tabellen har 6 rader. OFFSET 4 hopper over fire, og da er det bare to igjen. LIMIT 3 er en øvre grense, ikke et krav." }
+        explain: "Tabellen har 6 rader. OFFSET 4 hopper over fire, og da er det bare to igjen. LIMIT 3 er en øvre grense, ikke et krav.<div data-fig=\"sql-limit-offset-quiz\"></div>" }
     ],
     skranker: [
       { q: "Hvilken kommando er lovlig (fra de opprinnelige dataene)?",
@@ -940,7 +940,7 @@
     { tema: "Spørringens anatomi", s: "Et alias laget med <span class=\"mono\">AS</span> i SELECT kan brukes i ORDER BY, men ikke i WHERE.", answer: true,
       explain: "WHERE evalueres før SELECT, så navnet finnes ikke ennå." },
     { tema: "Spørringens anatomi", s: "<span class=\"mono\">SELECT tittel FROM bok WHERE sider &gt; 200 OR fid = 1;</span> gir 4 rader.", answer: true,
-      explain: "Et dukkehjem (fid 1), Peer Gynt, Kristin Lavransdatter og Brødrene Løvehjerte. Mrs Dalloway har nøyaktig 200 sider. For Folkeeventyr blir begge deler NULL, og <span class=\"mono\">NULL OR NULL</span> er NULL." },
+      explain: "Et dukkehjem (fid 1), Peer Gynt, Kristin Lavransdatter og Brødrene Løvehjerte. Mrs Dalloway har nøyaktig 200 sider. For Folkeeventyr blir begge deler NULL, og <span class=\"mono\">NULL OR NULL</span> er NULL.<div data-fig=\"sql-or-null\"></div>" },
     { tema: "Join", s: "<span class=\"mono\">FROM bok AS b, forfatter AS f WHERE b.fid = f.fid</span> og <span class=\"mono\">FROM bok AS b INNER JOIN forfatter AS f ON (b.fid = f.fid)</span> gir samme svar.", answer: true,
       explain: "Det er implisitt og eksplisitt skrivemåte for samme indre join." },
     { tema: "Join", s: "<span class=\"mono\">utlån NATURAL JOIN låner NATURAL JOIN bok NATURAL JOIN forfatter</span> gir ett svar per utlån.", answer: false,
@@ -967,7 +967,7 @@
     { sql: "INSERT INTO bok VALUES (16, 'Sult', NULL, 1890, 220);", answer: true, explain: "<b>Godtas.</b> En fremmednøkkel kan være NULL. Den peker da ikke på noe." },
     { sql: "INSERT INTO bok VALUES (10, 'Sult', 1, 1890, 220);", answer: false, explain: "<b>Avvises.</b> Primærnøkkelen: bid 10 finnes allerede (Et dukkehjem)." },
     { sql: "INSERT INTO bok VALUES (17, 'Peer Gynt', 1, 1867, 300);", answer: false, explain: "<b>Avvises.</b> UNIQUE (tittel, år): Peer Gynt fra 1867 finnes." },
-    { sql: "INSERT INTO bok VALUES (17, 'Peer Gynt', 1, 1876, 300);", answer: true, explain: "<b>Godtas.</b> Annet år, så kombinasjonen (tittel, år) er ny. UNIQUE gjelder paret, ikke hver kolonne for seg." },
+    { sql: "INSERT INTO bok VALUES (17, 'Peer Gynt', 1, 1876, 300);", answer: true, explain: "<b>Godtas.</b> Annet år, så kombinasjonen (tittel, år) er ny. UNIQUE gjelder paret, ikke hver kolonne for seg.<div data-fig=\"sql-unique-par\"></div>" },
     { sql: "INSERT INTO bok VALUES (18, 'Notatbok', NULL, NULL, NULL),\n                       (19, 'Notatbok', NULL, NULL, NULL);", answer: true,
       explain: "<b>Godtas.</b> UNIQUE godtar like titler når år er NULL (to NULL-er regnes ikke som like), og CHECK (sider &gt; 0) slipper gjennom NULL." },
     { sql: "UPDATE bok SET sider = 0 WHERE bid = 10;", answer: false, explain: "<b>Avvises.</b> CHECK (sider &gt; 0): 0 &gt; 0 er FALSE." },

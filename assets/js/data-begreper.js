@@ -67,7 +67,7 @@
         kilde: K("lysarket om relasjonsmodellen s. 5–8") },
       { q: "To relasjoner har samme signatur og de samme tuplene, men radene og kolonnene står i en annen rekkefølge. Er de like?",
         options: ["Ja, fordi både attributtene og tuplene er mengder", "Nei, rekkefølgen på radene er en del av relasjonen", "Bare hvis kolonnene står i samme rekkefølge", "Det kommer an på primærnøkkelen"], answer: 0,
-        explain: "En mengde har ingen rekkefølge, og en tuppel er formelt et sett av par (attributt, verdi). Derfor er både rad- og kolonnerekkefølgen uten betydning.",
+        explain: "En mengde har ingen rekkefølge, og en tuppel er formelt et sett av par (attributt, verdi). Derfor er både rad- og kolonnerekkefølgen uten betydning.<div data-fig=\"bg-rekkefolge\"></div>",
         kilde: K("lysarket om relasjonsmodellen s. 5, 8 og 12") }
     ],
     nokler: [
@@ -77,11 +77,11 @@
         kilde: K("eksempelarket om nøkler s. 3–4 (finn super- og kandidatnøkler), FD-lysarket s. 7 (minimal)") },
       { q: "I instansen av Rom har ingen to rader samme verdier i {bygning, etasje}. Hva kan du konkludere?",
         options: ["{bygning, etasje} er en supernøkkel", "{bygning, etasje} er en kandidatnøkkel", "Ingenting om nøkkelen: dataene kan bare vise at noe ikke er en nøkkel", "Romkode er overflødig"], answer: 2,
-        explain: "Nøkler er regler for alle lovlige tilstander. To rom i samme etasje i samme bygning er lov, selv om det tilfeldigvis ikke finnes nå. Instansen kan motbevise en nøkkel, men aldri bevise den.",
+        explain: "Nøkler er regler for alle lovlige tilstander. To rom i samme etasje i samme bygning er lov, selv om det tilfeldigvis ikke finnes nå. Instansen kan motbevise en nøkkel, men aldri bevise den.<div data-fig=\"bg-lovlig-tilstand\"></div>",
         kilde: K("eksempelarket om nøkler s. 4 (antakelsene avgjør nøklene)") },
       { q: "Booking har " + m("FN: romkode → Rom(romkode)") + ". Hvilken rad bryter fremmednøkkelen?",
         options: [m("(R01, 2026-12-01, IN2090)"), m("(R03, 2026-12-01, IN2010)"), m("(R07, 2026-12-02, IN2090)"), m("(R01, 2026-12-02, IN1000)")], answer: 2,
-        explain: "R07 finnes ikke i Rom. At R01 står to ganger i Booking, er lov: en fremmednøkkel trenger ikke være unik i tabellen den står i.",
+        explain: "R07 finnes ikke i Rom. At R01 står to ganger i Booking, er lov: en fremmednøkkel trenger ikke være unik i tabellen den står i.<div data-fig=\"bg-fn-booking\"></div>",
         kilde: K("eksempelarket om nøkler s. 5 (fremmednøkler mot eksempeldata)") }
     ]
   };
@@ -95,7 +95,7 @@
     { fane: "database", s: "SQL er deklarativt: du sier hva du vil ha, ikke hvordan det skal hentes.", answer: true,
       explain: "Databasesystemet finner selv ut hvordan svaret regnes ut.", kilde: K("lysarket om databaser s. 12") },
     { fane: "relasjon", s: "En relasjon i relasjonsmodellen kan inneholde to like tupler.", answer: false,
-      explain: "Tuplene utgjør en mengde, og en mengde har ikke duplikater. SQL-tabeller er derimot multimengder.", kilde: K("lysarket om relasjonsmodellen s. 5") },
+      explain: "Tuplene utgjør en mengde, og en mengde har ikke duplikater. SQL-tabeller er derimot multimengder.<div data-fig=\"bg-mengde-multimengde\"></div>", kilde: K("lysarket om relasjonsmodellen s. 5") },
     { fane: "relasjon", s: "To attributter i samme relasjon kan ha samme navn hvis de har ulik type.", answer: false,
       explain: "Navnet identifiserer attributtet. Det må være unikt innenfor relasjonen.", kilde: K("lysarket om relasjonsmodellen s. 7") },
     { fane: "relasjon", s: "NULL markerer at en verdi mangler eller er ukjent.", answer: true,
@@ -109,9 +109,9 @@
     { fane: "nokler", s: "En relasjon kan ha flere primærnøkler.", answer: false,
       explain: "Den kan ha flere kandidatnøkler, men vi velger én av dem som primærnøkkel. I SQL får de andre UNIQUE NOT NULL.", kilde: K("lysarket om datamanipulering s. 8") },
     { fane: "nokler", s: "Et attributt som ikke er med i primærnøkkelen, er et ikke-nøkkelattributt.", answer: false,
-      explain: "Nøkkelattributt betyr «med i minst én kandidatnøkkel». bygning og romnr er nøkkelattributter i Rom selv om PN er {romkode}.", kilde: K("normaliseringsnotatet s. 9 (nøkkelattributt)") },
+      explain: "Nøkkelattributt betyr «med i minst én kandidatnøkkel». bygning og romnr er nøkkelattributter i Rom selv om PN er {romkode}.<div data-fig=\"bg-nokler\"></div>", kilde: K("normaliseringsnotatet s. 9 (nøkkelattributt)") },
     { fane: "nokler", s: "Verdiene i en fremmednøkkel må finnes i den kolonnen de peker på.", answer: true,
-      explain: "Det er hele poenget med en fremmednøkkel. I SQL lages den med REFERENCES. Unntaket er NULL: en fremmednøkkel kan være NULL (om kolonnen ikke er NOT NULL), og da sjekkes den ikke. Det testes ofte i «lovlig eller ulovlig?»-oppgaver (H2019 2.1).", kilde: K("lysarket om datamanipulering s. 10 (REFERENCES)") },
+      explain: "Det er hele poenget med en fremmednøkkel. I SQL lages den med REFERENCES. Unntaket er NULL: en fremmednøkkel kan være NULL (om kolonnen ikke er NOT NULL), og da sjekkes den ikke. Det testes ofte i «lovlig eller ulovlig?»-oppgaver (H2019 2.1).<div data-fig=\"bg-fn-booking\"></div>", kilde: K("lysarket om datamanipulering s. 10 (REFERENCES)") },
     { fane: "nokler", s: "I SQL betyr PRIMARY KEY det samme som UNIQUE NOT NULL, og en tabell kan bare ha én.", answer: true,
       explain: "Andre kandidatnøkler skrives med UNIQUE NOT NULL.", kilde: K("lysarket om datamanipulering s. 8") }
   ];

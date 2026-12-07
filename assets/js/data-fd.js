@@ -1487,7 +1487,7 @@
       "fd-instans": [
         { q: "R(A, B, C) med FD-en A → B. Hvilken instans bryter FD-en?",
           options: ["(1, x, p), (2, x, q)", "(1, x, p), (1, x, q)", "(1, x, p), (1, y, p)", "(1, x, p), (2, y, p)"], answer: 2,
-          explain: "Bare der to rader har lik A og ulik B: A = 1 med både x og y. Lik B for ulik A (første alternativ) er lov." },
+          explain: "Bare der to rader har lik A og ulik B: A = 1 med både x og y. Lik B for ulik A (første alternativ) er lov.<div data-fig=\"06-fd-quiz-brudd\"></div>" },
         { q: "R(A, B, C) med FD-en B → C har radene (1, x, 5) og (2, x, ?). Hva må ? være?",
           options: ["5", "1", "2", "Kan ikke avgjøres"], answer: 0,
           explain: "Begge radene har B = x, så B → C krever samme C: 5." }
@@ -1570,7 +1570,7 @@
       tapsfri: [
         { q: "R(A, B, C) har bare FD-en A → B. Hvilken dekomposisjon er garantert tapsfri?",
           options: ["S₁(A, B), S₂(A, C)", "S₁(A, B), S₂(B, C)", "S₁(A, C), S₂(B, C)", "S₁(A), S₂(B, C)"], answer: 0,
-          explain: "Fellesattributtet A bestemmer B, altså hele resten av S₁. Med B felles kan (1, x, p) og (2, x, q) gi fire rader etter join." },
+          explain: "Fellesattributtet A bestemmer B, altså hele resten av S₁. Med B felles kan (1, x, p) og (2, x, q) gi fire rader etter join.<div data-fig=\"07-norm-quiz-b-felles\"></div>" },
         { q: "Billett deles i Konsert(konsert, artist, scene, dato) og B2(billettnr, konsert, sete, kjøper, epost). Hvilken FD gjør at Fagins teorem gir tapsfrihet?",
           options: ["konsert → artist, scene, dato", "kjøper → epost", "billettnr → kjøper", "scene, dato → konsert"], answer: 0,
           explain: "Fellesattributtet er konsert. Det bestemmer hele resten av Konsert (artist, scene, dato), og da er delingen tapsfri." }

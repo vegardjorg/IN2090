@@ -335,7 +335,7 @@
                   "1 ved SCENE og dobbel strek ved FRIVILLIG.",
                   "Tallet 1 alene ved SCENE."],
         answer: 1,
-        explain: "«Nøyaktig én» er to skranker: høyst én (1 på motpartens strek, altså ved FRIVILLIG) og minst én (dobbel strek ved scenen selv). 1 alene betyr bare «høyst én».",
+        explain: "«Nøyaktig én» er to skranker: høyst én (1 på motpartens strek, altså ved FRIVILLIG) og minst én (dobbel strek ved scenen selv). 1 alene betyr bare «høyst én».<div data-fig=\"er-noyaktig-en\"></div>",
         kilde: K("lysarket om ER-relasjoner s. 3–4") }
     ],
     attributter: [
@@ -345,7 +345,7 @@
                   "Epost understreket og Mobil som dobbel oval.",
                   "Bare Epost understreket, fordi en entitet bare kan ha én nøkkel."],
         answer: 1,
-        explain: "Hver av dem er unik alene, og det er to nøkler. A ville bety at bare paret er unikt. I ER kan en entitet ha flere nøkler (valget av primærnøkkel kommer først ved realiseringen).",
+        explain: "Hver av dem er unik alene, og det er to nøkler. A ville bety at bare paret er unikt. I ER kan en entitet ha flere nøkler (valget av primærnøkkel kommer først ved realiseringen).<div data-fig=\"er-to-nokler-mot-sammensatt\"></div>",
         kilde: K("ER-notat s. 7") }
     ],
     relasjoner: [
@@ -365,7 +365,7 @@
                   "KONSERT i dobbelt rektangel, vanlig rombe til SCENE.",
                   "SCENE i dobbelt rektangel, fordi konsertene er avhengige av den."],
         answer: 1,
-        explain: "Det er den svake entiteten som får dobbel boks og stiplet nøkkel, og relasjonen til den identifiserende entiteten skal være en dobbel rombe. C mangler den identifiserende relasjonen (−1 hos sensor).",
+        explain: "Det er den svake entiteten som får dobbel boks og stiplet nøkkel, og relasjonen til den identifiserende entiteten skal være en dobbel rombe. C mangler den identifiserende relasjonen (−1 hos sensor).<div data-fig=\"er-feil-svak\"></div>",
         kilde: K("lysarket om svake entiteter s. 3–5") }
     ],
     ternaere: [
@@ -397,7 +397,7 @@
   /* ---------- Sant/usant for hele blokken ---------- */
   var TF = [
     { s: "Et flerverdiattributt kan være nøkkel.", answer: false, blokk: "attributter",
-      explain: "Én entitet har flere verdier, så verdien kan ikke identifisere den.", kilde: K("lysarket om ER-entiteter s. 7") },
+      explain: "Én entitet har flere verdier, så verdien kan ikke identifisere den.<div data-fig=\"er-flerverdi-ikke-nokkel\"></div>", kilde: K("lysarket om ER-entiteter s. 7") },
     { s: "Et attributt på en relasjon kan være nøkkel.", answer: false, blokk: "relasjoner",
       explain: "Relasjonsattributter kan aldri være nøkler.", kilde: K("lysarket om ER-relasjoner s. 5") },
     { s: "En stiplet oval viser hvordan verdien regnes ut.", answer: false, blokk: "attributter",
@@ -405,21 +405,21 @@
     { s: "Dobbel strek ved E betyr at hver E må være med i relasjonen minst én gang.", answer: true, blokk: "notasjon",
       explain: "Dobbel strek er total deltakelse, altså minst én.", kilde: K("lysarket om ER-relasjoner s. 4") },
     { s: "«Nøyaktig én» tegnes med 1 alene.", answer: false, blokk: "notasjon",
-      explain: "Det krever også dobbel strek ved entiteten selv. 1 alene betyr «høyst én».", kilde: K("lysarket om ER-relasjoner s. 3–4") },
+      explain: "Det krever også dobbel strek ved entiteten selv. 1 alene betyr «høyst én».<div data-fig=\"er-noyaktig-en\"></div>", kilde: K("lysarket om ER-relasjoner s. 3–4") },
     { s: "En svak entitet har alltid total deltakelse i den identifiserende relasjonen.", answer: true, blokk: "svake",
       explain: "Den kan ikke finnes uten den identifiserende entiteten.", kilde: K("lysarket om svake entiteter s. 3–5") },
     { s: "En svak entitet kan bare ha én identifiserende entitet.", answer: false, blokk: "svake",
-      explain: "Den kan ha flere identifiserende entiteter og flere nivåer.", kilde: K("lysarket om svake entiteter s. 5") },
+      explain: "Den kan ha flere identifiserende entiteter og flere nivåer.<div data-fig=\"er-to-identifiserende\"></div>", kilde: K("lysarket om svake entiteter s. 5") },
     { s: "En ternær relasjon kan alltid byttes ut med tre binære uten at noe går tapt.", answer: false, blokk: "ternaere",
-      explain: "Da går kombinasjonen av de tre tapt.", kilde: K("lysarket om ternære relasjoner s. 7") },
+      explain: "Da går kombinasjonen av de tre tapt.<div data-fig=\"er-ternaer-mot-par\"></div>", kilde: K("lysarket om ternære relasjoner s. 7") },
     { s: "Hver forekomst av en ternær relasjon relaterer nøyaktig tre entiteter.", answer: true, blokk: "ternaere",
       explain: "En ternær relasjon relaterer alltid tre entiteter samtidig.", kilde: K("lysarket om ternære relasjoner s. 2–5") },
     { s: "Kurset bruker tall som 2 eller 5 for kardinalitet når teksten sier det.", answer: false, blokk: "notasjon",
       explain: "Kurset skiller bare mellom 1 og mange (en bokstav som N eller M).", kilde: K("lysarket om ER-relasjoner s. 3–4") },
     { s: "Når en konto kan være både til-konto og fra-konto, bør KONTO deles i to entiteter.", answer: false, blokk: "relasjoner",
-      explain: "Bruk én entitet med to relasjoner (eller én rekursiv). Sensor trakk 2 poeng for oppdelingen i H2023.", kilde: false },
+      explain: "Bruk én entitet med to relasjoner (eller én rekursiv). Sensor trakk 2 poeng for oppdelingen i H2023.<div data-fig=\"er-feil-to-roller\"></div>", kilde: false },
     { s: "I en sammensatt nøkkel er hver del unik for seg.", answer: false, blokk: "attributter",
-      explain: "Bare kombinasjonen av delene er unik.", kilde: K("ER-notat s. 7") }
+      explain: "Bare kombinasjonen av delene er unik.<div data-fig=\"er-sammensatt-nokkel-tabell\"></div>", kilde: K("ER-notat s. 7") }
   ];
 
   /* ---------- JA/NEI på FIG_KRYPTO ---------- */

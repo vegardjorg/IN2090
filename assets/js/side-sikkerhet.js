@@ -40,7 +40,7 @@
     },
     "ex-param": {
       eli5: "<p>Nå har lappen en egen rute: «Hent boka som heter [ ]». Det som står i ruta, er alltid bare et navn, uansett hva det er. Står det «riv ned bokhylla» i ruta, leter roboten etter en bok med det rare navnet, finner ingen og gjør ingenting farlig.</p>",
-      normal: "<p>Med en parametrisert spørring skriver du SQL-en med en plassholder (<span class=\"mono\">%s</span> i psycopg, <span class=\"mono\">?</span> i Java) og sender verdien for seg. Verdien blir alltid behandlet som en verdi, aldri som SQL. Bonusen er at helt vanlige inndata med apostrof, som «Rock'n'roll-boka», også virker.</p>",
+      normal: "<p>Med en parametrisert spørring skriver du SQL-en med en plassholder (<span class=\"mono\">%s</span> i psycopg, <span class=\"mono\">?</span> i Java) og sender verdien for seg. Verdien blir alltid behandlet som en verdi, aldri som SQL. Bonusen er at helt vanlige inndata med apostrof, som «Rock'n'roll-boka», også virker.</p><div data-fig=\"sik-param-rock\"></div>",
       teknisk: "<p>Spørringen og parameterne går hver sin vei til databasen. I Java lager <span class=\"mono\">conn.prepareStatement(sql)</span> en <span class=\"mono\">PreparedStatement</span> der <span class=\"mono\">?</span> er plassholder, og <span class=\"mono\">setString(1, verdi)</span> fyller inn første plassholder (nummereringen starter på 1). I psycopg gir du parameterne som andre argument til <span class=\"mono\">execute</span>, som en tuppel: <span class=\"mono\">(tittel,)</span>.</p><p>Plassholderen kan bare stå der en <i>verdi</i> skal stå. Den kan ikke erstatte tabellnavn, kolonnenavn eller nøkkelord.</p>"
     }
   };
@@ -67,7 +67,7 @@
         explain: "Rettigheter følger ikke av at en rolle virker viktigere. bibliotekar har bare fått rettigheter på utlaan. Skal kari lese bok, må bibliotekar (eller kari) få SELECT på bok, for eksempel med <span class=\"mono\">GRANT laaner TO bibliotekar;</span>." },
       { q: "Så kjøres <span class=\"mono\">REVOKE INSERT ON utlaan FROM bibliotekar;</span>. Hva kan kari nå gjøre med utlaan?",
         options: ["SELECT og UPDATE", "Ingenting", "SELECT, INSERT og UPDATE som før"], answer: 0,
-        explain: "REVOKE tar bare bort det som står i kommandoen. SELECT og UPDATE er igjen, og kari får dem gjennom rollen." },
+        explain: "REVOKE tar bare bort det som står i kommandoen. SELECT og UPDATE er igjen, og kari får dem gjennom rollen.<div data-fig=\"sik-revoke-insert\"></div>" },
       { q: "Lånerne skal se hvor mange bøker hver forfatter har, men ikke selve tabellen bok. Hvordan?",
         options: ["GRANT SELECT (forfatter) ON bok TO laaner;", "Lag et view med opptellingen og gi SELECT på viewet", "REVOKE SELECT ON bok FROM laaner; holder"], answer: 1,
         explain: "Et view er et eget objekt med egne rettigheter. Lånerne får lese viewet uten å få lese tabellen bak det. Kolonnerettighet ville fortsatt latt dem lese forfatterkolonnen rad for rad." }
@@ -75,7 +75,7 @@
     injection: [
       { q: "Koden er <span class=\"mono\">cur.execute(\"SELECT * FROM bok WHERE tittel = '\" + tittel + \"';\")</span>. Hva gjør inndataene <span class=\"mono\">' OR TRUE--</span>?",
         options: ["Gir en syntaksfeil", "Gir alle radene i bok", "Gir ingen rader"], answer: 1,
-        explain: "Spørringen blir <span class=\"mono\">… WHERE tittel = '' OR TRUE--';</span>. <span class=\"mono\">--</span> gjør den siste apostrofen til en kommentar, og <span class=\"mono\">OR TRUE</span> gjør betingelsen sann for alle rader." },
+        explain: "Spørringen blir <span class=\"mono\">… WHERE tittel = '' OR TRUE--';</span>. <span class=\"mono\">--</span> gjør den siste apostrofen til en kommentar, og <span class=\"mono\">OR TRUE</span> gjør betingelsen sann for alle rader.<div data-fig=\"sik-inj-or-true\"></div>" },
       { q: "Hva er riktig måte å sende inn tittel på i psycopg?",
         options: ["cur.execute(\"… WHERE tittel = %s;\", (tittel,))", "cur.execute(\"… WHERE tittel = '%s';\" % tittel)", "cur.execute(\"… WHERE tittel = '\" + tittel.replace(\";\", \"\") + \"';\")"], answer: 0,
         explain: "Bare det første er parametrisert: verdien sendes som eget argument (en tuppel). Det andre er strengsammensetting med en annen skrivemåte. Det tredje fjerner semikolon, men <span class=\"mono\">' OR TRUE--</span> virker fortsatt." },
@@ -111,7 +111,7 @@
     { fane: "injection", s: "En plassholder kan brukes for et tabellnavn, for eksempel SELECT * FROM ?.", answer: false,
       explain: "Plassholdere kan bare stå der en verdi skal stå, ikke i stedet for tabellnavn, kolonnenavn eller nøkkelord." },
     { fane: "injection", s: "Med UNION kan en angriper hente data fra en annen tabell enn den spørringen gjelder.", answer: true,
-      explain: "Så lenge antall kolonner og typene passer, legges radene fra den andre tabellen til i resultatet." }
+      explain: "Så lenge antall kolonner og typene passer, legges radene fra den andre tabellen til i resultatet.<div data-fig=\"sik-inj-union\"></div>" }
   ];
 
   /* ---------- Injection-demoen ---------- */

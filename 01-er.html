@@ -7,11 +7,11 @@
   <title>Blokk 1 · ER-modellering · IN2090</title>
   <meta name="description" content="ER-modellering i IN2090: kursets Chen-notasjon, attributter, kardinalitet og deltakelse, svake entiteter, ternære relasjoner, fra kravtekst til diagram, JA/NEI-lesing og EER – med figurer, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/blokk-er.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/blokk-er.css?v=20261207e">
 </head>
 <body data-page="er">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -108,12 +108,12 @@
           <li><b>Tallet på feil side.</b> Sensor trekker 0,5 for riktig kardinalitet på feil side og 1 for feil kardinalitet (H2020, H2023).</li>
         </ul>
         <details class="grense"><summary>Hvorfor står 1-tallet ved PLATESELSKAP og ikke ved ARTIST, når en artist har høyst ett plateselskap?</summary>
-          <p>Fordi tallet sier hvor mange av <i>den entiteten tallet står ved</i> som én entitet på motsatt side kan ha. «Høyst ett plateselskap per artist» handler om antall plateselskaper, så 1-tallet står ved PLATESELSKAP.</p></details>
+          <p>Fordi tallet sier hvor mange av <i>den entiteten tallet står ved</i> som én entitet på motsatt side kan ha. «Høyst ett plateselskap per artist» handler om antall plateselskaper, så 1-tallet står ved PLATESELSKAP.</p><div data-fig="er-feil-tall-side"></div></details>
         <ul>
           <li><b>Dobbel strek på feil side:</b> −0,5 (H2020, H2023).</li>
         </ul>
         <details class="grense"><summary>Hvorfor dobbel strek ved PLATESELSKAP og ikke ved ARTIST, når hvert plateselskap må ha minst én artist?</summary>
-          <p>Den doble streken gjelder den entiteten den går inn i. Det er plateselskapene som <i>må</i> delta, så det er deres strek som dobles.</p></details>
+          <p>Den doble streken gjelder den entiteten den går inn i. Det er plateselskapene som <i>må</i> delta, så det er deres strek som dobles.</p><div data-fig="er-feil-dobbel-strek"></div></details>
         <ul>
           <li><b>Kardinalitet mangler på en hel relasjon:</b> −2. Skriv alltid et tall på <b>begge</b> strekene.</li>
           <li><b>Manglende markering av nøkkel eller flerverdi:</b> −1 (H2020, H2023).</li>
@@ -152,6 +152,7 @@
         <figcaption class="small muted" id="cap-attributter"></figcaption></figure>
       <p>Hva diagrammet sier: to frivillige kan ikke ha samme e-post, og heller ikke samme mobilnummer. To pass kan ha samme løpenummer
         (fra ulike år) eller samme år, men ikke begge deler.</p>
+      <div data-fig="er-sammensatt-nokkel-tabell"></div>
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <ul>
@@ -159,7 +160,7 @@
           <li><b>Understrek på barna i en sammensatt nøkkel.</b> Da ser det ut som om hver del er unik alene.</li>
         </ul>
         <details class="grense"><summary>Hvorfor understreke Passkode og ikke År og Løpenr?</summary>
-          <p>Fordi det bare er paret som er unikt. Understrek på hvert barn ville si at hvert år og hvert løpenummer bare kan forekomme én gang.</p></details>
+          <p>Fordi det bare er paret som er unikt. Understrek på hvert barn ville si at hvert år og hvert løpenummer bare kan forekomme én gang.</p><div data-fig="er-feil-sammensatt-nokkel"></div></details>
         <ul>
           <li><b>To nøkler tegnet som én sammensatt</b> (eller omvendt). Les om teksten sier «X og Y er unike» eller «kombinasjonen av X og Y er unik».</li>
           <li><b>Å lage en entitet av noe som bare er en verdi.</b> En tittel kan være en egen entitet eller bare et attributt, og de to modellene sier forskjellige ting. Lag en entitet bare når tingen har egne egenskaper, egen identitet eller egne relasjoner.</li>
@@ -215,8 +216,8 @@
           <p>Tallet ved ARTIST teller artister. Det svarer på «hvor mange artister kan <i>ett</i> plateselskap ha?».</p></details>
         <ul>
           <li><b>Total deltakelse glemt:</b> −1 (H2020, H2023). Ord som «hver», «må», «alltid» og «vi lagrer bare … som har» betyr dobbel strek.</li>
-          <li><b>Relasjonsattributt satt på en entitet.</b> Honorar per konsert på ARTIST mister koblingen til konserten. En flerverdi-«Tittel» på PERSON sier ikke hvilket firma tittelen gjelder, mens Tittel på JOBBER_FOR gjør det.</li>
-          <li><b>Én entitet delt i to roller:</b> −2 (H2023). Bruk én entitet og to streker, eller to relasjoner.</li>
+          <li><b>Relasjonsattributt satt på en entitet.</b> Honorar per konsert på ARTIST mister koblingen til konserten. En flerverdi-«Tittel» på PERSON sier ikke hvilket firma tittelen gjelder, mens Tittel på JOBBER_FOR gjør det.<div data-fig="er-feil-relasjonsattributt"></div></li>
+          <li><b>Én entitet delt i to roller:</b> −2 (H2023). Bruk én entitet og to streker, eller to relasjoner.<div data-fig="er-feil-to-roller"></div></li>
           <li><b>1:1 tegnet som 1:N</b> når teksten sier «høyst én» i begge retninger. Les hver retning for seg.</li>
         </ul></div>
 
@@ -258,7 +259,8 @@
         <ul>
           <li><b>Å gjøre noe svakt som har en egen unik nøkkel.</b> Står det «unikt ordrenummer», er entiteten ikke svak, selv om den hører til noe annet.</li>
           <li><b>Å legge nøkkelen til den identifiserende entiteten som attributt</b> på den svake entiteten. I ER kommer koblingen fra den identifiserende relasjonen. Nøkkelen kommer først inn som kolonne ved realiseringen (blokk 2).</li>
-        </ul></div>
+        </ul>
+        <div data-fig="er-feil-svak"></div></div>
 
       <div class="callout snarvei"><span class="lbl">Hva eksamen spør om</span>
         Den svake entiteten er det tyngste enkeltpunktet i ER-oppgaven: 3 poeng i H2023 og H2024 (mot 1–2 for vanlige punkter). Den har vært med
@@ -305,7 +307,7 @@
           <li><b>Tre binære i stedet for én ternær.</b> Det sier noe annet og gir trekk når teksten beskriver en kombinasjon.</li>
         </ul>
         <details class="grense"><summary>Hvorfor holder det ikke med JOBBER_PÅ, KAN og TRENGER?</summary>
-          <p>Fordi de bare lagrer par. At Ada jobber på Teltet og kan bar, betyr ikke at hun hadde bar på Teltet.</p></details>
+          <p>Fordi de bare lagrer par. At Ada jobber på Teltet og kan bar, betyr ikke at hun hadde bar på Teltet.</p><div data-fig="er-ternaer-mot-par"></div></details>
         <ul>
           <li><b>Feil tolkning av «gitt …».</b> Tallet står ved den entiteten du <i>teller</i>, ikke ved de to du holder fast.</li>
           <li><b>Relasjonsattributtet på feil sted.</b> Timer gjelder hele trippelen og skal på romben.</li>
@@ -506,29 +508,30 @@
 
   <footer class="footer">IN2090-guide · Blokk 1 · ER-modellering · <a href="02-realisering.html">Neste: blokk 2, realisering</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/stepplayer.js?v=20261207d"></script>
-  <script src="assets/js/varline.js?v=20261207d"></script>
-  <script src="assets/js/viz-relation.js?v=20261207d"></script>
-  <script src="assets/js/viz-er.js?v=20261207d"></script>
-  <script src="assets/js/data-er.js?v=20261207d"></script>
-<script src="assets/js/dra.js?v=20261207d"></script>
-<script src="assets/js/data-dra.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
-  <script src="assets/js/bank.js?v=20261207d"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/stepplayer.js?v=20261207e"></script>
+  <script src="assets/js/varline.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/viz-er.js?v=20261207e"></script>
+  <script src="assets/js/fig/01-er.js?v=20261207e"></script>
+  <script src="assets/js/data-er.js?v=20261207e"></script>
+<script src="assets/js/dra.js?v=20261207e"></script>
+<script src="assets/js/data-dra.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207e"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207e"></script>
+  <script src="assets/js/bank.js?v=20261207e"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";
@@ -566,17 +569,17 @@
       },
       "ex-relasjoner": {
         eli5: "<p>En relasjon er et håndtrykk mellom to typer ting. Kardinaliteten sier hvor mange hender du kan trykke. Deltakelsen sier om du <i>må</i> trykke minst én hånd. Noen ganger vil vi også huske noe om selve håndtrykket, for eksempel når det skjedde. Det henger vi på håndtrykket, ikke på personene.</p>",
-        normal: "<p>Det finnes tre slags binære relasjoner etter kardinalitet:</p><ul><li><b>1:1</b>, der begge sider har høyst én: en scene har én scenesjef, og en frivillig er sjef for høyst én scene.</li><li><b>1:N</b>, der den ene siden har mange: et plateselskap har mange artister, og en artist har høyst ett plateselskap.</li><li><b>M:N</b>, der begge sider har mange: en artist behersker mange instrumenter, og et instrument beherskes av mange artister.</li></ul><p>Deltakelsen bestemmes for hver side for seg. Spør: «<i>Må</i> hver X ha minst én?» Hvis ja, blir streken ved X dobbel. «Nøyaktig én» får du med 1-tallet ved den andre siden og dobbel strek ved deg selv. Opplysninger som gjelder <i>paret</i>, ikke hver entitet for seg (honorar, dato, nivå), skal være attributter på romben.</p>",
+        normal: "<p>Det finnes tre slags binære relasjoner etter kardinalitet:</p><ul><li><b>1:1</b>, der begge sider har høyst én: en scene har én scenesjef, og en frivillig er sjef for høyst én scene.</li><li><b>1:N</b>, der den ene siden har mange: et plateselskap har mange artister, og en artist har høyst ett plateselskap.</li><li><b>M:N</b>, der begge sider har mange: en artist behersker mange instrumenter, og et instrument beherskes av mange artister.</li></ul><p>Deltakelsen bestemmes for hver side for seg. Spør: «<i>Må</i> hver X ha minst én?» Hvis ja, blir streken ved X dobbel. «Nøyaktig én» får du med 1-tallet ved den andre siden og dobbel strek ved deg selv. Opplysninger som gjelder <i>paret</i>, ikke hver entitet for seg (honorar, dato, nivå), skal være attributter på romben.</p><div data-fig=\"er-tre-kardinaliteter\"></div>",
         teknisk: "<p>En relasjonsforekomst er et par av entiteter, og kombinasjonen er unik: samme par kan ikke være relatert to ganger i samme relasjon. Det er grunnen til at et relasjonsattributt bare kan ha én verdi per par. Trenger du flere verdier per par (for eksempel flere datoer), er det et tegn på at det du modellerer egentlig er en egen entitet.</p><p>Forskjellen mellom relasjonsattributt og entitetsattributt er en funksjonell avhengighet. Et attributt på JOBBER_FOR avhenger av paret (person, firma), mens et attributt på PERSON bare avhenger av personen. Når samme entitetstype spiller to roller i ett forhold (hovedartist og oppvarming), skal du bruke <b>én</b> entitetstype med to streker til romben (en rekursiv relasjon), eller to relasjoner. Ikke del entitetstypen i to: H2023 trakk 2 poeng for TIL-KONTO og FRA-KONTO som egne entiteter.</p>"
       },
       "ex-svake": {
         eli5: "<p>Sete 12 finnes i mange saler. «Sete 12» alene sier ikke hvilket sete du mener. Du må også si hvilken sal. Setet er svakt: det trenger salen for å bli unikt.</p>",
-        normal: "<p>Les etter formuleringer som «unikt innenfor», «bare unikt i» eller «nummerert per». Da er tingen svak. Tegn den med dobbelt rektangel, tegn den svake nøkkelen med stiplet understrek, og koble den til den identifiserende entiteten med en dobbel rombe.</p><p>Den svake siden får <b>dobbel strek</b> (den kan ikke finnes uten den identifiserende entiteten). Den identifiserende siden får <b>1</b> (hver svak entitet har nøyaktig én identifiserende entitet). Den fulle nøkkelen til den svake entiteten er nøkkelen til den identifiserende entiteten pluss den svake nøkkelen.</p>",
-        teknisk: "<p>Den identifiserende relasjonen må markeres fordi en svak entitet kan ha mange andre relasjoner. Uten den doble romben vet ikke leseren hvilken relasjon som fullfører nøkkelen. Kardinaliteten er låst: 1 ved den identifiserende entiteten og total deltakelse for den svake.</p><p>Er den identifiserende entiteten selv svak, blir nøkkelen bygget opp i flere ledd (kurset viser et rom som får nøkkel fra universitet, bygg, romtype og romnummer). Med flere identifiserende entiteter blir den fulle nøkkelen alle deres nøkler pluss den svake nøkkelen. Kurset viser også at en binær eller n-ær relasjon kan omformes til en svak entitet med én identifiserende relasjon per deltaker, men da kan man ikke lenger uttrykke de samme øvre skrankene.</p>"
+        normal: "<p>Les etter formuleringer som «unikt innenfor», «bare unikt i» eller «nummerert per». Da er tingen svak. Tegn den med dobbelt rektangel, tegn den svake nøkkelen med stiplet understrek, og koble den til den identifiserende entiteten med en dobbel rombe.</p><p>Den svake siden får <b>dobbel strek</b> (den kan ikke finnes uten den identifiserende entiteten). Den identifiserende siden får <b>1</b> (hver svak entitet har nøyaktig én identifiserende entitet). Den fulle nøkkelen til den svake entiteten er nøkkelen til den identifiserende entiteten pluss den svake nøkkelen.</p><div data-fig=\"er-svak-start-tabell\"></div>",
+        teknisk: "<p>Den identifiserende relasjonen må markeres fordi en svak entitet kan ha mange andre relasjoner. Uten den doble romben vet ikke leseren hvilken relasjon som fullfører nøkkelen. Kardinaliteten er låst: 1 ved den identifiserende entiteten og total deltakelse for den svake.</p><p>Er den identifiserende entiteten selv svak, blir nøkkelen bygget opp i flere ledd (kurset viser et rom som får nøkkel fra universitet, bygg, romtype og romnummer). Med flere identifiserende entiteter blir den fulle nøkkelen alle deres nøkler pluss den svake nøkkelen. Kurset viser også at en binær eller n-ær relasjon kan omformes til en svak entitet med én identifiserende relasjon per deltaker, men da kan man ikke lenger uttrykke de samme øvre skrankene.</p><div data-fig=\"er-to-identifiserende\"></div>"
       },
       "ex-ternaere": {
-        eli5: "<p>En vakt på festivalen er alltid tre ting på én gang: <i>hvem</i> (frivillig), <i>hvor</i> (scene) og <i>hva</i> (oppgave). Lapper du sammen tre par i stedet (hvem–hvor, hvem–hva, hvor–hva), vet du ikke lenger hvilken oppgave hun hadde på <i>hvilken</i> scene.</p>",
-        normal: "<p>For å sette tallene tar du én side om gangen og holder de to andre fast. «Gitt en frivillig og en scene, hvor mange oppgaver?» Hvis svaret er høyst én, skriver du 1 på OPPGAVE sin strek. «Gitt en frivillig og en oppgave, hvor mange scener?» Hvis mange, skriver du N ved SCENE. Og så videre.</p><p>Bruk forskjellige bokstaver (M, N, K) for de ulike «mange»-sidene. Deltakelse settes som før: dobbel strek hvis hver entitet av typen må være med i minst én forekomst.</p>",
+        eli5: "<p>En vakt på festivalen er alltid tre ting på én gang: <i>hvem</i> (frivillig), <i>hvor</i> (scene) og <i>hva</i> (oppgave). Lapper du sammen tre par i stedet (hvem–hvor, hvem–hva, hvor–hva), vet du ikke lenger hvilken oppgave hun hadde på <i>hvilken</i> scene.</p><div data-fig=\"er-ternaer-mot-par\"></div>",
+        normal: "<p>For å sette tallene tar du én side om gangen og holder de to andre fast. «Gitt en frivillig og en scene, hvor mange oppgaver?» Hvis svaret er høyst én, skriver du 1 på OPPGAVE sin strek. «Gitt en frivillig og en oppgave, hvor mange scener?» Hvis mange, skriver du N ved SCENE. Og så videre.</p><p>Bruk forskjellige bokstaver (M, N, K) for de ulike «mange»-sidene. Deltakelse settes som før: dobbel strek hvis hver entitet av typen må være med i minst én forekomst.</p><div data-fig=\"er-ternaer-tell\"></div>",
         teknisk: "<p>En ternær relasjon kan ikke erstattes av tre binære. De tre binære sier mindre (kombinasjonen går tapt), og de tillater andre skranker. Når relasjonen har 1 på én side, uttrykker det en funksjonell avhengighet: 1 på OPPGAVE betyr (frivillig, scene) → oppgave. Den FD-en bestemmer nøkkelen når den ternære relasjonen realiseres (blokk 2).</p><p>Velg ternær bare når teksten virkelig snakker om tre ting samtidig. Gjelder en opplysning bare to av dem, er det en binær relasjon. Plasseringen av for eksempel et datoattributt (på relasjonen eller på en entitet) kan avhenge av tolkningen, og begge er riktige når antakelsen er skrevet ned.</p>"
       },
       "ex-tekst": {

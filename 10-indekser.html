@@ -7,9 +7,9 @@
   <title>Blokk 10 · Indekser · IN2090</title>
   <meta name="description" content="Indekser i IN2090 på oversiktsnivå: hva en indeks er, disk mot RAM, B-tre og hash, når en indeks hjelper, PRIMARY KEY og CREATE INDEX, og hva indekser koster ved skriving – med en demo som teller diskblokker med og uten indeks.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207e">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207e">
   <style>
     .ix-demo { border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); padding: var(--d-md); background: var(--color-surface-container-lowest); }
     .ix-lbl { margin-top: .2rem; font-weight: 600; }
@@ -136,7 +136,8 @@
 
       <div class="callout felle"><span class="lbl">Feller</span>
         <details class="grense"><summary>Hvorfor hjelper ikke hash på <span class="mono">BETWEEN</span>?</summary>
-          <p>Hash-funksjonen sprer verdiene utover adressene uten noen rekkefølge. 10 og 11 kan havne langt fra hverandre. B-treet holder verdiene sortert, så naboverdier ligger ved siden av hverandre.</p></details>
+          <p>Hash-funksjonen sprer verdiene utover adressene uten noen rekkefølge. 10, 12 og 15 havner på adresse 3, 5 og 1, så rekkefølgen er borte. B-treet holder verdiene sortert, så naboverdier ligger ved siden av hverandre.</p>
+          <div data-fig="ix-intervall-hash"></div></details>
         <details class="grense"><summary>Hvorfor ikke et binærtre?</summary>
           <p>Med bare to barn per node blir treet mye høyere, og hvert nivå er et nytt diskoppslag. B-treet har mange barn per node nettopp for å holde antall diskoppslag nede.</p></details>
         <ul>
@@ -197,7 +198,7 @@
       <div class="callout felle"><span class="lbl">Hva koster en indeks?</span>
         <p class="small muted">Dette punktet står ikke på lysarkene, men er grunnen til at man ikke bare indekserer alt.</p>
         <ul>
-          <li><b>Skriving blir dyrere.</b> Ved hver <span class="mono">INSERT</span>, <span class="mono">UPDATE</span> og <span class="mono">DELETE</span> må hver indeks på tabellen også oppdateres. Mange indekser betyr mer arbeid per endring.</li>
+          <li><b>Skriving blir dyrere.</b> Ved hver <span class="mono">INSERT</span>, <span class="mono">UPDATE</span> og <span class="mono">DELETE</span> må hver indeks på tabellen også oppdateres. Mange indekser betyr mer arbeid per endring.<div data-fig="ix-insert-kostnad"></div></li>
           <li><b>Plass.</b> Indeksen er en egen struktur som også ligger på disk.</li>
           <li><b>Tommelfingerregel:</b> lag indeks på kolonner du ofte søker eller joiner på, ikke på alle kolonner.</li>
         </ul></div>
@@ -216,14 +217,16 @@
 
   <footer class="footer">IN2090-guide · Blokk 10 · Indekser · <a href="index.html">Til forsiden</a></footer>
 
-  <script src="assets/js/core.js?v=20261207d"></script>
-  <script src="assets/js/helhet.js?v=20261207d"></script>
-  <script src="assets/js/symboler.js?v=20261207d"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
-  <script src="assets/js/sql-lang.js?v=20261207d"></script>
-  <script src="assets/js/pseudocode.js?v=20261207d"></script>
-  <script src="assets/js/side-indekser.js?v=20261207d"></script>
+  <script src="assets/js/core.js?v=20261207e"></script>
+  <script src="assets/js/helhet.js?v=20261207e"></script>
+  <script src="assets/js/symboler.js?v=20261207e"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207e"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207e"></script>
+  <script src="assets/js/sql-lang.js?v=20261207e"></script>
+  <script src="assets/js/pseudocode.js?v=20261207e"></script>
+  <script src="assets/js/side-indekser.js?v=20261207e"></script>
+  <script src="assets/js/viz-relation.js?v=20261207e"></script>
+  <script src="assets/js/fig/10-indekser.js?v=20261207e"></script>
   <script>
   (function () {
     "use strict";
@@ -233,9 +236,9 @@
     /* ---------- Forklaringer på tre nivåer ---------- */
     var EX = {
       "ex-indeks": {
-        eli5: "<p>Tenk på en tykk kokebok uten register bakerst. Skal du finne alle oppskrifter med kanel, må du bla gjennom hver eneste side. Med et register slår du opp «kanel» og får sidetallene med en gang. En indeks er registeret til en tabell.</p><p>Bøkene står dessuten i en kjeller (disken), og hver tur ned dit tar lang tid. Derfor handler alt om å gå så få turer som mulig.</p>",
-        normal: "<p>Uten indeks må databasen lese hele tabellen for å finne radene som passer i en <span class=\"mono\">WHERE</span> eller en join. Med en indeks på kolonnen slår den opp verdien i indeksen og følger pekerne rett til radene.</p><p>Fordi både tabellen og indeksen ligger på disk, er det <b>antall diskoppslag</b> som avgjør hvor lang tid det tar, ikke hvor mange tall som sammenlignes i minnet.</p>",
-        teknisk: "<p>Et oppslag på en verdi og en join er begge et søk etter rader med bestemte verdier i en kolonne. Uten indeks blir søket en gjennomlesing av hele tabellen, og arbeidet vokser i takt med antall rader. En indeksstruktur lar databasen gå rett til de aktuelle radene.</p><p>Siden indeksen ligger på disk og en disklesing koster i størrelsesorden 10 000 ganger en minnelesing, måles kostnaden i diskblokker. Begge hovedtypene, B-tre og hash, er laget for å holde det tallet lavt.</p>"
+        eli5: "<p>Tenk på en tykk kokebok uten register bakerst. Skal du finne alle oppskrifter med kanel, må du bla gjennom hver eneste side. Med et register slår du opp «kanel» og får sidetallene med en gang. En indeks er registeret til en tabell.</p><p>Bøkene står dessuten i en kjeller (disken), og hver tur ned dit tar lang tid. Derfor handler alt om å gå så få turer som mulig.</p><div data-fig=\"ix-peker\"></div>",
+        normal: "<p>Uten indeks må databasen lese hele tabellen for å finne radene som passer i en <span class=\"mono\">WHERE</span> eller en join. Med en indeks på kolonnen slår den opp verdien i indeksen og følger pekerne rett til radene.</p><p>Fordi både tabellen og indeksen ligger på disk, er det <b>antall diskoppslag</b> som avgjør hvor lang tid det tar, ikke hvor mange tall som sammenlignes i minnet.</p><div data-fig=\"ix-peker\"></div>",
+        teknisk: "<p>Et oppslag på en verdi og en join er begge et søk etter rader med bestemte verdier i en kolonne. Uten indeks blir søket en gjennomlesing av hele tabellen, og arbeidet vokser i takt med antall rader. En indeksstruktur lar databasen gå rett til de aktuelle radene.</p><p>Siden indeksen ligger på disk og en disklesing koster i størrelsesorden 10 000 ganger en minnelesing, måles kostnaden i diskblokker. Begge hovedtypene, B-tre og hash, er laget for å holde det tallet lavt.</p><div data-fig=\"ix-peker\"></div>"
       },
       "ex-strukturer": {
         eli5: "<p><b>B-tre</b> er som en ordbok med faner: først fanen for riktig bokstav, så riktig side, så ordet. Ordene står i rekkefølge, så vil du ha alle ord fra «kake» til «kanel», blar du bare bortover.</p><p><b>Hash</b> er som et postrom der et lite regnestykke på navnet ditt sier hvilken hylle posten din ligger i. For ett navn går det fortest av alt. Men hyllene står ikke i alfabetisk rekkefølge, så skal du ha posten til alle fra «Berg» til «Dahl», må du regne ut og sjekke ett og ett navn.</p>",

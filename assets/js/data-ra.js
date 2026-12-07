@@ -65,7 +65,7 @@
     { knapp: "Minst én A", uttrykk: "π_{navn}(σ_{kar = 'A'}(Student ⋈ Tatt))", type: "eksempel", lbl: "Finnes",
       tekst: "σ plukker rader med A. Det gir studenter som har fått A i <b>minst ett</b> emne: Ada og Cy." },
     { knapp: "Bare A", uttrykk: "π_{navn}(Student ⋈ (π_{snr}(σ_{kar = 'A'}(Tatt)) ∖ π_{snr}(σ_{kar ≠ 'A'}(Tatt))))", type: "snarvei", lbl: "For alle",
-      tekst: "«Bare A» betyr «har A og har <b>ingen</b> annen karakter». Ta dem med A og trekk fra dem som har noe annet enn A. Cy har en C og forsvinner. Bare Ada er igjen." }
+      tekst: "«Bare A» betyr «har A og har <b>ingen</b> annen karakter». Ta dem med A og trekk fra dem som har noe annet enn A. Cy har en C og forsvinner. Bare Ada er igjen.<div data-fig=\"ra-bare-a\"></div>" }
   ];
 
   /* Øving: skriv uttrykket selv. Fasit sammenlignes som mengde. */
@@ -133,13 +133,13 @@
         explain: "Uten felles attributter blir naturlig join kryssproduktet: 4 · 3 = 12. Ingen feilmelding, bare et svar som nesten aldri er det du ville ha." },
       { q: "Hva er <span class=\"mono\">R ⋈<sub>R.a = S.b</sub> S</span> per definisjon?",
         options: ["σ<sub>R.a = S.b</sub>(R × S)", "π<sub>a, b</sub>(R × S)", "R ∩ S", "R × S med a og b slått sammen"], answer: 0,
-        explain: "Join med betingelse er kryssproduktet fulgt av en seleksjon på betingelsen. Begge kopiene av kolonnene blir med." },
+        explain: "Join med betingelse er kryssproduktet fulgt av en seleksjon på betingelsen. Begge kopiene av kolonnene blir med.<div data-fig=\"ra-theta-sigma-kryss\"></div>" },
       { q: "R(a, b, c) og S(b, c, d). Hva kobler <span class=\"mono\">R ⋈ S</span> på?",
         options: ["b og c", "Bare b", "Ingenting, det blir ×", "a og d"], answer: 0,
-        explain: "Naturlig join kobler på <b>alle</b> attributter med likt navn. Vil du bare koble på b, må du omdøpe c på en av sidene med ρ." },
+        explain: "Naturlig join kobler på <b>alle</b> attributter med likt navn. Vil du bare koble på b, må du omdøpe c på en av sidene med ρ.<div data-fig=\"ra-naturlig-bc\"></div>" },
       { q: "Hvor mange kolonner har <span class=\"mono\">Student ⋈ Tatt</span> når Student er (snr, navn, by) og Tatt er (snr, kode, kar)?",
         options: ["5", "6", "3", "4"], answer: 0,
-        explain: "Felles snr tas med én gang: snr, navn, by, kode, kar. Med join med betingelse <span class=\"mono\">Student.snr = Tatt.snr</span> ville snr stått to ganger (6 kolonner)." }
+        explain: "Felles snr tas med én gang: snr, navn, by, kode, kar. Med join med betingelse <span class=\"mono\">Student.snr = Tatt.snr</span> ville snr stått to ganger (6 kolonner).<div data-fig=\"ra-join-kolonner\"></div>" }
     ],
     mengde: [
       { q: "Hvorfor er <span class=\"mono\">π<sub>snr</sub>(Student) ∪ π<sub>kode</sub>(Tatt)</span> ikke lov?",

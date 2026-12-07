@@ -1606,14 +1606,23 @@ body[data-page="strategi"] .bigo-compact .bigo-val { white-space: normal; overfl
 .et-self .btn[aria-pressed="true"].et-self-ok{background:var(--color-tone-ok);color:var(--color-on-tone-ok);border-color:var(--color-on-tone-ok)}
 .et-self .btn[aria-pressed="true"].et-self-ov{background:var(--color-surface);color:var(--color-on-surface);border:1px dashed var(--color-on-surface-variant);font-weight:600}
 /* «← Tilbake til løypa» (core.js initCrashReturn): fast linje under menyen, i flyten, så den aldri dekker innhold */
-.crash-ret{position:sticky;top:52px;z-index:47;background:var(--color-primary);color:var(--color-on-primary)}
-.crash-ret-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:.3rem;padding:2px var(--d-md);min-height:38px;box-sizing:border-box;font-size:.9rem}
+/* Tilbake til crash: flytende dokk nederst på midten, med sidens underfaner rett over (core.js initCrashReturn) */
+.crash-ret{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 16px);pointer-events:none}
+.crash-ret>*{pointer-events:auto}
+.crash-ret-tabs{display:flex;gap:2px;max-width:min(760px,calc(100vw - 16px));overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:var(--color-surface,#fff);border:1px solid var(--color-outline-variant,#ccc);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.crash-ret-tabs::-webkit-scrollbar{display:none}
+.crash-ret-tab{flex:none;border:0;background:transparent;color:var(--color-on-surface);font:inherit;font-size:.82rem;padding:.35rem .7rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.crash-ret-tab .nytt-mark{display:none}
+.crash-ret-tab:hover{background:var(--color-surface-variant,rgba(0,0,0,.06))}
+.crash-ret-tab.on{background:var(--color-primary);color:var(--color-on-primary);font-weight:600}
+.crash-ret-tab:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
+.crash-ret-in{display:flex;align-items:center;gap:.3rem;padding:2px 6px 2px 18px;min-height:42px;box-sizing:border-box;font-size:.9rem;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:calc(100vw - 16px)}
 .crash-ret-a{flex:1 1 auto;min-width:0;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.35rem 0}
 .crash-ret-a:hover,.crash-ret-a:focus-visible{text-decoration:underline}
 .crash-ret-a:focus-visible,.crash-ret-x:focus-visible{outline:2px solid var(--color-on-primary);outline-offset:2px}
 .crash-ret-x{flex:none;background:transparent;border:0;color:inherit;font-size:1.2rem;line-height:1;min-width:36px;min-height:36px;border-radius:50%;cursor:pointer}
 .crash-ret-x:hover,.crash-ret-x:focus-visible{background:rgba(255,255,255,.18)}
-@media (max-width:520px){.crash-ret-in{padding:2px 12px}}
+body.has-crash-ret{padding-bottom:120px}
 /* Melding om ny versjon (core.js initVersionCheck) */
 .ny-versjon{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;gap:.5rem;max-width:calc(100vw - 32px);
   background:var(--color-surface-container-lowest);color:var(--color-on-surface);border:1px solid var(--color-outline-variant);border-radius:var(--radius-md);
@@ -2686,3 +2695,12 @@ h4 > .tag, h3 > .tag, summary > .tag { vertical-align: .15em; margin-left: .35re
 .helhet-liste li { margin: .35rem 0; }
 .laeringssti ol { margin: .3rem 0 .4rem 1.2rem; padding: 0; }
 .laeringssti li { margin: .35rem 0; }
+
+/* Illustrasjoner i tekst (core.js IN.tegnFigurer, <div data-fig="id">) */
+.fig-inline { color: var(--color-on-surface, inherit); font-weight: normal; margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--color-outline-variant, #ccc); border-radius: 10px; background: var(--color-surface, transparent); }
+.fig-inline .fig-er .er-wrap { margin: 0; }
+.fig-inline .fig-er svg { display: block; height: auto; margin: 0 auto; }
+.fig-inline .fig-tabeller { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.fig-inline .fig-tabeller figure.rel { margin: 0; }
+.fig-inline figcaption { margin-top: 6px; }
+.fig-inline pre.et-skjema { margin: 8px 0 0; }

@@ -118,7 +118,9 @@
     root.appendChild(forkl);
 
     /* ---------- Tegning av én side ---------- */
-    function tegnSide(n, s) {
+    // Illustrasjoner (<div data-fig>) tegnes med en gang, så kortets høyde måles med figuren på plass
+    function tegnSide(n, s) { tegnSide0(n, s); if (IN.tegnFigurer) IN.tegnFigurer(n); }
+    function tegnSide0(n, s) {
       n.innerHTML = "";
       if (s == null) return;
       if (typeof s === "string") { n.appendChild(el("div", { class: "pg-tekst", html: s })); return; }

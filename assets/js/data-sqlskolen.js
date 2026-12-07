@@ -354,19 +354,19 @@
       q: "Hva gir denne spørringen?",
       options: ["Lånere som har levert alle lånene sine", "Lånere som har levert minst ett lån", "Lånere som ikke har noe ute nå", "Alle lånere som har lånt noe"],
       answer: 1,
-      explain: "WHERE ser på ett lån om gangen. Én levert bok er nok til at låneren kommer med. Ada er med selv om hun fortsatt har Peer Gynt ute. Svaret er Ada, Bo og Cato. «Alle levert» krever NOT EXISTS, EXCEPT eller en telling i HAVING.",
+      explain: "WHERE ser på ett lån om gangen. Én levert bok er nok til at låneren kommer med. Ada er med selv om hun fortsatt har Peer Gynt ute. Svaret er Ada, Bo og Cato. «Alle levert» krever NOT EXISTS, EXCEPT eller en telling i HAVING.<div data-fig=\"sqlskolen-minst-en-alle\"></div>",
       kilde: [K("Eksamen H2020 4 («for alle» mot «finnes»)")] },
     { sql: S("SELECT f.navn", "FROM forfatter AS f", "WHERE NOT EXISTS (", "  SELECT *", "  FROM bok AS b", "  WHERE b.fid = f.fid AND b.år >= 1900", ");"),
       q: "Hvilke forfattere gir den?",
       options: ["Forfattere som har minst én bok fra før 1900", "Forfattere der alle bøkene er fra før 1900, også forfattere uten bøker", "Forfattere der alle bøkene er fra før 1900, men bare de som har bøker", "Forfattere uten bøker"],
       answer: 1,
-      explain: "NOT EXISTS er sann når det ikke finnes noen bok fra 1900 eller senere. Det gjelder Ibsen (1867 og 1879), men også Ferrante, som ikke har noen bøker i det hele tatt. «For alle» er sant for en tom mengde. Skal bare forfattere med bøker være med, må du i tillegg kreve at det finnes minst én bok.",
+      explain: "NOT EXISTS er sann når det ikke finnes noen bok fra 1900 eller senere. Det gjelder Ibsen (1867 og 1879), men også Ferrante, som ikke har noen bøker i det hele tatt. «For alle» er sant for en tom mengde. Skal bare forfattere med bøker være med, må du i tillegg kreve at det finnes minst én bok.<div data-fig=\"sqlskolen-not-exists-tom\"></div>",
       kilde: [K("lysarket om mengdeoperatorer s. 11 (måter å finne «uten» på)")] },
     { sql: S("SELECT b.tittel, u.dato", "FROM bok AS b", "  LEFT JOIN utlån AS u ON (b.bid = u.bid)", "WHERE u.levert IS NULL;"),
       q: "Hvilke bøker kommer med?",
       options: ["Bøker som er ute nå", "Bøker som aldri er lånt ut", "Bøker som er ute nå, og bøker som aldri er lånt ut", "Alle bøker"],
       answer: 2,
-      explain: "Bøker som er ute, har et lån med " + m("levert") + " lik NULL. Men Folkeeventyr, som aldri er lånt, får også NULL i alle utlån-kolonnene fra LEFT JOIN, og kommer med. Svaret blir 4 rader: Et dukkehjem (Cato), Peer Gynt, Kristin Lavransdatter og Folkeeventyr med dato NULL. Vil du bare ha bøkene som er ute, holder det med INNER JOIN.",
+      explain: "Bøker som er ute, har et lån med " + m("levert") + " lik NULL. Men Folkeeventyr, som aldri er lånt, får også NULL i alle utlån-kolonnene fra LEFT JOIN, og kommer med. Svaret blir 4 rader: Et dukkehjem (Cato), Peer Gynt, Kristin Lavransdatter og Folkeeventyr med dato NULL. Vil du bare ha bøkene som er ute, holder det med INNER JOIN.<div data-fig=\"sqlskolen-left-levert-null\"></div>",
       kilde: [K("lysarket om ytre join s. 8–12 (ytre join)")] },
     { sql: S("SELECT sted, count(*)", "FROM låner", "GROUP BY sted", "HAVING count(*) > 1;"),
       q: "Hva gir den?",
@@ -425,7 +425,7 @@
     { oppgave: "Hver låner med antall lån.",
       sql: S("SELECT l.navn, b.tittel, count(*) AS antall", "FROM utlån AS u", "  INNER JOIN låner AS l ON (u.lid = l.lid)", "  INNER JOIN bok AS b ON (u.bid = b.bid)", "GROUP BY l.lid, l.navn;"),
       feil: [1, 5], rett: "SELECT l.navn, count(*) AS antall  (dropp b.tittel, og joinen mot bok trengs ikke)",
-      forklaring: m("b.tittel") + " står verken i GROUP BY eller i et aggregat. En låner med to lån har to titler, og databasen vet ikke hvilken den skal vise. PostgreSQL gir feilmelding." }
+      forklaring: m("b.tittel") + " står verken i GROUP BY eller i et aggregat. En låner med to lån har to titler, og databasen vet ikke hvilken den skal vise. PostgreSQL gir feilmelding.<div data-fig=\"sqlskolen-ugruppert\"></div>" }
   ];
 
   /* ================= Fra oppgavetekst til SQL ================= */
@@ -598,7 +598,7 @@
       tabeller: m("forfatter") + " (5) og " + m("bok") + " (6). Ibsen har to bøker fra før 1950, de andre har høyst én.",
       signal: "En betingelse på hver enkelt rad («bøker fra før 1950») hører hjemme i WHERE. En betingelse på noe som må telles («minst to bøker») hører hjemme i HAVING.",
       les: ["FROM forfatter INNER JOIN bok: én rad per bok med forfatter", "WHERE b.år &lt; 1950: kast rader", "GROUP BY f.fid, f.navn: én gruppe per forfatter", "HAVING count(*) &gt;= 2: kast grupper", "SELECT f.navn, count(*)"],
-      huske: "Spør deg selv om betingelsen gjelder én rad eller en hel gruppe. Én rad: WHERE. En gruppe, altså et aggregat som count: HAVING. Et navn fra SELECT kan ikke brukes i HAVING, fordi SELECT kommer etter. Svaret er Ibsen med 2."
+      huske: "Spør deg selv om betingelsen gjelder én rad eller en hel gruppe. Én rad: WHERE. En gruppe, altså et aggregat som count: HAVING. Et navn fra SELECT kan ikke brukes i HAVING, fordi SELECT kommer etter. Svaret er Ibsen med 2.<div data-fig=\"sqlskolen-where-having\"></div>"
     },
     notexists: {
       trener: "«Ingen», «aldri» og «uten»: å finne rader som ikke har noen partner i en annen tabell, med en korrelert delspørring.",

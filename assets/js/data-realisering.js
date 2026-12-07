@@ -879,7 +879,7 @@
     { s: "En ternær relasjon blir alltid en egen tabell.", answer: true, blokk: "naere",
       explain: "1-tallene gjelder kombinasjoner, så relasjonen kan ikke legges som FN i en entitetstabell.", kilde: K("Realiseringsnotat s. 11–12") },
     { s: "Står det 1 på to sider av en ternær relasjon, får tabellen to KN-er.", answer: true, blokk: "naere",
-      explain: "Hver 1-side gir en KN bestående av de to andre FN-ene.", kilde: K("Realiseringsnotat s. 11–12") },
+      explain: "Hver 1-side gir en KN bestående av de to andre FN-ene.<div data-fig=\"real-ternaer-to-kn\"></div>", kilde: K("Realiseringsnotat s. 11–12") },
     { s: "Et skjema laget med realiseringsalgoritmen er alltid på BCNF.", answer: false, blokk: "hele",
       explain: "Bare 1NF er garantert. ER kan ikke uttrykke alle funksjonelle avhengigheter.", kilde: K("lysarket «Design i praksis» s. 3") },
     { s: "Skjemaet for festivalen håndhever at hvert plateselskap har minst én artist.", answer: false, blokk: "hele",

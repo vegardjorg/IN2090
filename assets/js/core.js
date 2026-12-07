@@ -1995,7 +1995,35 @@
     steg = raw.split("|")[0]; kort = raw.split("|")[1] || "";
     if (m) try { var st = history.state && typeof history.state === "object" ? history.state : {}; st.fraCrash = 1; history.replaceState(st, ""); } catch (e) {}
     var href = "crash.html" + (steg ? "#steg=" + steg + (kort ? "&kort=" + kort : "") : "");
-    var bar = el("div", { class: "crash-ret", role: "navigation", "aria-label": "Crash course", "data-sticky": "" });
+    /* Flytende dokk nederst på midten: sidens underfaner rett over tilbake-linja.
+       Underfanene er snarveier til de vanlige faneknappene (klikk sendes videre), så fanelogikken er den samme. */
+    var bar = el("div", { class: "crash-ret", role: "navigation", "aria-label": "Crash course" });
+    var tabsBar = qs(".tabs[role=tablist]"), orig = tabsBar ? qsa("[data-tab]", tabsBar) : [];
+    if (orig.length > 1) {
+      var fl = el("div", { class: "crash-ret-tabs", role: "group", "aria-label": "Faner på siden" });
+      var kopi = orig.map(function (b) {
+        var c = b.cloneNode(true);
+        qsa(".nytt-mark, .tag", c).forEach(function (x) { x.parentNode.removeChild(x); });
+        var k = el("button", { class: "crash-ret-tab", type: "button", text: c.textContent.replace(/\s+/g, " ").trim(),
+          onclick: function () { b.click(); sync(); } });
+        k._id = b.getAttribute("data-tab");
+        fl.appendChild(k);
+        return k;
+      });
+      var sync = function () {
+        var aktiv = null;
+        orig.forEach(function (b, i) {
+          var on = b.getAttribute("aria-selected") === "true";
+          kopi[i].classList.toggle("on", on); kopi[i].setAttribute("aria-current", on ? "page" : "false");
+          if (on) aktiv = kopi[i];
+        });
+        if (aktiv && fl.scrollWidth > fl.clientWidth) fl.scrollLeft = aktiv.offsetLeft - (fl.clientWidth - aktiv.offsetWidth) / 2;
+      };
+      bar.appendChild(fl);
+      document.addEventListener("in:shown", function () { setTimeout(sync, 0); });
+      window.addEventListener("hashchange", function () { setTimeout(sync, 0); });
+      setTimeout(sync, 0); setTimeout(sync, 400);
+    }
     var inner = el("div", { class: "crash-ret-in" });
     var a = el("a", { class: "crash-ret-a", href: href, text: "← Tilbake til løypa" + (steg ? " · steg " + steg : "") });
     a.addEventListener("click", function (e) {
@@ -2007,14 +2035,8 @@
     inner.appendChild(el("button", { class: "crash-ret-x", type: "button", "aria-label": "Skjul tilbake-linja", text: "×",
       onclick: function () { try { sessionStorage.removeItem(KEY); } catch (e) {} bar.remove(); document.body.classList.remove("has-crash-ret"); } }));
     bar.appendChild(inner);
-    var after = qs("#levelbar") || qs("#topnav");
-    if (after && after.parentNode) after.parentNode.insertBefore(bar, after.nextSibling);
-    else document.body.insertBefore(bar, document.body.firstChild);
+    document.body.appendChild(bar);
     document.body.classList.add("has-crash-ret");
-    function place() { if (bar.isConnected) bar.style.top = Math.max(0, IN.stickyH(bar) - 8) + "px"; }
-    place();
-    window.addEventListener("resize", place);
-    setTimeout(place, 300);   // nivålinja kan få endelig høyde litt etter oppstart
   }
 
   /* ---------- Ny versjon av guiden? ----------
@@ -2023,7 +2045,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261207d";
+  IN.VERSION = "20261207e";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;
@@ -2149,6 +2171,57 @@
     });
   };
 
+  /* ---------- Illustrasjoner i tekst: <div data-fig="id"></div> ----------
+     Figurdata registreres i IN.fig (én fil per side under assets/js/fig/):
+       IN.fig["id"] = {
+         tittel:   "tilgjengelig navn" (påkrevd, leses av skjermleser),
+         er:       ER-figur i formatet til viz-er.js (valgfri), erOpts: { cell: [b, h] } (valgfri),
+         tabeller: [{ navn, kolonner, rader, marks?, caption? }] (viz-relation.js, vises side om side),
+         skjema:   "Konto(Kontonr, …)\n  KN, PN: {Kontonr}" (ren tekst),
+         sql:      "SELECT …",
+         merknad:  "html under figuren"
+       }
+     Plassholderen kan stå hvor som helst: statisk HTML, IN.explain-varianter, quiz-forklaringer, puggekort.
+     En observatør tegner nye plassholdere automatisk, også når teksten byttes ved nytt forklaringsnivå.
+     Figuren blir aldri bredere enn sin naturlige bredde, og krymper til kolonnen på smal skjerm. */
+  IN.fig = IN.fig || {};
+  IN.tegnFigurer = function (root) {
+    qsa("[data-fig]:not([data-fig-tegnet])", root || document).forEach(function (host) {
+      var id = host.getAttribute("data-fig"), f = IN.fig[id];
+      if (!f) { if (window.console) console.error("Figur mangler i IN.fig: " + id); host.setAttribute("data-fig-tegnet", "mangler"); return; }
+      host.setAttribute("data-fig-tegnet", "1");
+      var fig = el("figure", { class: "fig-inline", role: "group", "aria-label": f.tittel || "Illustrasjon" });
+      try {
+        if (f.er && typeof IN.vizEr === "function") {
+          var eh = el("div", { class: "fig-er" }); fig.appendChild(eh);
+          var o = { fit: true, fitMin: 0.6, title: f.tittel || "ER-diagram" };
+          if (f.erOpts) for (var k in f.erOpts) o[k] = f.erOpts[k];
+          IN.vizEr(eh, f.er, o);
+          var svg = eh.querySelector("svg"), vb = svg && (svg.getAttribute("viewBox") || "").split(" ");
+          if (vb && vb[2]) svg.style.maxWidth = Math.ceil(+vb[2]) + "px";
+        }
+        if (f.tabeller && typeof IN.vizTable === "function") {
+          var rad = el("div", { class: "fig-tabeller" }); fig.appendChild(rad);
+          f.tabeller.forEach(function (t) { IN.vizTable(rad, t, { compact: true }); });
+        }
+        if (f.skjema) fig.appendChild(el("pre", { class: "et-pf-pre et-skjema", text: String(f.skjema) }));
+        if (f.sql && IN.sqlBlock) IN.sqlBlock(fig, f.sql);
+        if (f.merknad) fig.appendChild(el("figcaption", { class: "small muted", html: f.merknad }));
+      } catch (e) { if (window.console) console.error("Figur " + id + ": ", e); }
+      host.appendChild(fig);
+      IN.symbolTips(fig);
+    });
+  };
+  function figurVakt() {
+    IN.tegnFigurer(document);
+    if (!window.MutationObserver) return;
+    var t = null;
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; IN.tegnFigurer(document); }, 0);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   /* ---------- Oppstart ---------- */
   function boot() {
     IN.huskLists(document);
@@ -2166,6 +2239,8 @@
       var items = IN.TF_GEN && IN.TF_GEN[sek];
       if (items && items.length) IN.tfTest(host, items, { id: "gen-" + sek });
     });
+    // Illustrasjoner (<div data-fig="id">) etter at sidens egne skript har tegnet ved oppstart
+    setTimeout(figurVakt, 0);
     // Symbolforklaringer i statisk tekst (.callout o.l.) og det sidens egne skript har tegnet ved oppstart
     setTimeout(function () { IN.symbolTips(document); }, 0);
     window.addEventListener("load", function () { IN.symbolTips(document); });

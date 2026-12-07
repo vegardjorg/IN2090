@@ -256,9 +256,9 @@
                   "VERT_FOR 1:1 med attributt (2p)", "Ternær LEDER med 1 mot MEDLEM (3p)"] }
       ],
       hvorfor: {
-        eli5: "<p>Tenk på et rom på en hytte: «rom 1» betyr ingenting før du vet hvilken hytte. Derfor trenger rommet hytta for å ha et navn, og det er det den doble firkanten forteller. En tur fra en hytte med én guide er en avtale mellom tre ting på en gang, og da trenger du én rombe som binder alle tre sammen.</p>",
+        eli5: "<p>Tenk på et rom på en hytte: «rom 1» betyr ingenting før du vet hvilken hytte. Derfor trenger rommet hytta for å ha et navn, og det er det den doble firkanten forteller. En tur fra en hytte med én guide er en avtale mellom tre ting på en gang, og da trenger du én rombe som binder alle tre sammen.</p><div data-fig=\"mock-rom-svak\"></div>",
         normal: "<p>Sensor gir poeng per punkt i oppgaveteksten, og den svake entiteten og den ternære relasjonen veier mest. De vanligste trekkene er kardinalitet eller deltakelse på feil side, glemt dobbel rombe eller stiplet understrek, og at relasjonsattributtet Startdato havner på en entitet. Tre binære relasjoner i stedet for LEDER sier noe annet: de kan ikke uttrykke at det er én guide per kombinasjon av tur og hytte.</p>",
-        teknisk: "<p>Den ternære LEDER har kardinaliteten 1 mot MEDLEM. Det betyr at (tur, hytte) bestemmer guiden, og ved realisering blir {tur, hytte} kandidatnøkkel i relasjonen. Tre binære relasjoner TUR–HYTTE, TUR–MEDLEM og HYTTE–MEDLEM gir ikke den samme skranken, fordi kombinasjonen kan settes sammen av par som aldri hørte sammen.</p>" +
+        teknisk: "<p>Den ternære LEDER har kardinaliteten 1 mot MEDLEM. Det betyr at (tur, hytte) bestemmer guiden, og ved realisering blir {tur, hytte} kandidatnøkkel i relasjonen. Tre binære relasjoner TUR–HYTTE, TUR–MEDLEM og HYTTE–MEDLEM gir ikke den samme skranken, fordi kombinasjonen kan settes sammen av par som aldri hørte sammen.</p><div data-fig=\"mock-leder-ternaer\"></div>" +
           "<p>ROM får nøkkelen (Hyttenavn, Romnr) gjennom HAR_ROM. En svak entitet har alltid total deltakelse og 1 ved den identifiserende entiteten. Alder er utledbart, så den blir ikke en kolonne ved realisering.</p>"
       },
       anslag: ["Per punkt som i H2023/H2024: 1–3 poeng, mest for svak entitet og ternær relasjon.",
@@ -280,13 +280,13 @@
       type: "janei", regel: { riktig: 1, feil: -1, blankt: 0, min: 0 },
       items: [
         { s: "En DUN er unikt identifisert av verdien til dn alene.", answer: false,
-          explain: "<p>DUN er en svak entitet (dobbelt rektangel), og dn er bare en svak nøkkel (stiplet understrek). En DUN identifiseres av dn sammen med nøkkelen til eieren, altså vid fra VOR.</p>" },
+          explain: "<p>DUN er en svak entitet (dobbelt rektangel), og dn er bare en svak nøkkel (stiplet understrek). En DUN identifiseres av dn sammen med nøkkelen til eieren, altså vid fra VOR.</p><div data-fig=\"mock-dun-svak\"></div>" },
         { s: "Hver VOR er TOK-relatert til minst én PIX.", answer: true,
           explain: "<p>Streken fra VOR til TOK er dobbel. Det er total deltakelse: hver VOR må være med i minst ett TOK-par.</p>" },
         { s: "Dersom det finnes en DUN i databasen, finnes det også minst én PIX.", answer: true,
           explain: "<p>Følg kjeden: en DUN må ha en eier-VOR (svak entitet, total deltakelse i GAR). Den VOR-en må være TOK-relatert til minst én PIX (total deltakelse i TOK). Altså finnes en PIX.</p>" },
         { s: "Hver PIX har nøyaktig én verdi for tid.", answer: false,
-          explain: "<p>tid henger på romben TOK. Det er et attributt per par (VOR, PIX), ikke per PIX. En PIX kan være med i mange par (M mot VOR), eller i ingen (partiell deltakelse). Da har den mange eller ingen tid-verdier.</p>" },
+          explain: "<p>tid henger på romben TOK. Det er et attributt per par (VOR, PIX), ikke per PIX. En PIX kan være med i mange par (M mot VOR), eller i ingen (partiell deltakelse). Da har den mange eller ingen tid-verdier.</p><div data-fig=\"mock-tok-tid\"></div>" },
         { s: "En PIX er unikt identifisert av p2 alene.", answer: true,
           explain: "<p>p1 og p2 er understreket hver for seg. Det betyr to uavhengige nøkler, og hver av dem identifiserer en PIX alene.</p>" }
       ]
@@ -326,7 +326,7 @@
             "<li><b>Entiteter:</b> Kursholder, Kurs, Deltaker og Rom blir egne relasjoner med nøkkelen sin som PN.</li>" +
             "<li><b>Svak entitet:</b> Økt får PN = PN-en til den identifiserende entiteten + svak nøkkel, {Kode, Nr}, og FN til Kurs. HAR_ØKT er dermed realisert og skal ikke få en egen relasjon.</li>" +
             "<li><b>ANSVARLIG (1:N):</b> FN på N-siden, Ansvarlig i Kurs. Kurs har total deltakelse, så kolonnen blir aldri NULL. En egen relasjon ville vært unødvendig.</li>" +
-            "<li><b>STYRER (1:1):</b> Bare Rom har total deltakelse, så vi slår ikke sammen. FN-en legges i Rom (den totale siden), så den aldri er NULL. Hadde vi lagt den i Kursholder, ville alle som ikke styrer et rom fått NULL. Hver kursholder styrer høyst ett rom, så Styrer er også en KN.</li>" +
+            "<li><b>STYRER (1:1):</b> Bare Rom har total deltakelse, så vi slår ikke sammen. FN-en legges i Rom (den totale siden), så den aldri er NULL. Hadde vi lagt den i Kursholder, ville alle som ikke styrer et rom fått NULL. Hver kursholder styrer høyst ett rom, så Styrer er også en KN.<div data-fig=\"mock-styrer-11\"></div></li>" +
             "<li><b>HOLDES_I (1:N):</b> FN Romnr i Økt, fordi ØKT er N-siden. ØKT er total, så Romnr er aldri NULL. Den er ikke KN, fordi et rom har mange økter.</li>" +
             "<li><b>PÅMELDT (M:N):</b> egen relasjon med PN = begge FN-ene, fordi hvert par deltaker og kurs bare forekommer én gang. Relasjonsattributtet Betalt er ikke del av nøkkelen.</li>" +
             "<li><b>Flerverdi:</b> Epost blir egen relasjon der begge attributtene er nøkkel, fordi en kursholder kan ha flere e-poster. Ansattnr er FN til Kursholder.</li></ul>",
@@ -334,7 +334,7 @@
                   "Økt med {Kode, Nr} og to FN (2p)", "Deltaker (0,5p)", "Påmeldt med sammensatt PN (1,5p)", "Valgene forklart (1p)"] }
       ],
       hvorfor: {
-        eli5: "<p>Hver boks i tegningen blir en tabell. En pil «én til mange» blir en lapp på den som det finnes mange av, der det står hvem den hører til. «Mange til mange» trenger en egen liste, fordi ingen av sidene har plass til alle lappene sine.</p>",
+        eli5: "<p>Hver boks i tegningen blir en tabell. En pil «én til mange» blir en lapp på den som det finnes mange av, der det står hvem den hører til. «Mange til mange» trenger en egen liste, fordi ingen av sidene har plass til alle lappene sine.</p><div data-fig=\"mock-pameldt-mn\"></div>",
         normal: "<p>Algoritmen går i fast rekkefølge: entiteter, svake entiteter, 1:1, 1:N, M:N, flerverdiattributter. For hver 1:1 og 1:N velger du mellom FN og egen relasjon, og du begrunner det med færre NULL-verdier. Sensor trekker for manglende forklaring og for å realisere den identifiserende relasjonen to ganger.</p>",
         teknisk: "<p>1:1 med total deltakelse på bare én side: FN-en på den totale siden er NOT NULL og UNIQUE, så den blir en ekstra kandidatnøkkel. Sammenslåing krever total deltakelse på begge sider, ellers må en av sidene fylles med NULL. For den svake entiteten er FN-en til eieren en del av PN, og det er nettopp det den identifiserende relasjonen betyr. Relasjonsattributter som Betalt kan aldri være del av KN.</p>"
       },
@@ -359,9 +359,9 @@
         { q: "<p>Spørring 2</p>", sql: "SELECT *\nFROM kunde NATURAL JOIN stasjon;", options: RADVALG, answer: 0,
           explain: "<p>NATURAL JOIN kobler på alle kolonner med samme navn. kunde og stasjon har bare <span class=\"mono\">navn</span> felles. Ingen kunde heter det samme som en stasjon, så resultatet er tomt: 0 rader.</p>" },
         { q: "<p>Spørring 3</p>", sql: "SELECT k.navn\nFROM kunde AS k\n  LEFT JOIN tur AS t ON (k.kid = t.kid)\nWHERE t.til IS NULL;", options: RADVALG, answer: 3,
-          explain: "<p>LEFT JOIN gir én rad per tur, pluss Frode med NULL i alle tur-kolonnene. WHERE beholder radene der til er NULL: Frode (ingen tur), Eli (tur 7, ikke levert) og Birk (tur 9, ikke levert). 3 rader.</p>" },
+          explain: "<p>LEFT JOIN gir én rad per tur, pluss Frode med NULL i alle tur-kolonnene. WHERE beholder radene der til er NULL: Frode (ingen tur), Eli (tur 7, ikke levert) og Birk (tur 9, ikke levert). 3 rader.</p><div data-fig=\"mock-21-left\"></div>" },
         { q: "<p>Spørring 4</p>", sql: "SELECT fra, count(*)\nFROM tur\nGROUP BY fra\nHAVING count(*) >= 2\nORDER BY fra\nLIMIT 2 OFFSET 1;", options: RADVALG, answer: 2,
-          explain: "<p>Turer per startstasjon: 1 → 2, 2 → 3, 3 → 2, 4 → 2, 5 → 1. HAVING beholder stasjon 1, 2, 3 og 4. OFFSET 1 hopper over stasjon 1, og LIMIT 2 tar stasjon 2 og 3. 2 rader.</p>" },
+          explain: "<p>Turer per startstasjon: 1 → 2, 2 → 3, 3 → 2, 4 → 2, 5 → 1. HAVING beholder stasjon 1, 2, 3 og 4. OFFSET 1 hopper over stasjon 1, og LIMIT 2 tar stasjon 2 og 3. 2 rader.</p><div data-fig=\"mock-21-offset\"></div>" },
         { q: "<p>Spørring 5</p>", sql: "SELECT s.navn\nFROM stasjon AS s\nWHERE NOT EXISTS (\n  SELECT *\n  FROM sykkel AS y\n  WHERE y.stasjon = s.sid AND y.elektrisk\n);", options: RADVALG, answer: 5,
           explain: "<p>Elsyklene er 103 (stasjon 3), 104 (ingen stasjon) og 106 (stasjon 5). Stasjonene uten elsykkel er 1, 2, 4, 6 og 7. 5 rader.</p>" }
       ]
@@ -420,7 +420,7 @@
         poeng: ["LEFT JOIN fra kunde (2p)", "GROUP BY på kid (1p)", "count(t.tid) og ikke count(*) (2p)"] }],
       hvorfor: {
         eli5: "<p>Du skal lage en liste over alle kundene og sette en strek for hver tur. En kunde uten turer skal også stå på lista, med null streker. Teller du linjer på lista i stedet for streker, får den kunden én for mye.</p>",
-        normal: "<p>En indre join kaster kunder uten turer. LEFT JOIN beholder dem med NULL i tur-kolonnene. <span class=\"mono\">count(t.tid)</span> teller bare verdier som ikke er NULL, og gir derfor 0 for dem.</p>",
+        normal: "<p>En indre join kaster kunder uten turer. LEFT JOIN beholder dem med NULL i tur-kolonnene. <span class=\"mono\">count(t.tid)</span> teller bare verdier som ikke er NULL, og gir derfor 0 for dem.</p><div data-fig=\"mock-23-count\"></div>",
         teknisk: "<p>Grupper på kid, ikke bare navn, fordi to kunder kan hete det samme. PostgreSQL godtar <span class=\"mono\">k.navn</span> i SELECT når gruppen er på PN-en kid, men det skader ikke å ha den med i GROUP BY. <span class=\"mono\">count(*)</span> teller rader, og raden fra LEFT JOIN uten partner er en rad.</p>"
       },
       anslag: ["−2 for indre join (kunder med 0 mangler).", "−1 for count(*) i stedet for count(kolonne).", "−1 for GROUP BY bare på navn."]
@@ -504,7 +504,7 @@
         poeng: ["WITH (eller delspørring) med sum per kunde (3p)", "Riktig filter på november (2p)", "Maks med likhet, for eksempel = (SELECT max …) (3p)", "Join med kunde for navnet (2p)"] }],
       hvorfor: {
         eli5: "<p>Først skriver du opp hvor mange minutter hver kunde syklet i november. Så finner du det største tallet på lista. Til slutt ringer du rundt alle som har akkurat det tallet. Tar du bare den første på lista, kan du glemme noen som har like mye.</p>",
-        normal: "<p>WITH gir et navn til mellomresultatet, så du kan bruke det to ganger: én gang for å finne radene og én gang for å finne maksimum. LIMIT 1 gir feil svar ved likhet, og sensor trekker for det når oppgaven sier «alle».</p>",
+        normal: "<p>WITH gir et navn til mellomresultatet, så du kan bruke det to ganger: én gang for å finne radene og én gang for å finne maksimum. LIMIT 1 gir feil svar ved likhet, og sensor trekker for det når oppgaven sier «alle».</p><div data-fig=\"mock-26-likhet\"></div>",
         teknisk: "<p>Aggregat kan ikke stå i WHERE, så maksimum må regnes ut i en egen delspørring. <span class=\"mono\">sum</span> ignorerer NULL, og en kunde med bare NULL får summen NULL. Den forsvinner av seg selv, fordi <span class=\"mono\">NULL = max</span> er NULL. Datoer skrives som strenger <span class=\"mono\">'2026-11-01'</span>, og et halvåpent intervall (&lt; 1. desember) slipper unna spørsmålet om hvor mange dager måneden har.</p>"
       },
       anslag: ["Delpoeng etter delmål, som H2019 2.8 og H2020 S6.", "−3 for ORDER BY … LIMIT 1 når flere kan være like gode.", "−2 for aggregat i WHERE i stedet for en delspørring eller HAVING."]
@@ -605,7 +605,7 @@
       hvorfor: {
         eli5: "<p>For hver regel stiller du tre spørsmål i fast rekkefølge, som en sjekkliste. Første «nei» som stopper deg, forteller hvilket trinn regelen står på.</p>",
         normal: "<p>Kursets algoritme for X → A: (1) Er X en supernøkkel? Ja gir BCNF. (2) Er A et nøkkelattributt? Ja gir 3NF. (3) Er X en del av en kandidatnøkkel? Ja gir 1NF, nei gir 2NF.</p>",
-        teknisk: "<p>2NF forbyr bare at et ikke-nøkkelattributt avhenger av en ekte del av en KN. C → D er nettopp det: C ⊂ BCF og D er ikke-nøkkelattributt. D → E bryter 3NF (transitiv avhengighet via D), men D er ikke del av noen KN, så 2NF holder. AB → C og C → A er de klassiske 3NF-tilfellene der høyresiden er et nøkkelattributt.</p>"
+        teknisk: "<p>2NF forbyr bare at et ikke-nøkkelattributt avhenger av en ekte del av en KN. C → D er nettopp det: C ⊂ BCF og D er ikke-nøkkelattributt. D → E bryter 3NF (transitiv avhengighet via D), men D er ikke del av noen KN, så 2NF holder. AB → C og C → A er de klassiske 3NF-tilfellene der høyresiden er et nøkkelattributt.</p><div data-fig=\"mock-32-instans\"></div>"
       },
       anslag: ["Vår regel: +1 riktig, −0,5 galt, 0 blankt, aldri under 0 (H2024 3.2 brukte +2/−0,5 på fire FD-er)."]
     },
@@ -642,7 +642,7 @@
             "<p>Starter du med B → C eller E → F, ender du med de samme fire relasjonene. Det er også riktig.</p>" }
       ],
       hvorfor: {
-        eli5: "<p>Du har en stor tabell der noen opplysninger gjentas igjen og igjen. Hver gang du finner en regel som gjør at noe gjentas, flytter du den regelen og det den bestemmer ut i en egen liten tabell, og lar en «lapp» stå igjen så du kan sette tabellene sammen igjen.</p>",
+        eli5: "<p>Du har en stor tabell der noen opplysninger gjentas igjen og igjen. Hver gang du finner en regel som gjør at noe gjentas, flytter du den regelen og det den bestemmer ut i en egen liten tabell, og lar en «lapp» stå igjen så du kan sette tabellene sammen igjen.</p><div data-fig=\"mock-33-split\"></div>",
         normal: "<p>Algoritmen: velg en FD Y → A som bryter BCNF, regn ut Y⁺, og lag S₁(Y⁺) og S₂(Y og alt som ikke er i Y⁺). Fortsett med hver del, med bare de FD-ene som har alle attributtene sine i delen. Stopp når alle deler er på BCNF. Sensor trekker for manglende FD-er, feil tillukning og feil KN på delrelasjonene, og mye for manglende forklaring.</p>",
         teknisk: "<p>I S₁(A, B, C) gjelder fortsatt B → C, fordi både B og C er med. I S₂(A, D, E, F) gjelder AD → E og E → F. A → B kan ikke brukes der, fordi B er flyttet ut. Hver deling S(X) → S₁(Y⁺), S₂(Y ∪ (X − Y⁺)) er tapsfri, fordi fellesattributtene er Y og Y → Y⁺. Det er Fagins teorem.</p>"
       },
