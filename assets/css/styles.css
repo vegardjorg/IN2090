@@ -2677,3 +2677,12 @@ h4 > .tag, h3 > .tag, summary > .tag { vertical-align: .15em; margin-left: .35re
 .tag.tag-fordyp { background: var(--color-tone-warn); color: var(--color-on-tone-warn); border-color: color-mix(in srgb, var(--color-on-tone-warn) 35%, transparent); }
 .merke-forkl { margin: -.2rem 0 .8rem; color: var(--color-on-surface-variant); }
 .merke-forkl .tag { margin: 0 .1rem; }
+
+/* Helhet-boksen øverst på blokksidene (assets/js/helhet.js) */
+.helhet { margin: .6rem 0 .2rem; }
+.helhet > summary { cursor: pointer; font-weight: 600; }
+.helhet p { margin: .5rem 0; }
+.helhet-liste { margin: .3rem 0 .4rem 1.2rem; padding: 0; }
+.helhet-liste li { margin: .35rem 0; }
+.laeringssti ol { margin: .3rem 0 .4rem 1.2rem; padding: 0; }
+.laeringssti li { margin: .35rem 0; }

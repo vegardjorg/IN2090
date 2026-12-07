@@ -7,8 +7,8 @@
   <title>IN2090 – interaktiv eksamensguide</title>
   <meta name="description" content="Interaktiv eksamensguide for IN2090 Databaser og datamodellering. Slik ser eksamen ut, og alle eksamensoppgavene fra H2019 til H2025.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207b">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207b">
   <style>
     /* Fargene på eksamensdelene i IN2090 (styles.css har 2010-delene) */
     .a4-er   { --a4-c: var(--c-sorted); }
@@ -135,6 +135,24 @@
               med løsning og sensorveiledning.</li>
           </ol>
         </div>
+        <div class="a4-how laeringssti" id="laeringssti">
+          <h2>Slik henger blokkene sammen</h2>
+          <p><a href="00-begreper.html">Blokk 0</a> er ordboka: relasjon, mengde, NULL og nøklene (SN, KN, PN, FN).
+            <a href="01-er.html">ER</a> (1) og <a href="02-realisering.html">realisering</a> (2) gir et skjema med nøkler.
+            Etter blokk 2 deler guiden seg i to spor. Designsporet bygger ikke på SQL, bare på π og naturlig join fra blokk 3:</p>
+          <ol>
+            <li><b>SQL-sporet:</b> <a href="03-relasjonsalgebra.html">3 Relasjonsalgebra</a> →
+              <a href="04-sql.html">4 SQL</a> → <a href="05-sql-videre.html">5 SQL videre</a> →
+              <a href="sql-skolen.html">SQL-skolen</a> → <a href="08-sql-programmering.html">8 Views og programmering</a> →
+              <a href="09-sikkerhet.html">9 Sikkerhet</a> → <a href="10-indekser.html">10 Indekser</a>.
+              FROM er kryssproduktet, WHERE er σ og SELECT er π, så RA gjør SQL lettere å forstå.</li>
+            <li><b>Designsporet:</b> <a href="06-fd.html">6 Funksjonelle avhengigheter</a> →
+              <a href="07-normalisering.html">7 Normalisering</a>. Nøklene fra blokk 0 blir noe du regner ut,
+              og skjemaet fra blokk 2 sjekkes for redundans. Dekomponeringen bruker π og naturlig join fra blokk 3.</li>
+          </ol>
+          <p class="small muted">Eksamen går i rekkefølgen ER → SQL → FD. Hver blokkside har øverst en boks med
+            hvor den passer inn og hva du må forstå før du begynner.</p>
+        </div>
         <nav class="a4-blocks" aria-label="Blokkene">
           <h2>Blokkene</h2>
           <div id="block-cards"></div>
@@ -157,10 +175,10 @@
     </span>
   </footer>
 
-  <script src="assets/js/core.js?v=20261207a"></script>
-  <script src="assets/js/symboler.js?v=20261207a"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207a"></script>
+  <script src="assets/js/core.js?v=20261207b"></script>
+  <script src="assets/js/symboler.js?v=20261207b"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207b"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207b"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el;
