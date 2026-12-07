@@ -7,15 +7,15 @@
   <title>Blokk 5 · SQL videregående · IN2090</title>
   <meta name="description" content="SQL videregående i IN2090: aggregering, GROUP BY og HAVING, delspørringer, WITH, ytre join, NULL, mengdeoperatorer, «for alle» og «Hvor mange rader?», med stegvise demoer på en liten biblioteksdatabase og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207d">
 </head>
 <body data-page="sql-videre">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -62,6 +62,7 @@
       <div id="ex-aggregering"></div>
 
       <h4>Aggregater på hele tabellen <span class="tag">eksamensbasert</span></h4>
+      <p>Hvor mange bøker er det, og hva er sum, snitt, eldste og nyeste år? <b>Se etter:</b> <span class="mono">count(*)</span> mot <span class="mono">count(sider)</span>, og hvilken bok som ikke er med i snittet.</p>
       <div id="eks-agg1"></div>
       <p><span class="mono">avg(sider)</span> deler på 5, ikke 6, fordi NULL hoppes over. <span class="mono">sum(sider) / count(*)</span> hadde gitt 300, og det er feil snitt.</p>
 
@@ -74,6 +75,7 @@
       <div id="steg-wherehaving"></div>
 
       <h4>Gruppering med NULL <span class="tag">pensum, ikke spurt før</span></h4>
+      <p>Hvor mange lånere bor på hvert sted? <b>Se etter:</b> Dina har sted NULL. Forsvinner hun, eller får hun en egen gruppe?</p>
       <div id="eks-agg4"></div>
       <p>4 grupper. Alle NULL-verdiene havner i <i>én</i> gruppe.</p>
 
@@ -119,6 +121,7 @@
       <div id="ex-delsporringer"></div>
 
       <h4>Delspørring som verdi <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvilke bøker er lengre enn snittet? <b>Se etter:</b> delspørringen gir én rad og én kolonne (snittet 360, NULL hoppes over), så den kan brukes som en vanlig verdi i sammenligningen.</p>
       <div id="eks-ds1"></div>
 
       <h4>IN gir ikke ekstra kopier <span class="tag">eksamensbasert</span></h4>
@@ -174,6 +177,7 @@
       <div id="ex-with"></div>
 
       <h4 class="demo-h">Steg for steg: «Hvem har flest lån?» med WITH og max <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvem har flest lån? <b>Se etter:</b> WITH-tabellen regnes ut først og brukes to ganger: i FROM og i delspørringen med <span class="mono">max</span>. Ada og Cato har like mange, og da kommer begge med.</p>
       <div id="steg-withmax"></div>
 
       <h4>Samme spørsmål med ORDER BY og LIMIT <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -217,6 +221,7 @@
       <p class="small muted"><span class="mono">forfatter RIGHT JOIN bok</span> gir også 6 rader (de fem parene og NULL med Folkeeventyr). <span class="mono">FULL JOIN</span> gir 7.</p>
 
       <h4>Telle med 0 <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvor mange bøker har hver forfatter, også de som ikke har noen? <b>Se etter:</b> LEFT JOIN beholder Ferrante med NULL i <span class="mono">b.bid</span>, og <span class="mono">count(b.bid)</span> teller ikke NULL. Derfor blir det 0.</p>
       <div id="eks-yj2"></div>
       <p>Med <span class="mono">count(*)</span> får Ferrante 1.</p>
 
@@ -274,9 +279,11 @@
       <div id="tt-null"></div>
 
       <h4>= NULL mot IS NULL <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvilke lånere mangler sted? <b>Se etter:</b> <span class="mono">= NULL</span> blir aldri TRUE, bare NULL, så bare <span class="mono">IS NULL</span> finner Dina. Den siste spørringen ser ut som «alle», men Dina mangler.</p>
       <div id="eks-n1"></div>
 
       <h4>Telling <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvor mange lånere er det, hvor mange har sted, og hvor mange ulike steder finnes? <b>Se etter:</b> hvilke av de tre tellingene som hopper over NULL.</p>
       <div id="eks-n2"></div>
 
       <h4>Andel levert og heltallsdivisjon <span class="tag">eksamensbasert</span></h4>
@@ -284,6 +291,7 @@
       <p>3 av 6 lån er levert. <span class="mono">3 / 6</span> blir 0 når begge er heltall.</p>
 
       <h4>Aggregat på tom input <span class="tag">pensum, ikke spurt før</span></h4>
+      <p>Hva gir et aggregat når WHERE fjerner alle radene? <b>Se etter:</b> uten GROUP BY får du alltid én rad (<span class="mono">count</span> blir 0, <span class="mono">max</span> blir NULL). Med GROUP BY finnes det ingen grupper, så du får 0 rader.</p>
       <div id="eks-n4"></div>
 
       <h4 class="demo-h">Steg for steg: NOT IN med NULL <span class="tag">Ikke pensum</span></h4>
@@ -376,9 +384,11 @@
       <div id="eks-fa1"></div>
 
       <h4 class="demo-h">Steg for steg: riktig versjon med dobbel negasjon <span class="tag">eksamensbasert</span></h4>
+      <p>Lånere der alle lånene er levert. <b>Se etter:</b> delspørringen leter etter et moteksempel, et ulevert lån. Finnes det ikke noe, kommer låneren med. Det gjelder også Dina, som ikke har lån.</p>
       <div id="steg-foralle"></div>
 
       <h4>Riktig versjon med telling (bare lånere med lån) <span class="tag">eksamensbasert</span></h4>
+      <p>Samme spørsmål, nå ved å telle. <b>Se etter:</b> <span class="mono">count(*)</span> teller alle lånene, <span class="mono">count(u.levert)</span> bare de leverte. Er tallene like, er alt levert.</p>
       <div id="eks-fa3"></div>
 
       <h4>«Lånere som har lånt alle Ibsen-bøkene» <span class="tag">pensum, ikke spurt før</span></h4>
@@ -479,37 +489,37 @@
 
   <footer class="footer">IN2090-guide · Blokk 5 · SQL videregående · <a href="06-fd.html">Neste: blokk 6, funksjonelle avhengigheter</a> · <a href="sql-skolen.html">Øv: SQL-skolen</a></footer>
 
-  <script src="assets/js/core.js?v=20261207c"></script>
-  <script src="assets/js/helhet.js?v=20261207c"></script>
-  <script src="assets/js/symboler.js?v=20261207c"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207c"></script>
-  <script src="assets/js/sql-lang.js?v=20261207c"></script>
-  <script src="assets/js/pseudocode.js?v=20261207c"></script>
-  <script src="assets/js/stepplayer.js?v=20261207c"></script>
-  <script src="assets/js/varline.js?v=20261207c"></script>
-  <script src="assets/js/viz-relation.js?v=20261207c"></script>
-  <script src="assets/js/viz-er.js?v=20261207c"></script>
-  <script src="assets/js/data-sql.js?v=20261207c"></script>
-  <script src="assets/js/dra.js?v=20261207c"></script>
-  <script src="assets/js/data-dra.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207c"></script>
-  <script src="assets/js/bank.js?v=20261207c"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207c"></script>
-  <script src="assets/js/sql-motor.js?v=20261207c"></script>
-  <script src="assets/js/sql-oppgave.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-ovelser.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-panser.js?v=20261207c"></script>
-  <script src="assets/js/sql-panser.js?v=20261207c"></script>
-  <script src="assets/js/sql-pipeline.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-bygger.js?v=20261207c"></script>
-  <script src="assets/js/sql-bygger.js?v=20261207c"></script>
+  <script src="assets/js/core.js?v=20261207d"></script>
+  <script src="assets/js/helhet.js?v=20261207d"></script>
+  <script src="assets/js/symboler.js?v=20261207d"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
+  <script src="assets/js/sql-lang.js?v=20261207d"></script>
+  <script src="assets/js/pseudocode.js?v=20261207d"></script>
+  <script src="assets/js/stepplayer.js?v=20261207d"></script>
+  <script src="assets/js/varline.js?v=20261207d"></script>
+  <script src="assets/js/viz-relation.js?v=20261207d"></script>
+  <script src="assets/js/viz-er.js?v=20261207d"></script>
+  <script src="assets/js/data-sql.js?v=20261207d"></script>
+  <script src="assets/js/dra.js?v=20261207d"></script>
+  <script src="assets/js/data-dra.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
+  <script src="assets/js/bank.js?v=20261207d"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/sql-motor.js?v=20261207d"></script>
+  <script src="assets/js/sql-oppgave.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-ovelser.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-panser.js?v=20261207d"></script>
+  <script src="assets/js/sql-panser.js?v=20261207d"></script>
+  <script src="assets/js/sql-pipeline.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-bygger.js?v=20261207d"></script>
+  <script src="assets/js/sql-bygger.js?v=20261207d"></script>
   <script>
   (function () {
     "use strict";

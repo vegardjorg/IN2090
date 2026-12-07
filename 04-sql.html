@@ -7,15 +7,15 @@
   <title>Blokk 4 · SQL · IN2090</title>
   <meta name="description" content="SQL grunnleggende i IN2090: spørringens anatomi, join (kryssprodukt, indre, selvjoin, NATURAL JOIN-fellen), DISTINCT, ORDER BY og LIMIT, CREATE TABLE og skranker, INSERT, UPDATE og DELETE, med stegvise demoer på en liten biblioteksdatabase og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207c">
-  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/blokk-sql.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-oppgave.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-pipeline.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-panser.css?v=20261207d">
+  <link rel="stylesheet" href="assets/css/sql-bygger.css?v=20261207d">
 </head>
 <body data-page="sql">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -84,10 +84,12 @@
       <div id="steg-anatomi"></div>
 
       <h4>LIKE skiller mellom store og små bokstaver <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvilke titler begynner på E, slutter på y eller inneholder e? <b>Se etter:</b> <span class="mono">%</span> står for null eller flere tegn. <span class="mono">'e%'</span> gir 0 rader, fordi E og e er to ulike tegn.</p>
       <div id="eks-an2"></div>
       <p class="small muted">SQLite sin LIKE skiller ikke mellom store og små bokstaver, så tallene over er regnet etter PostgreSQL-regelen.</p>
 
       <h4>SELECT-navn finnes ikke i WHERE <span class="tag">pensum, ikke spurt før</span></h4>
+      <p>Bøker med minst 200 sider, regnet i hundrer. <b>Se etter:</b> WHERE kjøres før SELECT (lista over), så navnet <span class="mono">hundrer</span> finnes ikke ennå når WHERE sjekkes.</p>
       <div id="eks-an4"></div>
       <p>Skriv uttrykket på nytt i WHERE (<span class="mono">WHERE sider / 100 &gt;= 2</span>). I <span class="mono">ORDER BY hundrer</span> hadde navnet vært lov. Merk også at <span class="mono">sider / 100</span> er heltallsdivisjon: 250 / 100 = 2.</p>
 
@@ -132,6 +134,7 @@
       <div id="ex-join"></div>
 
       <h4 class="demo-h">Steg for steg: fra kryssprodukt til indre join <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Hvilken forfatter skrev hver bok? <b>Se etter:</b> først kryssproduktet med 30 rader, så hvilke rader ON-betingelsen fjerner. Folkeeventyr (fid er NULL) og Ferrante (ingen bøker) faller bort.</p>
       <div id="steg-innerjoin"></div>
 
       <h4>Fire tabeller <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -235,6 +238,7 @@
       <div id="ex-skranker"></div>
 
       <h4>Biblioteket som CREATE TABLE <span class="tag">eksamensbasert</span></h4>
+      <p>Hvordan blir bibliotekskjemaet til tabeller med skranker? <b>Se etter:</b> <span class="mono">PRIMARY KEY</span> er primærnøkkelen, <span class="mono">REFERENCES</span> er fremmednøklene, og <span class="mono">NOT NULL</span> og <span class="mono">CHECK</span> er regler som sjekkes ved hver endring. Utlån har PN (bid, lid, dato), fordi samme person kan låne samme bok flere ganger. <span class="mono">bok.fid</span> mangler NOT NULL, og derfor kan Folkeeventyr stå uten forfatter.</p>
       <div id="eks-create"></div>
 
       <h4 class="demo-h">Går denne gjennom?</h4>
@@ -287,10 +291,12 @@
       <div id="steg-update"></div>
 
       <h4>UPDATE uten WHERE og NULL i aritmetikk <span class="tag">eksamensbasert</span></h4>
+      <p>Gi alle bøkene 10 sider mer. <b>Se etter:</b> uten WHERE berøres alle radene. Følg med på Folkeeventyr, som har NULL i sider.</p>
       <div id="eks-e2"></div>
       <p>Alle 6 rader berøres. Fem bøker får 10 sider mer (130, 260, 1010, 210, 240), mens Folkeeventyr fortsatt har NULL, fordi <span class="mono">NULL + 10</span> er NULL.</p>
 
       <h4 class="demo-h">Steg for steg: DELETE <span class="tag">eksamensbasert</span></h4>
+      <p>Slett lånene fra før 1. oktober. <b>Se etter:</b> WHERE velger radene som skal bort, og DELETE fjerner hele rader, ikke enkeltverdier.</p>
       <div id="steg-delete"></div>
 
       <h4>DELETE med delspørring <span class="tag">eksamensbasert</span></h4>
@@ -368,37 +374,37 @@
 
   <footer class="footer">IN2090-guide · Blokk 4 · SQL · <a href="05-sql-videre.html">Neste: blokk 5, SQL videregående</a></footer>
 
-  <script src="assets/js/core.js?v=20261207c"></script>
-  <script src="assets/js/helhet.js?v=20261207c"></script>
-  <script src="assets/js/symboler.js?v=20261207c"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207c"></script>
-  <script src="assets/js/sql-lang.js?v=20261207c"></script>
-  <script src="assets/js/pseudocode.js?v=20261207c"></script>
-  <script src="assets/js/stepplayer.js?v=20261207c"></script>
-  <script src="assets/js/varline.js?v=20261207c"></script>
-  <script src="assets/js/viz-relation.js?v=20261207c"></script>
-  <script src="assets/js/viz-er.js?v=20261207c"></script>
-  <script src="assets/js/data-sql.js?v=20261207c"></script>
-  <script src="assets/js/dra.js?v=20261207c"></script>
-  <script src="assets/js/data-dra.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207c"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207c"></script>
-  <script src="assets/js/bank.js?v=20261207c"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207c"></script>
-  <script src="assets/js/sql-motor.js?v=20261207c"></script>
-  <script src="assets/js/sql-oppgave.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-ovelser.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-panser.js?v=20261207c"></script>
-  <script src="assets/js/sql-panser.js?v=20261207c"></script>
-  <script src="assets/js/sql-pipeline.js?v=20261207c"></script>
-  <script src="assets/js/data-sql-bygger.js?v=20261207c"></script>
-  <script src="assets/js/sql-bygger.js?v=20261207c"></script>
+  <script src="assets/js/core.js?v=20261207d"></script>
+  <script src="assets/js/helhet.js?v=20261207d"></script>
+  <script src="assets/js/symboler.js?v=20261207d"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207d"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207d"></script>
+  <script src="assets/js/sql-lang.js?v=20261207d"></script>
+  <script src="assets/js/pseudocode.js?v=20261207d"></script>
+  <script src="assets/js/stepplayer.js?v=20261207d"></script>
+  <script src="assets/js/varline.js?v=20261207d"></script>
+  <script src="assets/js/viz-relation.js?v=20261207d"></script>
+  <script src="assets/js/viz-er.js?v=20261207d"></script>
+  <script src="assets/js/data-sql.js?v=20261207d"></script>
+  <script src="assets/js/dra.js?v=20261207d"></script>
+  <script src="assets/js/data-dra.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207d"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207d"></script>
+  <script src="assets/js/bank.js?v=20261207d"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207d"></script>
+  <script src="assets/js/sql-motor.js?v=20261207d"></script>
+  <script src="assets/js/sql-oppgave.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-ovelser.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-panser.js?v=20261207d"></script>
+  <script src="assets/js/sql-panser.js?v=20261207d"></script>
+  <script src="assets/js/sql-pipeline.js?v=20261207d"></script>
+  <script src="assets/js/data-sql-bygger.js?v=20261207d"></script>
+  <script src="assets/js/sql-bygger.js?v=20261207d"></script>
   <script>
   (function () {
     "use strict";
