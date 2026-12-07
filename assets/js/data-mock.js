@@ -259,7 +259,7 @@
         eli5: "<p>Tenk på et rom på en hytte: «rom 1» betyr ingenting før du vet hvilken hytte. Derfor trenger rommet hytta for å ha et navn, og det er det den doble firkanten forteller. En tur fra en hytte med én guide er en avtale mellom tre ting på en gang, og da trenger du én rombe som binder alle tre sammen.</p>",
         normal: "<p>Sensor gir poeng per punkt i oppgaveteksten, og den svake entiteten og den ternære relasjonen veier mest. De vanligste trekkene er kardinalitet eller deltakelse på feil side, glemt dobbel rombe eller stiplet understrek, og at relasjonsattributtet Startdato havner på en entitet. Tre binære relasjoner i stedet for LEDER sier noe annet: de kan ikke uttrykke at det er én guide per kombinasjon av tur og hytte.</p>",
         teknisk: "<p>Den ternære LEDER har kardinaliteten 1 mot MEDLEM. Det betyr at (tur, hytte) bestemmer guiden, og ved realisering blir {tur, hytte} kandidatnøkkel i relasjonen. Tre binære relasjoner TUR–HYTTE, TUR–MEDLEM og HYTTE–MEDLEM gir ikke den samme skranken, fordi kombinasjonen kan settes sammen av par som aldri hørte sammen.</p>" +
-          "<p>ROM får nøkkelen (Hyttenavn, Romnr) gjennom HAR_ROM. En svak entitet har alltid total deltakelse og 1 på eiersiden. Alder er utledbart, så den blir ikke en kolonne ved realisering.</p>"
+          "<p>ROM får nøkkelen (Hyttenavn, Romnr) gjennom HAR_ROM. En svak entitet har alltid total deltakelse og 1 ved den identifiserende entiteten. Alder er utledbart, så den blir ikke en kolonne ved realisering.</p>"
       },
       anslag: ["Per punkt som i H2023/H2024: 1–3 poeng, mest for svak entitet og ternær relasjon.",
                "−0,5 for riktig kardinalitet eller total deltakelse på feil side, −1 for feil eller manglende.",
@@ -317,19 +317,19 @@
       svar: [
         { del: "Skjema",
           fig: { draw: function (h) { IN.mockFig.skjema13(h); }, cap: "Skjemaet tegnet: én boks per relasjon, primærnøkkelen understreket, og en pil fra hver fremmednøkkel til nøkkelen den viser til. Eksamen krever bare tekstformen under." },
-          skjema: "Kursholder(Ansattnr, Navn)\n  KN, PN: {Ansattnr}\n\nEpost(Ansattnr, Epost)\n  KN, PN: {Ansattnr, Epost}\n  FN: Ansattnr → Kursholder(Ansattnr)\n\n" +
-            "Kurs(Kode, Tittel, Pris, Ansvarlig)\n  KN, PN: {Kode}\n  FN: Ansvarlig → Kursholder(Ansattnr)\n\n" +
-            "Rom(Romnr, Plasser, Styrer)\n  KN: {Romnr}, {Styrer}\n  PN: {Romnr}\n  FN: Styrer → Kursholder(Ansattnr)\n\n" +
-            "Økt(Kode, Nr, Dato, Romnr)\n  KN, PN: {Kode, Nr}\n  FN: Kode → Kurs(Kode)\n      Romnr → Rom(Romnr)\n\n" +
-            "Deltaker(Pnr, Navn)\n  KN, PN: {Pnr}\n\nPåmeldt(Pnr, Kode, Betalt)\n  KN, PN: {Pnr, Kode}\n  FN: Pnr → Deltaker(Pnr)\n      Kode → Kurs(Kode)",
+          skjema: "Kursholder(Ansattnr, Navn)\n  KN, PN: {Ansattnr}\n  -- KURSHOLDER er en vanlig entitet, og Ansattnr er nøkkelen. Epost er flerverdi og får egen relasjon.\n\nEpost(Ansattnr, Epost)\n  KN, PN: {Ansattnr, Epost}\n  FN: Ansattnr → Kursholder(Ansattnr)\n  -- Flerverdiattributtet Epost blir egen relasjon. KN = begge attributtene, fordi en kursholder kan ha flere e-poster.\n\n" +
+            "Kurs(Kode, Tittel, Pris, Ansvarlig)\n  KN, PN: {Kode}\n  FN: Ansvarlig → Kursholder(Ansattnr)\n  -- KURS er en vanlig entitet, og Kode er nøkkelen.\n  -- FN Ansvarlig: ANSVARLIG er 1:N med KURS på N-siden, og KURS er total, så den er aldri NULL.\n  -- Ikke KN, fordi en kursholder kan ha mange kurs.\n\n" +
+            "Rom(Romnr, Plasser, Styrer)\n  KN: {Romnr}, {Styrer}\n  PN: {Romnr}\n  FN: Styrer → Kursholder(Ansattnr)\n  -- ROM er en vanlig entitet, og Romnr er nøkkelen og PN.\n  -- FN Styrer: STYRER er 1:1, og bare ROM er total, så ingen sammensmelting. FN-en legges i Rom, så den aldri er NULL.\n  -- Hver kursholder styrer høyst ett rom, så Styrer er unik, og dermed også KN.\n\n" +
+            "Økt(Kode, Nr, Dato, Romnr)\n  KN, PN: {Kode, Nr}\n  FN: Kode → Kurs(Kode)\n      Romnr → Rom(Romnr)\n  -- ØKT er svak: Nr er bare unik innen ett kurs, så PN = Kode fra den identifiserende entiteten + Nr.\n  -- FN Kode er hele realiseringen av HAR_ØKT.\n  -- FN Romnr: HOLDES_I er 1:N med ØKT på N-siden, og ØKT er total, så Romnr er aldri NULL.\n  -- Ikke KN, fordi et rom har mange økter.\n\n" +
+            "Deltaker(Pnr, Navn)\n  KN, PN: {Pnr}\n  -- DELTAKER er en vanlig entitet, og Pnr er nøkkelen.\n\nPåmeldt(Pnr, Kode, Betalt)\n  KN, PN: {Pnr, Kode}\n  FN: Pnr → Deltaker(Pnr)\n      Kode → Kurs(Kode)\n  -- PÅMELDT er M:N og blir egen relasjon. PN = begge FN-ene, fordi en deltaker kan ta mange kurs og et kurs\n  -- har mange deltakere, men hvert par bare én gang. Betalt er et relasjonsattributt.",
           etter: "<p><b>Valgene:</b></p><ul>" +
             "<li><b>Entiteter:</b> Kursholder, Kurs, Deltaker og Rom blir egne relasjoner med nøkkelen sin som PN.</li>" +
-            "<li><b>Svak entitet:</b> Økt får PN = eierens PN + svak nøkkel, {Kode, Nr}, og FN til Kurs. HAR_ØKT er dermed realisert og skal ikke få en egen relasjon.</li>" +
+            "<li><b>Svak entitet:</b> Økt får PN = PN-en til den identifiserende entiteten + svak nøkkel, {Kode, Nr}, og FN til Kurs. HAR_ØKT er dermed realisert og skal ikke få en egen relasjon.</li>" +
             "<li><b>ANSVARLIG (1:N):</b> FN på N-siden, Ansvarlig i Kurs. Kurs har total deltakelse, så kolonnen blir aldri NULL. En egen relasjon ville vært unødvendig.</li>" +
             "<li><b>STYRER (1:1):</b> Bare Rom har total deltakelse, så vi slår ikke sammen. FN-en legges i Rom (den totale siden), så den aldri er NULL. Hadde vi lagt den i Kursholder, ville alle som ikke styrer et rom fått NULL. Hver kursholder styrer høyst ett rom, så Styrer er også en KN.</li>" +
-            "<li><b>HOLDES_I (1:N):</b> FN Romnr i Økt.</li>" +
-            "<li><b>PÅMELDT (M:N):</b> egen relasjon med PN = begge FN-ene. Relasjonsattributtet Betalt er ikke del av nøkkelen.</li>" +
-            "<li><b>Flerverdi:</b> Epost blir egen relasjon der alle attributtene er nøkkel.</li></ul>",
+            "<li><b>HOLDES_I (1:N):</b> FN Romnr i Økt, fordi ØKT er N-siden. ØKT er total, så Romnr er aldri NULL. Den er ikke KN, fordi et rom har mange økter.</li>" +
+            "<li><b>PÅMELDT (M:N):</b> egen relasjon med PN = begge FN-ene, fordi hvert par deltaker og kurs bare forekommer én gang. Relasjonsattributtet Betalt er ikke del av nøkkelen.</li>" +
+            "<li><b>Flerverdi:</b> Epost blir egen relasjon der begge attributtene er nøkkel, fordi en kursholder kan ha flere e-poster. Ansattnr er FN til Kursholder.</li></ul>",
           poeng: ["Kurs med Ansvarlig som FN (1,5p)", "Kursholder (0,5p)", "Epost som egen relasjon (1p)", "Rom med Styrer som FN og KN (2p)",
                   "Økt med {Kode, Nr} og to FN (2p)", "Deltaker (0,5p)", "Påmeldt med sammensatt PN (1,5p)", "Valgene forklart (1p)"] }
       ],

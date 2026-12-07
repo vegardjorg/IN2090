@@ -7,11 +7,11 @@
   <title>Blokk 2 · Realisering · IN2090</title>
   <meta name="description" content="Realisering i IN2090: fra ER-diagram til relasjonsskjema med kursets algoritme. Entiteter, svake entiteter, 1:1, 1:N, M:N, flerverdiattributter, ternære relasjoner og subklasser, med KN, PN og FN i kursets notasjon, stegspiller over et helt eksempel, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261207b">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207b">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261207b">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261207b">
-  <link rel="stylesheet" href="assets/css/blokk-realisering.css?v=20261207b">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261207c">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261207c">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261207c">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261207c">
+  <link rel="stylesheet" href="assets/css/blokk-realisering.css?v=20261207c">
 </head>
 <body data-page="realisering">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -83,6 +83,27 @@
       </ul>
       <p class="small muted">Guiden skriver <span class="mono">-&gt;</span> som realiseringsnotatet. Løsningsforslaget til H2025 skriver <span class="mono">→</span>, og begge brukes. Eksamensinstruksen foreslår også piler for FN. Les alltid instruksen i oppgaven, for ordlyden varierer litt fra år til år.</p>
 
+      <h4>Svarformen: tabell, nøkler og én grunn per linje <span class="tag tag-kjerne">kommer ofte</span></h4>
+      <p>Sensor trekker for hvert <b>valg</b> som ikke er forklart: −0,5 per valg i H2020, H2023 og H2024, −1 i H2019 når 1:1- og 1:N-valgene ikke var forklart, og −2 i H2020 når forklaringene manglet helt. Det tryggeste er derfor å skrive én kort grunn under <b>hver linje</b>, så ingen valg står uforklart. For en vanlig entitet holder «vanlig entitet, nøkkelen i figuren».</p>
+      <p>Spør deg selv for hver linje:</p>
+      <ul>
+        <li><b>Tabellen:</b> hvilket ER-element kommer den fra, og hvorfor får den egen tabell (eller hvorfor ikke)?</li>
+        <li><b>KN:</b> hvorfor er akkurat disse attributtene unike? Nøkkel i figuren, svak nøkkel + identifiserende PN, «hvert par bare én gang», eller tallet 1 i en ternær.</li>
+        <li><b>PN:</b> hvilken KN valgte du, og hvorfor? Har tabellen bare én KN, er det svaret.</li>
+        <li><b>Hver FN:</b> hvorfor står den i denne tabellen, kan den være NULL (partiell side), og er den også KN?</li>
+      </ul>
+      <pre class="mono small">Scene(Navn, Kapasitet, Sjef)
+  KN: {Navn}, {Sjef}
+  PN: {Navn}
+  FN: (Sjef) -&gt; Frivillig(Epost)
+  -- Tabell: SCENE er en vanlig entitet, og SJEF (1:1) legges her.
+  -- KN {Navn}: nøkkelen i figuren. KN {Sjef}: SJEF er 1:1, så Sjef er unik,
+  --   og SCENE er total, så Sjef er aldri NULL.
+  -- PN {Navn}: scenens egen nøkkel.
+  -- FN: SJEF legges i Scene fordi SCENE er total, så ingen NULL.
+  --   Sammensmelting er ikke lov, fordi FRIVILLIG er partiell.</pre>
+      <p class="small muted">I eksemplene på denne siden står grunnen under linjen den forklarer. Sensorveiledningene trekker per valg, ikke per linje, så én grunn per linje er strengere enn kravet, men det koster lite.</p>
+
       <div id="ex-algoritmen"></div>
 
       <h4>Hva som skjer med hvert ER-element <span class="tag tag-kjerne">kommer ofte</span></h4>
@@ -110,7 +131,7 @@
       <div class="callout felle"><span class="lbl">Feller</span>
         <ul>
           <li><b>Manglende markering:</b> −0,5 for hvert attributt, hver KN- eller PN-markering og hver FN-markering som mangler (H2020, H2023).</li>
-          <li><b>Valg som ikke er forklart:</b> −0,5 per valg. I H2020 ble det trukket 2 poeng når forklaringene manglet helt.</li>
+          <li><b>Valg som ikke er forklart:</b> −0,5 per valg (H2020, H2023, H2024). I H2019 kostet det −1 når valgene for 1:1 og 1:N ikke var forklart, og i H2020 ble det trukket 2 poeng når forklaringene manglet helt. Se «Svarformen» over.</li>
         </ul>
         <details class="grense"><summary>Hvorfor skrive begrunnelse når skjemaet er riktig?</summary>
           <p>Fordi oppgaven ber om et skjema som er korrekt, effektivt og tydelig, og om at valgene forklares. Uten begrunnelse kan sensor ikke se at du valgte og ikke bare gjettet.</p></details>
@@ -491,12 +512,12 @@
       <div class="table-wrap"><table class="cmp-table ls-prose">
         <thead><tr><th>Steg</th><th>Element</th><th>Resultat</th><th>Begrunnelse</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>ARTIST, PLATESELSKAP, SCENE, FRIVILLIG, OPPGAVE</td><td>Fem tabeller</td><td>Vanlige entiteter. Alder droppes (utledbar). Navn gir Fornavn og Etternavn. Sjanger venter.</td></tr>
+          <tr><td>1</td><td>ARTIST, PLATESELSKAP, SCENE, FRIVILLIG, OPPGAVE</td><td>Fem tabeller</td><td>Vanlige entiteter, nøklene i figuren blir KN. Artist har to KN, og {Artistnr} er valgt som PN. Alder droppes (utledbar). Navn gir Fornavn og Etternavn. Sjanger venter.</td></tr>
           <tr><td>2</td><td>KONSERT (svak) og PÅ</td><td>Konsert med PN {Scene, Start}</td><td>PN-en til den identifiserende entiteten + svak nøkkel. PÅ er ferdig gjennom FN-en. Varighet droppes.</td></tr>
           <tr><td>3</td><td>SJEF (1:1)</td><td>Kolonnen Sjef i Scene, som også er KN</td><td>SCENE er total, så ingen NULL. Sammensmelting er ikke lov, fordi FRIVILLIG er partiell.</td></tr>
           <tr><td>4</td><td>KONTRAKT (1:N)</td><td>Kolonnen Plateselskap i Artist</td><td>ARTIST er N-siden. Én tabell mindre, mot NULL for artister uten kontrakt.</td></tr>
-          <tr><td>5</td><td>SPILLER (M:N)</td><td>Spiller med PN {Artist, Scene, Start}</td><td>M:N gir alltid egen tabell. Honorar er en vanlig kolonne.</td></tr>
-          <tr><td>6</td><td>Sjanger (flerverdi)</td><td>Sjanger med PN {Artist, Sjanger}</td><td>Flerverdi gir alltid egen tabell.</td></tr>
+          <tr><td>5</td><td>SPILLER (M:N)</td><td>Spiller med PN {Artist, Scene, Start}</td><td>M:N gir alltid egen tabell. PN = alle FN-attributtene, fordi hvert par artist og konsert bare forekommer én gang. FN-en til Konsert er sammensatt (Scene, Start). Honorar er en vanlig kolonne.</td></tr>
+          <tr><td>6</td><td>Sjanger (flerverdi)</td><td>Sjanger med PN {Artist, Sjanger}</td><td>Flerverdi gir alltid egen tabell (én verdi per celle). PN = {Artist, Sjanger}, fordi hvert par bare forekommer én gang. Artist er FN til Artist.</td></tr>
           <tr><td>7</td><td>VAKT (ternær)</td><td>Vakt med PN {Frivillig, Scene}</td><td>1 ved OPPGAVE, så frivillig og scene bestemmer oppgaven.</td></tr>
         </tbody>
       </table></div>
@@ -630,29 +651,29 @@
 
   <footer class="footer">IN2090-guide · Blokk 2 · Realisering · <a href="03-relasjonsalgebra.html">Neste: blokk 3, relasjonsalgebra</a></footer>
 
-  <script src="assets/js/core.js?v=20261207b"></script>
-  <script src="assets/js/helhet.js?v=20261207b"></script>
-  <script src="assets/js/symboler.js?v=20261207b"></script>
-  <script src="assets/js/data-ordliste.js?v=20261207b"></script>
-  <script src="assets/js/begrep-tips.js?v=20261207b"></script>
-  <script src="assets/js/sql-lang.js?v=20261207b"></script>
-  <script src="assets/js/pseudocode.js?v=20261207b"></script>
-  <script src="assets/js/stepplayer.js?v=20261207b"></script>
-  <script src="assets/js/varline.js?v=20261207b"></script>
-  <script src="assets/js/viz-relation.js?v=20261207b"></script>
-  <script src="assets/js/viz-er.js?v=20261207b"></script>
-  <script src="assets/js/data-realisering.js?v=20261207b"></script>
-<script src="assets/js/dra.js?v=20261207b"></script>
-<script src="assets/js/data-dra.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261207b"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261207b"></script>
-  <script src="assets/js/bank.js?v=20261207b"></script>
-  <script src="assets/js/blokkvekt.js?v=20261207b"></script>
+  <script src="assets/js/core.js?v=20261207c"></script>
+  <script src="assets/js/helhet.js?v=20261207c"></script>
+  <script src="assets/js/symboler.js?v=20261207c"></script>
+  <script src="assets/js/data-ordliste.js?v=20261207c"></script>
+  <script src="assets/js/begrep-tips.js?v=20261207c"></script>
+  <script src="assets/js/sql-lang.js?v=20261207c"></script>
+  <script src="assets/js/pseudocode.js?v=20261207c"></script>
+  <script src="assets/js/stepplayer.js?v=20261207c"></script>
+  <script src="assets/js/varline.js?v=20261207c"></script>
+  <script src="assets/js/viz-relation.js?v=20261207c"></script>
+  <script src="assets/js/viz-er.js?v=20261207c"></script>
+  <script src="assets/js/data-realisering.js?v=20261207c"></script>
+<script src="assets/js/dra.js?v=20261207c"></script>
+<script src="assets/js/data-dra.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261207c"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261207c"></script>
+  <script src="assets/js/bank.js?v=20261207c"></script>
+  <script src="assets/js/blokkvekt.js?v=20261207c"></script>
   <script>
   (function () {
     "use strict";
@@ -676,13 +697,17 @@
         return h;
       }).join(", ") + ")";
       var set = function (xs) { return "{" + xs.map(esc).join(", ") + "}"; };
+      /* Begrunnelse per linje: notat = { tab, kn, pn, fn: [...] } fra data-realisering.js (W). */
+      var w = t.notat && typeof t.notat === "object" ? t.notat : null;
+      var why = function (s) { return s ? '<div class="rs-why">' + esc(s) + "</div>" : ""; };
       var h = '<div class="rs-head">' + (o.ny ? '<span class="rs-newlbl">ny</span>' : o.endret ? '<span class="rs-newlbl">endret</span>' : "") + head + "</div>";
-      h += '<div class="rs-ln"><b>KN:</b> ' + t.kn.map(set).join(", ") + "</div>";
-      h += '<div class="rs-ln"><b>PN:</b> ' + set(t.pn) + "</div>";
-      t.fn.forEach(function (f) {
-        h += '<div class="rs-ln"><b>FN:</b> (' + f[0].map(esc).join(", ") + ") -&gt; " + esc(f[1]) + "(" + f[2].map(esc).join(", ") + ")</div>";
+      h += why(w && w.tab).replace('class="rs-why"', 'class="rs-why rs-why-tab"');
+      h += '<div class="rs-ln"><b>KN:</b> ' + t.kn.map(set).join(", ") + "</div>" + why(w && w.kn);
+      h += '<div class="rs-ln"><b>PN:</b> ' + set(t.pn) + "</div>" + why(w && w.pn);
+      t.fn.forEach(function (f, i) {
+        h += '<div class="rs-ln"><b>FN:</b> (' + f[0].map(esc).join(", ") + ") -&gt; " + esc(f[1]) + "(" + f[2].map(esc).join(", ") + ")</div>" + why(w && w.fn && w.fn[i]);
       });
-      if (t.notat) h += '<div class="rs-note">' + t.notat + "</div>";
+      if (typeof t.notat === "string") h += '<div class="rs-note">' + t.notat + "</div>";
       return h;
     }
     function skjema(target, tabeller, o) {

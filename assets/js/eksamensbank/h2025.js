@@ -947,21 +947,21 @@
           "<li>SENDT_TIL (N-1) blir FN Betaler i Faktura sammen med datoen. Begge er NULL til fakturaen er sendt.</li></ul>",
         skjema:
           "Kunde(Kundenr, Navn, Telefonnr, Post_gatenavn, Post_gatenr, Post_postnr, Faktura_gatenavn, Faktura_gatenr, Faktura_postnr)\n" +
-          "  KN: {Kundenr}, {Telefonnr}\n  PN: {Kundenr}\n\n" +
+          "  KN: {Kundenr}, {Telefonnr}\n  PN: {Kundenr}\n  -- KUNDE er en vanlig entitet. Kundenr og Telefonnr er begge nøkler, så begge er KN. PN Kundenr: et kundenummer endrer seg ikke.\n  -- Adressene er sammensatte og gir bladnodene med prefiks.\n\n" +
           "Porttelefon(Kundenr, Porttelefonnr)\n" +
-          "  KN: {Kundenr, Porttelefonnr}\n  PN: {Kundenr, Porttelefonnr}\n  FN: Kundenr → Kunde(Kundenr)\n\n" +
+          "  KN: {Kundenr, Porttelefonnr}\n  PN: {Kundenr, Porttelefonnr}\n  FN: Kundenr → Kunde(Kundenr)\n  -- Flerverdiattributtet porttelefon blir egen relasjon. KN = begge attributtene, fordi en kunde kan ha mange porttelefoner.\n\n" +
           "Båttype(Kortnavn, Modell, Typebetegnelse)\n" +
-          "  KN: {Kortnavn}\n  PN: {Kortnavn}\n\n" +
+          "  KN: {Kortnavn}\n  PN: {Kortnavn}\n  -- BÅTTYPE er en vanlig entitet, og Kortnavn er nøkkelen.\n\n" +
           "Bås(Nummer, Bredde, Dybde)\n" +
-          "  KN: {Nummer}\n  PN: {Nummer}\n\n" +
+          "  KN: {Nummer}\n  PN: {Nummer}\n  -- BÅS er en vanlig entitet, og Nummer er nøkkelen.\n\n" +
           "Båt(Kortnavn, Eksemplar, Kundenr, Båsnr)\n" +
           "  KN: {Kortnavn, Eksemplar}\n  PN: {Kortnavn, Eksemplar}\n" +
-          "  FN: Kortnavn → Båttype(Kortnavn)\n  FN: Kundenr → Kunde(Kundenr)\n  FN: Båsnr → Bås(Nummer)   -- unik, kan være NULL\n\n" +
+          "  FN: Kortnavn → Båttype(Kortnavn)\n  FN: Kundenr → Kunde(Kundenr)\n  FN: Båsnr → Bås(Nummer)   -- unik, kan være NULL\n  -- BÅT er svak: Eksemplar er bare unik innen én båttype, så PN = Kortnavn fra den identifiserende entiteten + Eksemplar.\n  -- FN Kortnavn er hele realiseringen av TYPE.\n  -- FN Kundenr: ANSVARLIG er 1-N med BÅT på N-siden, og BÅT er total, så den er aldri NULL.\n  -- FN Båsnr: LIGGER_I er 1-1 og partiell på begge sider. Unik når den finnes, men kan være NULL, så ikke KN.\n\n" +
           "Arbeidsordre(Ordrenr, Beskrivelse, Kortnavn, Eksemplar)\n" +
-          "  KN: {Ordrenr}\n  PN: {Ordrenr}\n  FN: (Kortnavn, Eksemplar) → Båt(Kortnavn, Eksemplar)\n\n" +
+          "  KN: {Ordrenr}\n  PN: {Ordrenr}\n  FN: (Kortnavn, Eksemplar) → Båt(Kortnavn, Eksemplar)\n  -- ARBEIDSORDRE er en vanlig entitet, og Ordrenr er nøkkelen. VEDLIKEHOLD er 1-N med ARBEIDSORDRE på N-siden og total,\n  -- så FN-en er aldri NULL. Den er sammensatt fordi Båt har PN (Kortnavn, Eksemplar).\n\n" +
           "Faktura(Fakturanr, Beløp, Ordrenr, Betaler, Dato_sendt)\n" +
           "  KN: {Fakturanr}, {Ordrenr}\n  PN: {Fakturanr}\n" +
-          "  FN: Ordrenr → Arbeidsordre(Ordrenr)\n  FN: Betaler → Kunde(Kundenr)",
+          "  FN: Ordrenr → Arbeidsordre(Ordrenr)\n  FN: Betaler → Kunde(Kundenr)\n  -- FAKTURA er en vanlig entitet. PN Fakturanr: fakturaens egen nøkkel.\n  -- FN Ordrenr: FOR er 1-1 og FAKTURA er total, så Ordrenr er unik og aldri NULL, og dermed også KN.\n  -- FN Betaler: SENDT_TIL er N-1 med FAKTURA på N-siden. Betaler og Dato_sendt er NULL til fakturaen er sendt.",
         poeng: [
           "Kunde, Båttype og Båt riktig, med sammensatt PN i Båt (2p)",
           "Flerverdiattributtet i egen relasjon Porttelefon (1p)",

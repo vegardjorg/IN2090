@@ -641,38 +641,48 @@
       { del: "", tekst: "<p>Forkortelser: KN = kandidatnøkkel, PN = primærnøkkel, FN = fremmednøkkel. Valgene er forklart i kommentarene under hver relasjon.</p>",
         skjema:
           "Leietaker(Navn, Tlfnr)\n" +
-          "  KN, PN: {Navn}\n\n" +
+          "  KN, PN: {Navn}\n" +
+          "  -- LEIETAKER er en vanlig entitet, og Navn er nøkkelen. Email er flerverdi og får egen relasjon.\n\n" +
           "LeietakerEmail(Leietaker, Email)\n" +
           "  KN, PN: {Leietaker, Email}\n" +
           "  FN: LeietakerEmail(Leietaker) -> Leietaker(Navn)\n" +
-          "  -- flerverdiattributtet email får egen relasjon\n\n" +
+          "  -- flerverdiattributtet email får egen relasjon. KN = begge attributtene,\n" +
+          "  -- fordi en leietaker kan ha mange e-poster.\n\n" +
           "Agent(Navn, Tlfnr)\n" +
-          "  KN, PN: {Navn}\n\n" +
+          "  KN, PN: {Navn}\n" +
+          "  -- AGENT er en vanlig entitet, og Navn er nøkkelen.\n\n" +
           "Eiendom(Postnummer, By, Linje1, Linje2, Pris, NSoverom)\n" +
           "  KN, PN: {Postnummer, By, Linje1, Linje2}\n" +
-          "  -- den sammensatte nøkkelen Adresse er erstattet av bladattributtene\n\n" +
+          "  -- EIENDOM er en vanlig entitet. Den sammensatte nøkkelen Adresse er erstattet\n" +
+          "  -- av bladattributtene, og de fire danner KN sammen.\n\n" +
           "Eieren(Navn, Postnummer, By, Linje1, Linje2)\n" +
           "  KN, PN: {Navn}\n" +
           "  FN: Eieren(Postnummer, By, Linje1, Linje2) -> Eiendom(Postnummer, By, Linje1, Linje2)\n" +
           "  -- Eie (1:N): hver eier eier nøyaktig én eiendom (1 + total deltakelse),\n" +
-          "  -- så FN legges i Eieren uten NULL-verdier. Den utledbare Adresse er utelatt.\n\n" +
+          "  -- så FN legges i Eieren uten NULL-verdier. Den utledbare Adresse er utelatt.\n" +
+          "  -- KN/PN {Navn}: nøkkelen i figuren. Adressen er ikke KN, fordi en eiendom kan ha mange eiere.\n\n" +
           "EierTlf(Eier, Tlfnr)\n" +
           "  KN, PN: {Eier, Tlfnr}\n" +
           "  FN: EierTlf(Eier) -> Eieren(Navn)\n" +
-          "  -- flerverdiattributtet Tlfnr hos Eieren får egen relasjon\n\n" +
+          "  -- flerverdiattributtet Tlfnr hos Eieren får egen relasjon. KN = begge attributtene,\n" +
+          "  -- fordi en eier kan ha mange telefonnumre.\n\n" +
           "Leie(Leietaker, Postnummer, By, Linje1, Linje2, Fra)\n" +
           "  KN: {Leietaker}, {Postnummer, By, Linje1, Linje2}\n" +
           "  PN: {Leietaker}\n" +
           "  FN: Leie(Leietaker) -> Leietaker(Navn)\n" +
           "      Leie(Postnummer, By, Linje1, Linje2) -> Eiendom(Postnummer, By, Linje1, Linje2)\n" +
           "  -- 1:1 med partiell deltakelse på begge sider: egen relasjon gir ingen NULL.\n" +
-          "  -- PN er Leietaker fordi den er kortest.\n\n" +
+          "  -- PN er Leietaker fordi den er kortest.\n" +
+          "  -- Begge FN-ene er KN: 1:1 betyr at hver leietaker og hver eiendom står høyst én gang,\n" +
+          "  -- og ingen av dem er NULL i denne tabellen.\n\n" +
           "Administrere(Agent, Postnummer, By, Linje1, Linje2)\n" +
           "  KN, PN: {Agent}\n" +
           "  FN: Administrere(Agent) -> Agent(Navn)\n" +
           "      Administrere(Postnummer, By, Linje1, Linje2) -> Eiendom(Postnummer, By, Linje1, Linje2)\n" +
           "  -- 1:N: hver agent administrerer høyst én eiendom, men agenten har partiell\n" +
-          "  -- deltakelse. FN i Agent ville gitt NULL, så vi lager egen relasjon.\n\n" +
+          "  -- deltakelse. FN i Agent ville gitt NULL, så vi lager egen relasjon.\n" +
+          "  -- KN/PN {Agent}: hver agent står høyst én gang. Adressen er ikke KN, fordi en eiendom\n" +
+          "  -- kan ha mange agenter.\n\n" +
           "Visning(Leietaker, Agent, Postnummer, By, Linje1, Linje2, Dato)\n" +
           "  KN, PN: {Leietaker, Agent, Postnummer, By, Linje1, Linje2}\n" +
           "  FN: Visning(Leietaker) -> Leietaker(Navn)\n" +

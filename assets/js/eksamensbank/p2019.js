@@ -445,11 +445,11 @@
       del: "2",
       tekst: "<p>Realisering etter algoritmen (entiteter, svake entiteter, 1:1, M:N, flerverdiattributter):</p>",
       skjema: "Bygg(ByggNr, Navn, Nummer, Gate, Postnummer, Resepsjon_byggnr, Resepsjon_romnr, Åpningstid)\n" +
-        "  KN/PN: {ByggNr}\n  FN: Bygg(Resepsjon_byggnr, Resepsjon_romnr) -> Rom(ByggNr, RomNr)\n\n" +
-        "Rom(ByggNr, RomNr)\n  KN/PN: {ByggNr, RomNr}\n  FN: Rom(ByggNr) -> Bygg(ByggNr)\n\n" +
-        "Aktivitet(Navn, Tidspunkt)\n  KN/PN: {Navn}\n\n" +
-        "Sted(Aktivitet, ByggNr, RomNr)\n  KN/PN: {Aktivitet, ByggNr, RomNr}\n  FN: Sted(Aktivitet) -> Aktivitet(Navn)\n  FN: Sted(ByggNr, RomNr) -> Rom(ByggNr, RomNr)\n\n" +
-        "Utstyr(ByggNr, RomNr, Utstyr)\n  KN/PN: {ByggNr, RomNr, Utstyr}\n  FN: Utstyr(ByggNr, RomNr) -> Rom(ByggNr, RomNr)",
+        "  KN/PN: {ByggNr}\n  FN: Bygg(Resepsjon_byggnr, Resepsjon_romnr) -> Rom(ByggNr, RomNr)\n  -- BYGG er en vanlig entitet, og ByggNr er nøkkelen. Adresse er sammensatt og gir Nummer, Gate og Postnummer.\n  -- FN: RESEPSJON er 1:1 og partiell på begge sider, så ingen sammensmelting. Den legges i Bygg fordi de fleste bygg\n  -- har en resepsjon (færre NULL). Unik, men kan være NULL, så ikke KN. Sammensatt fordi Rom har PN {ByggNr, RomNr}.\n\n" +
+        "Rom(ByggNr, RomNr)\n  KN/PN: {ByggNr, RomNr}\n  FN: Rom(ByggNr) -> Bygg(ByggNr)\n  -- ROM er svak: RomNr er bare unik i ett bygg, så PN = ByggNr fra den identifiserende entiteten + RomNr.\n  -- FN-en er hele realiseringen av INNEHOLDER. Etasje er utledbar og droppes.\n\n" +
+        "Aktivitet(Navn, Tidspunkt)\n  KN/PN: {Navn}\n  -- AKTIVITET er en vanlig entitet, og Navn er nøkkelen.\n\n" +
+        "Sted(Aktivitet, ByggNr, RomNr)\n  KN/PN: {Aktivitet, ByggNr, RomNr}\n  FN: Sted(Aktivitet) -> Aktivitet(Navn)\n  FN: Sted(ByggNr, RomNr) -> Rom(ByggNr, RomNr)\n  -- STED er M:N og blir egen tabell. PN = alle FN-attributtene, fordi et rom kan ha mange aktiviteter og en aktivitet\n  -- mange rom, men hvert par bare én gang. FN-en til Rom er sammensatt fordi Rom har PN {ByggNr, RomNr}.\n\n" +
+        "Utstyr(ByggNr, RomNr, Utstyr)\n  KN/PN: {ByggNr, RomNr, Utstyr}\n  FN: Utstyr(ByggNr, RomNr) -> Rom(ByggNr, RomNr)\n  -- Flerverdiattributtet Utstyr blir egen tabell (én verdi per celle). KN = alle attributtene, fordi et rom kan ha\n  -- mye utstyr, men hvert utstyr står bare én gang per rom. FN-en peker på hele PN-en til Rom.",
       etter: "<p><b>Valg:</b></p><ul>" +
         "<li>Adresse er sammensatt, så bare bladene Nummer, Gate og Postnummer tas med.</li>" +
         "<li>ROM er svak: PN er ByggNr fra den identifiserende entiteten pluss RomNr. INNEHOLDER er dermed uttrykt gjennom FN-en og realiseres ikke på nytt.</li>" +

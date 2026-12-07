@@ -357,6 +357,123 @@
   };
   S.festival = [F.plateselskap, F.artist, F.frivillig, F.scene, F.oppgave, F.konsert, F.spiller, F.sjanger, F.vakt];
 
+  /* ---------- Begrunnelser: én grunn per linje (tabell, KN, PN, hver FN) ----------
+     Sensor trekker for hvert valg som ikke er forklart. Tryggest er én kort grunn per linje.
+     W(tabell, kn, pn, [fn…]) legges i notat og vises under linjen den hører til (tabHTML). */
+  function W(tab, kn, pn, fn) { return { tab: tab, kn: kn, pn: pn, fn: fn || [] }; }
+  function N(t, w) { t.notat = w; }
+  var KONSERT_W = W(
+    "KONSERT er en svak entitet og blir egen tabell.",
+    "Start er bare unik på én scene, så nøkkelen er PN-en til den identifiserende entiteten (Scene) pluss den svake nøkkelen Start.",
+    "Den eneste KN-en, så den er også PN.",
+    ["Scene peker på den identifiserende entiteten. Denne FN-en er hele realiseringen av PÅ, så PÅ får ingen egen tabell."]);
+  N(S.konsertNotasjon[0], KONSERT_W);
+  N(S.entiteter[0], W(
+    "FRIVILLIG er en vanlig entitet. Navn er sammensatt og gir Fornavn og Etternavn, og Alder droppes fordi den er utledbar.",
+    "Epost og Mobil er hver sin nøkkel i figuren, så begge blir KN.",
+    "Vi velger {Epost}, fordi det er den vi kjenner igjen en frivillig på. {Mobil} er fortsatt KN."));
+  N(S.entiteter[1], W(
+    "FESTIVALPASS er en vanlig entitet.",
+    "Passkode er en sammensatt nøkkel, så bladene År og Løpenr blir kolonner og danner én KN sammen.",
+    "Den eneste KN-en, så den er også PN."));
+  N(S.svake[0], W("SCENE er en vanlig entitet.", "Navn er nøkkelen i figuren.", "Den eneste KN-en."));
+  N(S.svake[1], KONSERT_W);
+  N(S.svake[2], W(
+    "LÅTPLASS er svak under KONSERT og blir egen tabell.",
+    "Nr er bare unik innen én konsert, så nøkkelen er hele PN-en til Konsert (Scene, Start) pluss den svake nøkkelen Nr.",
+    "Den eneste KN-en.",
+    ["Peker på hele PN-en til Konsert, fordi Konsert har en sammensatt PN. Den er hele realiseringen av I_LISTE."]));
+  N(S.sjef[0], W("FRIVILLIG er en vanlig entitet. Den får ingen FN, fordi SJEF legges på den totale siden (SCENE).",
+    "Epost er nøkkelen i figuren.", "Den eneste KN-en."));
+  var SCENE_W = W(
+    "SCENE er en vanlig entitet, og SJEF (1:1) legges her.",
+    "{Navn} er nøkkelen i figuren. {Sjef} er også KN: SJEF er 1:1, så hver frivillig er sjef for høyst én scene, og SCENE er total, så Sjef er aldri NULL.",
+    "{Navn}, fordi det er scenens egen nøkkel.",
+    ["FN-en står i Scene fordi SCENE har total deltakelse, så den blir aldri NULL. Sammensmelting er ikke lov, fordi FRIVILLIG er partiell."]);
+  N(S.sjef[1], SCENE_W);
+  N(S.armband[0], W(
+    "BÆRER er 1:1 med total deltakelse på begge sider, så FESTIVALPASS og ARMBÅND smeltes sammen til én tabell: ingen NULL og én tabell mindre. BÆRER trenger ingen FN, fordi pass og armbånd står i samme rad.",
+    "{År, Løpenr} er nøkkelen til passet og {Chipid} nøkkelen til armbåndet. Begge er fortsatt unike og aldri NULL, så begge er KN.",
+    "{År, Løpenr}, fordi tabellen først og fremst handler om passet. {Chipid} er fortsatt KN."));
+  var ARTIST_KN = "Artistnr og Kunstnernavn er hver sin nøkkel i figuren, så begge blir KN.";
+  var ARTIST_PN = "{Artistnr}, fordi et nummer er kort og ikke endrer seg. {Kunstnernavn} er fortsatt KN.";
+  var PLATE_W = W("PLATESELSKAP er en vanlig entitet. Den får ingen FN, fordi ett plateselskap har mange artister.",
+    "Orgnr er nøkkelen i figuren.", "Den eneste KN-en.");
+  N(S.kontrakt1[0], W(
+    "ARTIST er en vanlig entitet. KONTRAKT (1:N) realiseres her, og relasjonsattributtet Signert følger med FN-en.",
+    ARTIST_KN, ARTIST_PN,
+    ["ARTIST har N på sin strek, så hver artist har høyst ett plateselskap. FN-en får plass her og gir én tabell mindre. ARTIST er partiell, så den kan være NULL. Den er ikke KN, fordi mange artister kan ha samme plateselskap."]));
+  N(S.kontrakt1[1], PLATE_W);
+  N(S.kontrakt2[0], W("ARTIST er en vanlig entitet. KONTRAKT står i egen tabell, så Artist får ingen FN.", ARTIST_KN, ARTIST_PN));
+  N(S.kontrakt2[1], PLATE_W);
+  N(S.kontrakt2[2], W(
+    "Valg 2: KONTRAKT som egen tabell. Det gir ingen NULL for artister uten kontrakt, mot én tabell mer. Signert følger med hit.",
+    "{Artist}, fordi hver artist har høyst ett plateselskap og derfor står her høyst én gang.",
+    "PN = PN-en til N-siden (ARTIST).",
+    ["Hver kontrakt hører til en artist som finnes.",
+     "Hver kontrakt peker på et plateselskap som finnes. Ikke KN, fordi ett selskap kan stå på mange rader."]));
+  N(S.mn[0], W(
+    "SPILLER er M:N og blir alltid egen tabell: ingen av sidene har plass til mange partnere i én kolonne. Honorar er et relasjonsattributt og blir en vanlig kolonne.",
+    "Samme artist og samme konsert kan gå igjen, men hvert par bare én gang, så KN = alle FN-attributtene.",
+    "Den eneste KN-en.",
+    ["Peker på artisten som spiller.", "Sammensatt FN, fordi Konsert har PN {Scene, Start}."]));
+  N(S.mn[1], W(
+    "OPPVARMING er en rekursiv M:N-relasjon på ARTIST, så den blir egen tabell. Kolonnene får rollenavn, ellers ville to kolonner hett det samme.",
+    "Hvert par hovedartist og oppvarmer kan bare forekomme én gang, så KN = begge FN-ene.",
+    "Den eneste KN-en.",
+    ["Hovedartisten er en artist som finnes.", "Oppvarmeren er også en artist som finnes."]));
+  N(S.flerverdi[0], W(
+    "Én celle kan bare ha én verdi (1NF), så flerverdiattributtet Sjanger blir egen tabell.",
+    "Samme artist og samme sjanger kan gå igjen, men hvert par bare én gang, så KN = begge attributtene.",
+    "Den eneste KN-en.",
+    ["Hver sjanger hører til en artist som finnes."]));
+  N(S.flerverdi[1], W(
+    "Samme regel som for Sjanger: flerverdiattributtet Språk blir egen tabell.",
+    "Hvert par frivillig og språk forekommer bare én gang, så KN = begge attributtene.",
+    "Den eneste KN-en.",
+    ["Hvert språk hører til en frivillig som finnes."]));
+  N(S.naereA[0], W("OPPGAVE er en vanlig entitet.", "Navn er nøkkelen i figuren.", "Den eneste KN-en."));
+  var VAKT_FNW = ["Én FN til hver deltaker i den ternære relasjonen: frivilligen finnes.", "Scenen finnes.", "Oppgaven finnes."];
+  N(S.naereA[1], W(
+    "VAKT er ternær og blir alltid egen tabell. Timer er et relasjonsattributt og en vanlig kolonne.",
+    "1 ved OPPGAVE betyr at frivillig og scene sammen bestemmer oppgaven. Derfor er {Frivillig, Scene} KN, og Oppgave er ikke med.",
+    "Den eneste KN-en.", VAKT_FNW));
+  N(S.naereB[0], W(
+    "VAKT er ternær og blir egen tabell.",
+    "1 ved OPPGAVE gir KN {Frivillig, Scene}. 1 ved SCENE gir KN {Frivillig, Oppgave}. Begge skrives som KN.",
+    "{Frivillig, Scene}, som i eksempel A. Begge valgene er riktige.", VAKT_FNW));
+  N(S.naereC[0], W(
+    "VAKT er ternær og blir egen tabell.",
+    "Med mange på alle sider bestemmer ingen to deltakere den tredje, så KN er alle tre FN-ene.",
+    "Den eneste KN-en.", VAKT_FNW));
+  N(S.subA[0], W("Superklassen GJEST får egen tabell.", "Gid er nøkkelen.", "Den eneste KN-en."));
+  function subW(navn, ord) { return W(
+    "Subklassen " + navn + " får egen tabell med bare sine egne attributter.",
+    "Subklassen bruker superklassens PN, fordi hver " + ord + " er nøyaktig én gjest.",
+    "Den eneste KN-en.",
+    ["FN-en til Gjest sørger for at hver " + ord + " også er en gjest (Vip ⊆ Gjest)."]); }
+  N(S.subA[1], subW("Vip", "VIP"));
+  N(S.subA[2], subW("Presse", "presseperson"));
+  S.subA[2].notat.fn = ["FN-en til Gjest sørger for at hver presseperson også er en gjest (Presse ⊆ Gjest)."];
+  N(S.subB[0], W("Alt i én tabell: Bord og Medium blir NULL for alle som ikke er med i subklassen.", "Gid er nøkkelen.", "Den eneste KN-en."));
+  N(S.subC[0], W("Superklassen GJEST får egen tabell.", "Gid er nøkkelen.", "Den eneste KN-en."));
+  N(S.subC[1], W("Feil etter kurset: subklassen har fått en egen nøkkel.", "{Vipnr} er en ny nøkkel, så samme gjest kan stå flere ganger.",
+    "Skulle vært {Gid}, superklassens PN.", ["Peker på gjesten, men hindrer ikke at samme gjest står flere ganger."]));
+  N(S.subC[2], W("Feil etter kurset: samme feil som i Vip.", "{Pressenr} er en ny nøkkel, så samme gjest kan stå flere ganger.",
+    "Skulle vært {Gid}.", ["Peker på gjesten, men hindrer ikke at samme gjest står flere ganger."]));
+  /* Hele festivalen (spiller, sjanger og vakt gjenbruker S-objektene over) */
+  N(F.plateselskap, PLATE_W);
+  N(F.artist, W(
+    "ARTIST er en vanlig entitet. KONTRAKT (1:N) realiseres her (valg 1).",
+    ARTIST_KN, ARTIST_PN,
+    ["ARTIST har N på sin strek, så hver artist har høyst ett plateselskap. Én tabell mindre, mot NULL for artister uten kontrakt (ARTIST er partiell). Ikke KN, fordi mange artister kan ha samme plateselskap."]));
+  N(F.frivillig, W(
+    "FRIVILLIG er en vanlig entitet. Navn gir Fornavn og Etternavn, og Alder droppes fordi den kan regnes ut fra Fdato. Ingen FN, fordi SJEF legges i Scene.",
+    "Epost er nøkkelen i figuren.", "Den eneste KN-en."));
+  N(F.scene, SCENE_W);
+  N(F.oppgave, S.naereA[0].notat);
+  N(F.konsert, KONSERT_W);
+
   var REGLER = {
     start: "Start", entitet: "Regel 1 · vanlig entitet", svak: "Regel 2 · svak entitet", "1:1": "Regel 3 · 1:1-relasjon",
     "1:N": "Regel 4 · 1:N-relasjon", "M:N": "Regel 5 · M:N-relasjon", flerverdi: "Regel 6 · flerverdiattributt",

@@ -647,13 +647,13 @@
       del: "1.3",
       tekst: "<p>Realisering etter algoritmen (entiteter, svake entiteter, 1:1, 1:N, M:N, flerverdiattributter):</p>",
       skjema: "Book(ISBN, Web_address, Title, Publisher, Publication_year, Main_contact, Contact_email)\n" +
-        "  KN: {ISBN}, {Web_address}\n  PN: ISBN\n  FN: Book(Publisher) -> Publisher(Pid)\n  FN: Book(Main_contact) -> Author(Id)\n\n" +
-        "Author(Id, First_name, Last_name, Phone_number)\n  KN/PN: {Id}\n\n" +
-        "Publisher(Pid)\n  KN/PN: {Pid}\n\n" +
-        "Chapter(ISBN, Chapter_number, Title)\n  KN/PN: {ISBN, Chapter_number}\n  FN: Chapter(ISBN) -> Book(ISBN)\n\n" +
-        "Authored_by(ISBN, Author_id)\n  KN/PN: {ISBN, Author_id}\n  FN: Authored_by(ISBN) -> Book(ISBN)\n  FN: Authored_by(Author_id) -> Author(Id)\n\n" +
-        "Contract(Author_id, Pid, Amount)\n  KN/PN: {Author_id, Pid}\n  FN: Contract(Author_id) -> Author(Id)\n  FN: Contract(Pid) -> Publisher(Pid)\n\n" +
-        "Publisher_office(Pid, Office)\n  KN/PN: {Pid, Office}\n  FN: Publisher_office(Pid) -> Publisher(Pid)",
+        "  KN: {ISBN}, {Web_address}\n  PN: ISBN\n  FN: Book(Publisher) -> Publisher(Pid)\n  FN: Book(Main_contact) -> Author(Id)\n  -- BOOK er en vanlig entitet. ISBN og Web_address er begge nøkler i figuren, så begge er KN. PN ISBN: den vanlige identifikatoren.\n  -- FN Publisher: IS_PUBLISHED_BY er 1:N med BOOK på N-siden, så FN-en og Publication_year står her. BOOK er partiell,\n  -- så den kan være NULL. Ikke KN, fordi et forlag har mange bøker.\n  -- FN Main_contact: HAS_MAIN_CONTACT er 1:1, partiell på begge sider. Legges i Book fordi de fleste bøker har en\n  -- kontaktperson. Unik, men kan være NULL, så ikke KN. Email på relasjonen følger med som Contact_email.\n\n" +
+        "Author(Id, First_name, Last_name, Phone_number)\n  KN/PN: {Id}\n  -- AUTHOR er en vanlig entitet, og Id er nøkkelen. Name er sammensatt og gir First_name og Last_name.\n\n" +
+        "Publisher(Pid)\n  KN/PN: {Pid}\n  -- PUBLISHER er en vanlig entitet, og Pid er nøkkelen. Office er flerverdi og får egen tabell.\n\n" +
+        "Chapter(ISBN, Chapter_number, Title)\n  KN/PN: {ISBN, Chapter_number}\n  FN: Chapter(ISBN) -> Book(ISBN)\n  -- CHAPTER er svak: Chapter_number er bare unik i én bok, så PN = ISBN fra den identifiserende entiteten + Chapter_number.\n  -- FN-en er hele realiseringen av CONTAINS.\n\n" +
+        "Authored_by(ISBN, Author_id)\n  KN/PN: {ISBN, Author_id}\n  FN: Authored_by(ISBN) -> Book(ISBN)\n  FN: Authored_by(Author_id) -> Author(Id)\n  -- IS_AUTHORED_BY er M:N og blir egen tabell. PN = begge FN-ene, fordi en bok har mange forfattere og en forfatter\n  -- mange bøker, men hvert par bare én gang.\n\n" +
+        "Contract(Author_id, Pid, Amount)\n  KN/PN: {Author_id, Pid}\n  FN: Contract(Author_id) -> Author(Id)\n  FN: Contract(Pid) -> Publisher(Pid)\n  -- HAS_CONTRACT_WITH er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par forfatter og forlag bare har én kontrakt.\n  -- Amount er et relasjonsattributt og ikke del av nøkkelen.\n\n" +
+        "Publisher_office(Pid, Office)\n  KN/PN: {Pid, Office}\n  FN: Publisher_office(Pid) -> Publisher(Pid)\n  -- Flerverdiattributtet Office blir egen tabell. KN = begge attributtene, fordi et forlag kan ha mange kontorer.",
       etter: "<p><b>Valg:</b></p><ul>" +
         "<li>Book har to kandidatnøkler. ISBN er valgt som PN fordi det er den vanlige identifikatoren for bøker.</li>" +
         "<li>Name i AUTHOR er sammensatt, så bare bladene First_name og Last_name tas med.</li>" +

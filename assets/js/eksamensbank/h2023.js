@@ -713,14 +713,14 @@
           "<li><b>SKREVET, FOR, RELATERT (M:N):</b> egne relasjoner der nøkkelen er begge fremmednøklene sammen.</li>" +
           "<li><b>Nøkkelord (flerverdi):</b> egen relasjon der begge attributtene er nøkkel.</li></ul>" +
           "<p>Understrek = kandidatnøkkel, fet = primærnøkkel. Her er det skrevet som KN/PN/FN under hver relasjon.</p>",
-        skjema: "Journalist(brukernavn, navn)\n  KN/PN: {brukernavn}\n\n" +
-          "Redaktør(epost, rednr, avisnr, navn)\n  KN: {epost}, {rednr, avisnr}\n  PN: {epost}\n\n" +
-          "Tema(navn, beskrivelse)\n  KN/PN: {navn}\n\n" +
-          "Artikkel(aid, tittel, innhold, dato, godkjent_av, godkjent_dato, tema)\n  KN/PN: {aid}\n  FN: Artikkel(godkjent_av) -> Redaktør(epost)\n  FN: Artikkel(tema) -> Tema(navn)\n\n" +
-          "Skrevet(brukernavn, aid)\n  KN/PN: {brukernavn, aid}\n  FN: Skrevet(brukernavn) -> Journalist(brukernavn)\n  FN: Skrevet(aid) -> Artikkel(aid)\n\n" +
-          "For(redaktør, tema)\n  KN/PN: {redaktør, tema}\n  FN: For(redaktør) -> Redaktør(epost)\n  FN: For(tema) -> Tema(navn)\n\n" +
-          "Relatert(aid1, aid2)\n  KN/PN: {aid1, aid2}\n  FN: Relatert(aid1) -> Artikkel(aid)\n  FN: Relatert(aid2) -> Artikkel(aid)\n\n" +
-          "Nøkkelord(aid, ord)\n  KN/PN: {aid, ord}\n  FN: Nøkkelord(aid) -> Artikkel(aid)",
+        skjema: "Journalist(brukernavn, navn)\n  KN/PN: {brukernavn}\n  -- JOURNALIST er en vanlig entitet, og brukernavn er nøkkelen. Epost er utledbar og droppes.\n\n" +
+          "Redaktør(epost, rednr, avisnr, navn)\n  KN: {epost}, {rednr, avisnr}\n  PN: {epost}\n  -- REDAKTØR er en vanlig entitet. Epost og RID er begge nøkler i figuren, og RID gir rednr og avisnr, så begge er KN.\n  -- PN epost: én kolonne er enklere å peke på.\n\n" +
+          "Tema(navn, beskrivelse)\n  KN/PN: {navn}\n  -- TEMA er en vanlig entitet, og navn er nøkkelen.\n\n" +
+          "Artikkel(aid, tittel, innhold, dato, godkjent_av, godkjent_dato, tema)\n  KN/PN: {aid}\n  FN: Artikkel(godkjent_av) -> Redaktør(epost)\n  FN: Artikkel(tema) -> Tema(navn)\n  -- ARTIKKEL er en vanlig entitet, og aid er nøkkelen.\n  -- FN godkjent_av: GODKJENT er 1:N med ARTIKKEL på N-siden, og ARTIKKEL er total, så den er aldri NULL. Datoen følger med.\n  -- FN tema: INNEN er 1:N med ARTIKKEL på N-siden. ARTIKKEL er partiell, så den kan være NULL.\n  -- Ingen av FN-ene er KN, fordi en redaktør og et tema har mange artikler.\n\n" +
+          "Skrevet(brukernavn, aid)\n  KN/PN: {brukernavn, aid}\n  FN: Skrevet(brukernavn) -> Journalist(brukernavn)\n  FN: Skrevet(aid) -> Artikkel(aid)\n  -- SKREVET er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par journalist og artikkel bare forekommer én gang.\n\n" +
+          "For(redaktør, tema)\n  KN/PN: {redaktør, tema}\n  FN: For(redaktør) -> Redaktør(epost)\n  FN: For(tema) -> Tema(navn)\n  -- FOR er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par redaktør og tema bare forekommer én gang.\n\n" +
+          "Relatert(aid1, aid2)\n  KN/PN: {aid1, aid2}\n  FN: Relatert(aid1) -> Artikkel(aid)\n  FN: Relatert(aid2) -> Artikkel(aid)\n  -- RELATERT er rekursiv M:N og blir egen tabell. Begge FN-ene peker på Artikkel, så kolonnene får hvert sitt navn.\n  -- PN = begge, fordi hvert par artikler bare forekommer én gang.\n\n" +
+          "Nøkkelord(aid, ord)\n  KN/PN: {aid, ord}\n  FN: Nøkkelord(aid) -> Artikkel(aid)\n  -- Flerverdiattributtet nøkkelord blir egen tabell. KN = begge attributtene, fordi en artikkel har mange nøkkelord.",
         poeng: ["Journalist, Redaktør, Tema, Artikkel (4 × 1p)", "GODKJENT, INNEN, SKREVET, FOR (4 × 1p)",
                 "RELATERT med to fremmednøkler (1,5p)", "Nøkkelord (0,5p)"] }
     ],

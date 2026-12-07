@@ -579,18 +579,18 @@
     svar: [{
       del: "4",
       tekst: "<p>Realisering etter algoritmen (entiteter, svake entiteter, 1:1, 1:N, M:N, flerverdiattributter):</p>",
-      skjema: "Spiller(Personnr, Navn, Klubb, Rating)\n  KN/PN: {Personnr}\n\n" +
-        "Brikke(Symbol, Verdi)\n  KN/PN: {Symbol}\n\n" +
-        "Åpning(ECO, Navn)\n  KN: {ECO}, {Navn}\n  PN: ECO\n\n" +
+      skjema: "Spiller(Personnr, Navn, Klubb, Rating)\n  KN/PN: {Personnr}\n  -- SPILLER er en vanlig entitet, og Personnr er nøkkelen.\n\n" +
+        "Brikke(Symbol, Verdi)\n  KN/PN: {Symbol}\n  -- BRIKKE er en vanlig entitet, og Symbol er nøkkelen.\n\n" +
+        "Åpning(ECO, Navn)\n  KN: {ECO}, {Navn}\n  PN: ECO\n  -- ÅPNING er en vanlig entitet med to nøkler i figuren, så begge er KN. PN ECO: en kort, standardisert kode.\n\n" +
         "Parti(ID, Start, Slutt, HvitSpiller, SortSpiller, Åpning, Variasjon)\n  KN/PN: {ID}\n" +
-        "  FN: Parti(HvitSpiller) -> Spiller(Personnr)\n  FN: Parti(SortSpiller) -> Spiller(Personnr)\n  FN: Parti(Åpning) -> Åpning(ECO)\n\n" +
-        "Trekk(Symbol, FraRute, TilRute)\n  KN/PN: {Symbol, FraRute, TilRute}\n  FN: Trekk(Symbol) -> Brikke(Symbol)\n\n" +
+        "  FN: Parti(HvitSpiller) -> Spiller(Personnr)\n  FN: Parti(SortSpiller) -> Spiller(Personnr)\n  FN: Parti(Åpning) -> Åpning(ECO)\n  -- PARTI er en vanlig entitet, og ID er nøkkelen. TID er sammensatt og gir Start og Slutt.\n  -- HVIT_SPILLER, SORT_SPILLER og HAR_ÅPNING er 1:N med PARTI på N-siden, så FN-ene står her. PARTI er total, så de er\n  -- aldri NULL. Ikke KN, fordi en spiller og en åpning har mange partier. De to FN-ene til Spiller får hvert sitt rollenavn.\n\n" +
+        "Trekk(Symbol, FraRute, TilRute)\n  KN/PN: {Symbol, FraRute, TilRute}\n  FN: Trekk(Symbol) -> Brikke(Symbol)\n  -- TREKK er svak: (FraRute, TilRute) er bare unik for én brikke, så PN = Symbol fra den identifiserende entiteten\n  -- + den svake nøkkelen. FN-en er hele realiseringen av FLYTTER.\n\n" +
         "DelAv(Parti, Symbol, FraRute, TilRute, TrekkNummer)\n  KN/PN: {Parti, Symbol, FraRute, TilRute}\n" +
-        "  FN: DelAv(Parti) -> Parti(ID)\n  FN: DelAv(Symbol, FraRute, TilRute) -> Trekk(Symbol, FraRute, TilRute)\n\n" +
+        "  FN: DelAv(Parti) -> Parti(ID)\n  FN: DelAv(Symbol, FraRute, TilRute) -> Trekk(Symbol, FraRute, TilRute)\n  -- DEL_AV er M:N og blir egen tabell. PN = alle FN-attributtene, fordi hvert par parti og trekk bare forekommer én gang.\n  -- FN-en til Trekk er sammensatt fordi Trekk har PN (Symbol, FraRute, TilRute). TrekkNummer er et relasjonsattributt.\n\n" +
         "BestårAv(Åpning, Symbol, FraRute, TilRute, TrekkNummer)\n  KN/PN: {Åpning, Symbol, FraRute, TilRute}\n" +
-        "  FN: BestårAv(Åpning) -> Åpning(ECO)\n  FN: BestårAv(Symbol, FraRute, TilRute) -> Trekk(Symbol, FraRute, TilRute)\n\n" +
+        "  FN: BestårAv(Åpning) -> Åpning(ECO)\n  FN: BestårAv(Symbol, FraRute, TilRute) -> Trekk(Symbol, FraRute, TilRute)\n  -- BESTÅR_AV er M:N, samme grunn: hvert par åpning og trekk forekommer bare én gang. TrekkNummer er et relasjonsattributt.\n\n" +
         "Foretrekker(Spiller, Åpning)\n  KN/PN: {Spiller, Åpning}\n" +
-        "  FN: Foretrekker(Spiller) -> Spiller(Personnr)\n  FN: Foretrekker(Åpning) -> Åpning(ECO)",
+        "  FN: Foretrekker(Spiller) -> Spiller(Personnr)\n  FN: Foretrekker(Åpning) -> Åpning(ECO)\n  -- FORETREKKER er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par spiller og åpning bare forekommer én gang.",
       etter: "<p><b>Valg:</b></p><ul>" +
         "<li>Den sammensatte TID blir Start og Slutt. Det utledbare attributtet Farge tas ikke med.</li>" +
         "<li>Åpning har to kandidatnøkler. ECO er valgt som PN fordi den er en kort, standardisert kode. Navn er fortsatt KN (UNIQUE, NOT NULL).</li>" +

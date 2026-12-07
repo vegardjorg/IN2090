@@ -693,14 +693,14 @@
       del: "4",
       tekst: "<p>Realisering etter algoritmen (entiteter, svak entitet, 1:1, 1:N, M:N, flerverdiattributt):</p>",
       skjema: "Music_album(Id, Web_page, Name, Price, Recorded_by, Recording_date, Created_by)\n" +
-        "  KN: {Id}, {Web_page}\n  PN: Id\n  FN: Music_album(Recorded_by) -> Record_house(OrgNr)\n  FN: Music_album(Created_by) -> Music_band(Id)\n\n" +
-        "Song(Album_id, SongNr, Name, Duration)\n  KN/PN: {Album_id, SongNr}\n  FN: Song(Album_id) -> Music_album(Id)\n\n" +
-        "Record_house(OrgNr, Name)\n  KN/PN: {OrgNr}\n\n" +
-        "Record_house_phone(OrgNr, PhoneNr)\n  KN/PN: {OrgNr, PhoneNr}\n  FN: Record_house_phone(OrgNr) -> Record_house(OrgNr)\n\n" +
-        "Music_band(Id, Name, Email, Phone, Manager, Appointment_date)\n  KN/PN: {Id}\n  FN: Music_band(Manager) -> Singer(Id)\n\n" +
-        "Singer(Id, Name, Mentor)\n  KN/PN: {Id}\n  FN: Singer(Mentor) -> Singer(Id)\n\n" +
-        "Has_member(Band_id, Singer_id, Start_date)\n  KN/PN: {Band_id, Singer_id}\n  FN: Has_member(Band_id) -> Music_band(Id)\n  FN: Has_member(Singer_id) -> Singer(Id)\n\n" +
-        "Has_discount_with(Band_id, OrgNr, Discount_amount)\n  KN/PN: {Band_id, OrgNr}\n  FN: Has_discount_with(Band_id) -> Music_band(Id)\n  FN: Has_discount_with(OrgNr) -> Record_house(OrgNr)",
+        "  KN: {Id}, {Web_page}\n  PN: Id\n  FN: Music_album(Recorded_by) -> Record_house(OrgNr)\n  FN: Music_album(Created_by) -> Music_band(Id)\n  -- MUSIC_ALBUM er en vanlig entitet med to nøkler i figuren, så begge er KN. PN Id: kort og stabil.\n  -- RECORDED_BY og CREATED_BY er 1:N med MUSIC_ALBUM på N-siden, så FN-ene står her, og Recording_date følger med.\n  -- MUSIC_ALBUM er partiell, så de kan være NULL. Ikke KN, fordi et plateselskap og et band har mange album.\n\n" +
+        "Song(Album_id, SongNr, Name, Duration)\n  KN/PN: {Album_id, SongNr}\n  FN: Song(Album_id) -> Music_album(Id)\n  -- SONG er svak: SongNr er bare unik i ett album, så PN = Album_id fra den identifiserende entiteten + SongNr.\n  -- FN-en er hele realiseringen av CONSISTS_OF.\n\n" +
+        "Record_house(OrgNr, Name)\n  KN/PN: {OrgNr}\n  -- RECORD_HOUSE er en vanlig entitet, og OrgNr er nøkkelen. PhoneNr er flerverdi og får egen tabell.\n\n" +
+        "Record_house_phone(OrgNr, PhoneNr)\n  KN/PN: {OrgNr, PhoneNr}\n  FN: Record_house_phone(OrgNr) -> Record_house(OrgNr)\n  -- Flerverdiattributtet PhoneNr blir egen tabell. KN = begge attributtene, fordi et plateselskap kan ha mange numre.\n\n" +
+        "Music_band(Id, Name, Email, Phone, Manager, Appointment_date)\n  KN/PN: {Id}\n  FN: Music_band(Manager) -> Singer(Id)\n  -- MUSIC_BAND er en vanlig entitet, og Id er nøkkelen. ContactInfo er sammensatt og gir Email og Phone.\n  -- FN Manager: HAS_MANAGER er 1:1, partiell på begge sider. Legges i Music_band fordi de fleste band har en manager.\n  -- Unik, men kan være NULL, så ikke KN. Appointment_date følger med relasjonen.\n\n" +
+        "Singer(Id, Name, Mentor)\n  KN/PN: {Id}\n  FN: Singer(Mentor) -> Singer(Id)\n  -- SINGER er en vanlig entitet, og Id er nøkkelen.\n  -- MENTORS er rekursiv 1:N: hver sanger har høyst én mentor, så Mentor står i Singer og peker på Singer selv.\n  -- SINGER er partiell, så den kan være NULL. Ikke KN, fordi én mentor kan ha mange mentees.\n\n" +
+        "Has_member(Band_id, Singer_id, Start_date)\n  KN/PN: {Band_id, Singer_id}\n  FN: Has_member(Band_id) -> Music_band(Id)\n  FN: Has_member(Singer_id) -> Singer(Id)\n  -- HAS_MEMBER er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par band og sanger bare forekommer én gang.\n  -- Start_date er et relasjonsattributt og ikke del av nøkkelen.\n\n" +
+        "Has_discount_with(Band_id, OrgNr, Discount_amount)\n  KN/PN: {Band_id, OrgNr}\n  FN: Has_discount_with(Band_id) -> Music_band(Id)\n  FN: Has_discount_with(OrgNr) -> Record_house(OrgNr)\n  -- HAS_DISCOUNT_WITH er M:N og blir egen tabell. PN = begge FN-ene, fordi hvert par band og plateselskap bare forekommer\n  -- én gang. Discount_amount er et relasjonsattributt.",
       etter: "<p><b>Valg:</b></p><ul>" +
         "<li>Music_album har to kandidatnøkler. Id er valgt som PN fordi den er kort og stabil.</li>" +
         "<li>ContactInfo er sammensatt, så bare delene Email og Phone tas med.</li>" +

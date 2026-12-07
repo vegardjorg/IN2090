@@ -63,3 +63,11 @@
 .rs-figpair { display: flex; flex-wrap: wrap; gap: 0 1.2rem; align-items: flex-start; }
 .rs-figpair > figure { flex: 0 0 auto; max-width: 100%; min-width: 0; }
 .rs-figpair > div { flex: 1 1 300px; min-width: 0; }
+
+/* Begrunnelse under hver linje i skjemaet (notat-objekt fra data-realisering.js) */
+.rs-tab .rs-why { padding-left: 2.2rem; font-family: var(--font); font-size: 12.5px; line-height: 1.4;
+  color: var(--color-on-surface-variant); margin: 0 0 .15rem; }
+.rs-tab .rs-why::before { content: "– "; }
+.rs-tab .rs-why-tab { padding-left: 1.1rem; margin-bottom: .25rem; }
+.rs-tab.rs-new .rs-why { color: inherit; }
+.rs-stage-schema .rs-why { display: none; }   /* stegspilleren forklarer i teksten ved siden av */
