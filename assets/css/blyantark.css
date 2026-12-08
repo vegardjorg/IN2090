@@ -127,8 +127,8 @@
 .ba-skissenote { margin: .1rem 0 0; color: var(--color-on-surface-variant); }
 
 /* Bredt oppsett på siden: arket er ikke høyere enn at forklaringen under får plass i samme skjermbilde */
-.ba-bred:not(.ba-pop) .ba-vindu { height: clamp(15rem, calc(100vh - 32rem), 40rem); }
-.ba-bred:not(.ba-pop) .ba-figkol { max-height: clamp(15rem, calc(100vh - 32rem), 40rem); overflow: auto; }
+.ba-bred:not(.ba-pop) .ba-vindu { height: clamp(26rem, calc(100vh - 14rem), 46rem); }   /* ikke en tynn stripe på lave PC-skjermer: forklaringen kan heller ligge under */
+.ba-bred:not(.ba-pop) .ba-figkol { max-height: clamp(26rem, calc(100vh - 14rem), 46rem); overflow: auto; }
 .ba-bred:not(.ba-pop) .stepplayer > .sp-explain { max-height: 10rem; overflow-y: auto; overscroll-behavior: contain; }
 
 /* Smal skjerm: arket ruller nedover, notatene blir mindre */
@@ -173,7 +173,7 @@ html.ba-modal-aapen { overflow: hidden; }
 .ba-pop .ba-arkkol { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .ba-pop .ba-vindu { height: auto; flex: 1 1 auto; min-height: 0; }
 .ba-pop .ba-figkol { min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.ba-pop .stepplayer > .sp-explain { flex: none; max-height: 28vh; min-height: 0 !important; overflow-y: auto; overscroll-behavior: contain; margin-top: .4rem; }
+.ba-pop .stepplayer > .sp-explain { flex: none; max-height: 22vh; min-height: 0 !important; overflow-y: auto; overscroll-behavior: contain; margin-top: .4rem; }
 .ba-pop .stepplayer > :not(.sp-frame):not(.sp-explain) { flex: none; }
 @media (max-width: 620px) {
   .ba-modal { padding: 0; }
@@ -181,3 +181,16 @@ html.ba-modal-aapen { overflow: hidden; }
   .ba-modal-kropp { padding: .2rem .4rem .6rem; }
   .ba-lukk-tx { display: none; }
 }
+
+/* Lave vinduer (laptop): ark og figur skal få mest plass i stor visning. Tegnforklaringen skjules,
+   og forklaringen under krymper, så arket aldri blir en tynn stripe. */
+@media (max-height: 820px) {
+  .ba-pop .stepplayer > .sp-explain { max-height: 18vh; font-size: .95em; }
+}
+@media (max-height: 720px) {
+  .ba-pop .ba-forkl { display: none; }
+  .ba-pop .stepplayer > .sp-explain { max-height: 16vh; }
+}
+
+/* Stegspillerens scene sentrerer innholdet. Uten diagram (steg 1–2) krympet arket da til en smal stripe. */
+.sp-stage.ba-stage > .ba-scene { align-self: stretch; width: 100%; }
