@@ -1066,6 +1066,197 @@
     "Gruppert på aid, ikke bare navn"
   ];
 
+  /* ---------- Fra oppgavetekst til SQL (demotypen tekstSteg, se side-h2025.js) ----------
+     Én demo per oppgave, lagt FØRST i demoer. kode er hele koden så langt, og siste steg er nøyaktig
+     svaret i S (samme tekst som i løsningen). setninger og nokkel er ordrette utdrag av oppgaveteksten
+     i eksamensbanken (sjekket mot banken). Hvert steg sier hva teksten sier, og hva vi derfor skriver. */
+  function R(setninger, nokkel) { return { setninger: setninger, nokkel: nokkel }; }
+  function K() { return Array.prototype.slice.call(arguments).join("\n"); }
+  var TS_TITTEL = "Fra oppgavetekst til SQL, steg for steg";
+  var TS_TEKST = "<p>Over koden står oppgaveteksten. Setningen som styrer steget er grønn, og ordene som avgjør valget er gule. Koden vokser ett steg om gangen, og linjene som er nye i steget er uthevet.</p>";
+  var TS_TEKST5 = "<p>Vi leser oppgaveteksten bit for bit. For hver bit skriver vi litt mer kode. Det grønne i teksten viser hvilken bit vi leser nå, og det uthevede i koden er det vi nettopp skrev.</p>";
+  var TS = {};
+
+  var S22 = "Skriv en SQL-spørring som finner beskrivelse og navn på ansvarlig ansatt på alle oppgaver med frist i dag.";
+  var K22 = [
+    "SELECT o.beskrivelse, a.navn",
+    "FROM oppgave AS o",
+    "  INNER JOIN ansatt AS a ON (o.ansvarlig = a.aid)",
+    "  LEFT JOIN ansatt AS a ON (o.ansvarlig = a.aid)",
+    "-- Alle oppgaver med frist i dag, også de uten ansvarlig (navn blir NULL)"
+  ];
+  TS["2-2"] = [
+    { tag: "Hva skal ut?", tekstRef: R([S22], ["beskrivelse og navn"]),
+      tekst: "Teksten sier «beskrivelse og navn» → derfor to kolonner i SELECT. Beskrivelsen står i oppgave og navnet i ansatt, så vi gir tabellene korte kallenavn: o og a.",
+      eli5: "Oppgaven vil vite to ting: hva oppgaven går ut på, og hvem som har ansvaret. De to tingene skriver vi øverst, i SELECT.",
+      kode: K(K22[0]) },
+    { tag: "Hovedtabellen", tekstRef: R([S22], ["oppgaver"]),
+      tekst: "Teksten sier at vi leter blant «oppgaver» → derfor står oppgave i FROM. Spørringen kjører ikke ennå, for a finnes ikke før neste steg.",
+      eli5: "Vi skal se på oppgavelista, så den legger vi på bordet først. Navnet på den ansvarlige mangler fortsatt. Det henter vi i neste steg.",
+      kode: K(K22[0], K22[1]) },
+    { tag: "Koble på ansatt", tekstRef: R([S22], ["ansvarlig ansatt"]),
+      tekst: "Teksten sier «ansvarlig ansatt» → derfor følger vi fremmednøkkelen ansvarlig til " + m("ansatt.aid") + ". Vi starter med en vanlig (indre) join.",
+      eli5: "På oppgavelappen står bare nummeret til den ansvarlige. Vi slår opp nummeret i ansattlista og finner navnet.",
+      kode: K(K22[0], K22[1], K22[2]) },
+    { tag: "«alle» gir LEFT JOIN", tekstRef: R([S22], ["alle oppgaver"]),
+      tekst: "Teksten sier «alle oppgaver» → derfor LEFT JOIN. En oppgave uten ansvarlig har NULL i ansvarlig og ville forsvunnet med indre join. Med LEFT JOIN blir den med, og navnet blir NULL. Kommentaren øverst forteller sensor om valget.",
+      eli5: "«Alle» betyr at ingen oppgave skal falle ut. Noen oppgaver har ingen ansvarlig. LEFT JOIN tar dem med likevel og skriver «vet ikke» (NULL) der navnet skulle stått.",
+      kode: K(K22[4], K22[0], K22[1], K22[3]) },
+    { tag: "Frist i dag", tekstRef: R([S22, "Du kan bruke current_date for dagens dato."], ["frist i dag", "current_date"]),
+      tekst: "Teksten sier «frist i dag» og gir hintet current_date → derfor " + m("WHERE o.frist = current_date") + ". Betingelsen står på venstre tabell (oppgave), så LEFT JOIN beholder fortsatt oppgavene uten ansvarlig. Nå er svaret ferdig.",
+      eli5: "Til slutt plukker vi bare oppgavene med frist i dag. current_date er dagens dato, som databasen alltid vet. Da virker spørringen hver dag.",
+      kode: S["2-2"] }
+  ];
+
+  var K23 = {
+    lag: "CREATE TABLE emneord (",
+    opp: "  oppgave int NOT NULL REFERENCES oppgave(oid),",
+    ord: "  ord text NOT NULL CHECK (length(ord) >= 3)",
+    slutt: ");",
+    ins: K("INSERT INTO emneord (oppgave, ord) VALUES", "  (1, 'Struktur'),", "  (2, 'Design'),", "  (2, 'CSS');")
+  };
+  TS["2-3"] = [
+    { tag: "Ny tabell", tekstRef: R(["Skriv en SQL-kommando som oppretter ny tabell med navn emneord som skal ha følgende kolonner:"], ["oppretter ny tabell med navn emneord"]),
+      tekst: "Teksten sier «oppretter ny tabell med navn emneord» → derfor " + m("CREATE TABLE emneord") + ". Kolonnene kommer inni parentesen.",
+      eli5: "Vi lager en ny, tom tabell som heter emneord. Kolonnene fyller vi inn i de neste stegene.",
+      kode: K(K23.lag, K23.slutt) },
+    { tag: "Kolonnen oppgave", tekstRef: R(["oppgave som er en fremmenøkkel til oppgave(oid)"], ["fremmenøkkel til oppgave(oid)"]),
+      tekst: "Teksten sier at oppgave er en fremmednøkkel til oppgave(oid) → derfor " + m("REFERENCES oppgave(oid)") + ". Typen må passe med oid, som er int. NOT NULL er vårt eget valg: et emneord uten oppgave gir ingen mening.",
+      eli5: "Hvert emneord hører til en oppgave. Vi skriver oppgavens nummer, og databasen passer på at nummeret finnes i oppgavelista.",
+      kode: K(K23.lag, K23.opp, K23.slutt) },
+    { tag: "Kolonnen ord", tekstRef: R(["ord som har typen text og må ha en lengde på 3 eller mer"], ["typen text", "lengde på 3 eller mer"]),
+      tekst: "Teksten sier «typen text» og «lengde på 3 eller mer» → derfor text og " + m("CHECK (length(ord) >= 3)") + ". «3 eller mer» betyr >= 3, ikke > 3. CHECK slipper gjennom NULL, så vi legger også på NOT NULL.",
+      eli5: "Ordet er tekst, og det må ha minst 3 bokstaver. CHECK er en vakt som stopper for korte ord. Et tomt felt slipper forbi vakten, så vi sier i tillegg at feltet ikke får være tomt.",
+      kode: K(K23.lag, K23.opp, K23.ord, K23.slutt) },
+    { tag: "Dataene", tekstRef: R(["Skriv også en SQL-kommando som gjør at tabellen inneholder følgende data:"], ["inneholder følgende data"]),
+      tekst: "Teksten sier at tabellen skal inneholde «følgende data» og viser tre rader → derfor én INSERT med tre rader etter VALUES.",
+      eli5: "Tabellen skal ha tre linjer: ett ord på oppgave 1 og to ord på oppgave 2. Vi legger dem inn i én og samme kommando.",
+      kode: K(K23.lag, K23.opp, K23.ord, K23.slutt, "", K23.ins) },
+    { tag: "Én transaksjon", tekstRef: R(["De to kommandoene skal kjøres som én transaksjon, altså hvis én feiler så feiler begge."], ["én transaksjon", "hvis én feiler så feiler begge"]),
+      tekst: "Teksten sier «én transaksjon» og «hvis én feiler så feiler begge» → derfor " + m("BEGIN;") + " først og " + m("COMMIT;") + " sist. Feiler INSERT, blir også CREATE TABLE angret.",
+      eli5: "Vi pakker begge kommandoene inn i én pakke. Enten går hele pakken gjennom, eller så skjer ingenting.",
+      kode: K("BEGIN;", "", K23.lag, K23.opp, K23.ord, K23.slutt, "", K23.ins, "", "COMMIT;") },
+    { tag: "Eget valg: nøkkel",
+      tekst: "Dette står ikke i teksten, og derfor er ingenting uthevet i oppgaveteksten. En primærnøkkel på (oppgave, ord) hindrer at samme ord står to ganger på samme oppgave. Det er et fint tillegg, men ikke et krav. Komma etter ord-linja trengs fordi det kommer en linje til.",
+      eli5: "Dette ba ikke oppgaven om. Vi legger det til selv, så samme ord ikke kan stå to ganger på samme oppgave. Uthevet tekst i oppgaven betyr krav, og ingen utheving betyr eget valg.",
+      kode: S["2-3"] }
+  ];
+
+  var S24 = "Skriv en SQL-kommando som setter ansvarlig lik prosjektlederen for prosjektet som oppgaven tilhører, for alle oppgaver med NULL som ansvarlig.";
+  TS["2-4"] = [
+    { tag: "UPDATE", tekstRef: R([S24], ["setter ansvarlig"]),
+      tekst: "Teksten sier «setter ansvarlig» → derfor " + m("UPDATE … SET ansvarlig") + ". Oppgavene finnes allerede, så det er ikke INSERT. Hva som skal stå etter = finner vi i steg 3.",
+      eli5: "Oppgavene finnes allerede. Vi skal ikke lage nye, bare skrive noe inn i et felt som er tomt. Det gjør UPDATE.",
+      kode: K("UPDATE oppgave AS o", "SET ansvarlig = …") },
+    { tag: "Bare de tomme", tekstRef: R([S24], ["med NULL som ansvarlig"]),
+      tekst: "Teksten sier «med NULL som ansvarlig» → derfor " + m("WHERE o.ansvarlig IS NULL") + ". Skriver du = NULL, blir svaret ukjent for hver rad, og ingenting endres.",
+      eli5: "Vi skal bare endre oppgaver der ansvarlig-feltet er tomt. Det spør vi om med IS NULL.",
+      kode: K("UPDATE oppgave AS o", "SET ansvarlig = …", "WHERE o.ansvarlig IS NULL;") },
+    { tag: "Hent lederen", tekstRef: R([S24], ["prosjektlederen"]),
+      tekst: "Teksten sier «prosjektlederen» → derfor henter vi verdien fra " + m("prosjekt.leder") + " med en delspørring i parentes. Den må gi nøyaktig én verdi. Slik den står nå, gir den alle lederne, og det fikser neste steg.",
+      eli5: "Den nye ansvarlige er sjefen for prosjektet. Sjefene står i prosjektlista, så vi slår opp der med en liten spørring inni den store.",
+      kode: K("UPDATE oppgave AS o", "SET ansvarlig = (", "  SELECT p.leder", "  FROM prosjekt AS p", ")", "WHERE o.ansvarlig IS NULL;") },
+    { tag: "Riktig prosjekt", tekstRef: R([S24], ["prosjektet som oppgaven tilhører"]),
+      tekst: "Teksten sier «prosjektet som oppgaven tilhører» → derfor " + m("WHERE p.pid = o.prosjekt") + " inni delspørringen. Den bruker o fra raden som oppdateres, så den er korrelert og regnes ut én gang per oppgave. pid er primærnøkkel, så vi får alltid én leder.",
+      eli5: "Vi vil ikke ha hvilken som helst sjef, bare sjefen for prosjektet som akkurat denne oppgaven hører til. Derfor ser den lille spørringen på oppgavens prosjektnummer.",
+      kode: S["2-4"] }
+  ];
+
+  var A25 = "La videre et stort prosjekt være et prosjekt med flere enn 3 medlemmer.";
+  var B25 = "La lengden til et prosjekt være antall dager fra første frist til siste frist på oppgavene til prosjektet";
+  var D1 = "-- Del 1: hvilke prosjekter er store?", D2 = "-- Del 2: lengden til hvert prosjekt";
+  var DEL1 = ["SELECT m.prosjekt", "FROM medlem AS m", "GROUP BY m.prosjekt"], HAV = "HAVING count(*) > 3      -- flere enn 3 medlemmer";
+  var DEL2 = ["FROM prosjekt AS p", "  INNER JOIN oppgave AS o ON (o.prosjekt = p.pid)", "GROUP BY p.pid, p.navn"];
+  TS["2-5"] = [
+    { tag: "Del 1: medlemmer", tekstRef: R([A25], ["medlemmer"]),
+      tekst: "Teksten sier at et stort prosjekt har mange «medlemmer» → derfor teller vi i tabellen medlem, med én gruppe per prosjekt.",
+      eli5: "Først finner vi ut hvilke prosjekter som er store. Vi legger medlemslista i bunker, én bunke per prosjekt.",
+      kode: K(D1, DEL1[0], DEL1[1], DEL1[2]) },
+    { tag: "Flere enn 3", tekstRef: R([A25], ["flere enn 3"]),
+      tekst: "Teksten sier «flere enn 3» → derfor " + m("> 3") + ", ikke " + m(">= 3") + ". Vi filtrerer på grupper og ikke på enkeltrader, så det står i HAVING. Nå har vi lista over store prosjekter. På eksempeldataene er den tom.",
+      eli5: "Vi beholder bare bunkene med mer enn 3 lapper. Akkurat 3 er ikke nok, for teksten sier «flere enn».",
+      kode: K(D1, DEL1[0], DEL1[1], DEL1[2], HAV) },
+    { tag: "Del 2: oppgavene", tekstRef: R([B25], ["oppgavene til prosjektet"]),
+      tekst: "Teksten sier at lengden regnes ut fra fristene på «oppgavene til prosjektet» → derfor en egen del som kobler prosjekt og oppgave, med én gruppe per prosjekt. Vi grupperer på pid, for to prosjekter kan ha samme navn.",
+      eli5: "Nå lar vi medlemmene ligge og ser på oppgavene i stedet. Vi legger oppgavene i bunker, én bunke per prosjekt.",
+      kode: K(D1, DEL1[0], DEL1[1], DEL1[2], HAV, "", D2, "SELECT p.navn", DEL2[0], DEL2[1], DEL2[2]) },
+    { tag: "Lengden", tekstRef: R([B25, "i SQL kan man ta differansen mellom to datoer ved å ta den ene minus den andre"], ["første frist", "siste frist", "den ene minus den andre"]),
+      tekst: "Teksten sier «første frist» til «siste frist», og hintet sier «den ene minus den andre» → derfor " + m("max(o.frist) - min(o.frist)") + ". En dato minus en dato gir antall dager.",
+      eli5: "I hver bunke finner vi den seneste og den tidligste fristen og trekker den ene fra den andre. Svaret er antall dager.",
+      kode: K(D1, DEL1[0], DEL1[1], DEL1[2], HAV, "", D2, "SELECT p.navn, max(o.frist) - min(o.frist) AS lengde", DEL2[0], DEL2[1], DEL2[2]) },
+    { tag: "Sett sammen", tekstRef: R(["Skrive en spørring som finner lengden til store prosjekter."], ["lengden", "store prosjekter"]),
+      tekst: "Teksten ber om «lengden» til «store prosjekter» → derfor setter vi del 1 inn som et filter i del 2: " + m("WHERE p.pid IN (…)") + ". medlem og oppgave står aldri i samme FROM, så medlemmer og oppgaver ganges ikke med hverandre.",
+      eli5: "Lista over store prosjekter fra del 1 blir et filter: vi regner bare ut lengden for prosjektene på lista. Medlemmer og oppgaver havner aldri i samme bunke, så ingenting telles dobbelt.",
+      kode: S["2-5"] }
+  ];
+
+  var V26 = "CREATE VIEW prosjektstatus AS", F26 = ["FROM prosjekt AS p", "  INNER JOIN oppgave AS o ON (o.prosjekt = p.pid)", "GROUP BY p.pid, p.navn"];
+  TS["2-6"] = [
+    { tag: "VIEW", tekstRef: R(["Skriv en SQL-kommando som oppretter et VIEW med navn prosjektstatus"], ["VIEW med navn prosjektstatus"]),
+      tekst: "Teksten sier «VIEW med navn prosjektstatus» → derfor " + m(V26) + ". Et view er en lagret spørring med navn. Spørringen kommer under.",
+      eli5: "Et view er en spørring vi lagrer og gir et navn. Navnet står i oppgaven: prosjektstatus.",
+      kode: V26 },
+    { tag: "Per prosjekt", tekstRef: R(["som inneholder navn på prosjektet og hvor mange prosent av oppgavene på prosjektet som er ferdige"], ["navn på prosjektet", "oppgavene på prosjektet"]),
+      tekst: "Teksten vil ha «navn på prosjektet» og regner på «oppgavene på prosjektet» → derfor kobler vi prosjekt og oppgave og lager én gruppe per prosjekt.",
+      eli5: "Vi legger oppgavene i bunker, én bunke per prosjekt, og skriver prosjektnavnet på hver bunke.",
+      kode: K(V26, "SELECT p.navn", F26[0], F26[1], F26[2]) },
+    { tag: "T = alle", tekstRef: R(["T er antall oppgaver på prosjektet totalt"], ["totalt"]),
+      tekst: "Teksten sier at T er antall oppgaver på prosjektet «totalt» → derfor " + m("count(*)") + ", som teller alle radene i gruppa. Kolonnen t er bare til hjelp underveis.",
+      eli5: "T er hvor mange oppgaver bunken har til sammen. Vi teller alle lappene.",
+      kode: K(V26, "SELECT p.navn,", "       count(*) AS t", F26[0], F26[1], F26[2]) },
+    { tag: "F = ferdige", tekstRef: R(["F er antall ferdige oppgaver på prosjektet"], ["ferdige"]),
+      tekst: "Teksten sier at F er antall «ferdige» oppgaver → derfor " + m("count(o.ferdig)") + ". ferdig er NULL for oppgaver som ikke er ferdige, og count(kolonne) hopper over NULL.",
+      eli5: "F er hvor mange oppgaver som er ferdige. En oppgave som ikke er ferdig, har et tomt ferdig-felt, og tomme felt blir ikke talt.",
+      kode: K(V26, "SELECT p.navn,", "       count(o.ferdig) AS f,", "       count(*) AS t", F26[0], F26[1], F26[2]) },
+    { tag: "Prosenten", tekstRef: R(["altså 100 * (F/T)"], ["100 * (F/T)"]),
+      tekst: "Teksten sier «100 * (F/T)» → derfor 100 ganger F delt på T, men med " + m("::float") + ". count gir heltall, og heltall delt på heltall kaster desimalene, så 1/2 ville blitt 0. Vi gjør F om til desimaltall og ganger med 100 før vi deler.",
+      eli5: "Prosent er 100 ganger ferdige delt på alle. Datamaskinen deler hele tall uten desimaler, så 1 delt på 2 blir 0. ::float gjør tallet om til et desimaltall først, og da blir det riktig.",
+      kode: K(V26, "SELECT p.navn,", "       100 * count(o.ferdig)::float / count(*)", F26[0], F26[1], F26[2]) },
+    { tag: "Kolonnenavnet", tekstRef: R(["Denne siste kolonnen skal ha navn prosent_ferdig."], ["prosent_ferdig"]),
+      tekst: "Teksten sier at kolonnen skal hete «prosent_ferdig» → derfor " + m("AS prosent_ferdig") + ".",
+      eli5: "Oppgaven sier hva kolonnen skal hete, så vi gir den det navnet.",
+      kode: K(V26, "SELECT p.navn,", "       100 * count(o.ferdig)::float / count(*) AS prosent_ferdig", F26[0], F26[1], F26[2]) },
+    { tag: "Sortering", tekstRef: R(["Resultatet skal være sortert på prosent_ferdig fra høyest til lavest."], ["fra høyest til lavest"]),
+      tekst: "Teksten sier «fra høyest til lavest» → derfor " + m("ORDER BY prosent_ferdig DESC") + ". Uten DESC sorteres det fra lavest til høyest.",
+      eli5: "Høyeste prosent skal stå først. DESC betyr synkende: fra stort til lite.",
+      kode: S["2-6"] }
+  ];
+
+  var A27 = "Vi antar at det tar en ansatt 7 timer å gjennomføre én oppgave de er ansvarlige for.";
+  var B27 = "Videre antar vi at en ansatt som leder et prosjekt bruker 2 timer med oppfølging per oppgave som er del av prosjektet.";
+  var W1 = ["WITH arbeid AS (", "  -- 7 timer per oppgave man er ansvarlig for", "  SELECT o.ansvarlig AS aid, 7 AS timer", "  FROM oppgave AS o"];
+  var W2 = ["  -- 2 timer per oppgave i prosjekter man leder", "  SELECT p.leder AS aid, 2 AS timer", "  FROM prosjekt AS p", "    INNER JOIN oppgave AS o ON (o.prosjekt = p.pid)", ")"];
+  var SE27 = "SELECT * FROM arbeid;  -- bare for å se lista så langt";
+  var H27 = ["FROM ansatt AS a", "GROUP BY a.aid, a.navn;"];
+  TS["2-7"] = [
+    { tag: "7 timer per oppgave", tekstRef: R([A27], ["7 timer", "ansvarlige for"]),
+      tekst: "Teksten sier «7 timer» for hver oppgave de er «ansvarlige for» → derfor en timeliste med én rad (ansvarlig, 7) per oppgave. Vi kaller lista arbeid. Den siste linja viser bare lista så langt.",
+      eli5: "Vi lager en liste med én lapp per arbeidsbit. For hver oppgave skriver vi en lapp: den ansvarlige og 7 timer.",
+      kode: K(W1[0], W1[1], W1[2], W1[3], ")", SE27) },
+    { tag: "2 timer for lederen", tekstRef: R([B27], ["leder et prosjekt", "2 timer"]),
+      tekst: "Teksten sier at den som «leder et prosjekt» får «2 timer» per oppgave i prosjektet → derfor en rad (leder, 2) for hver oppgave i prosjekter vedkommende leder. Radene legges under de første med UNION.",
+      eli5: "Sjefen for et prosjekt får også lapper: 2 timer for hver oppgave i prosjektet. De lappene legger vi i samme bunke.",
+      kode: K(W1[0], W1[1], W1[2], W1[3], "  UNION", W2[0], W2[1], W2[2], W2[3], W2[4], SE27) },
+    { tag: "Per oppgave gir ALL", tekstRef: R([A27, B27], ["én oppgave", "per oppgave"]),
+      tekst: "Teksten teller per oppgave («én oppgave», «per oppgave») → derfor UNION ALL. Like rader er ekte arbeid: Kari har to oppgaver og får to like rader (1, 7). UNION ville fjernet den ene og gitt Kari 7 timer i stedet for 14.",
+      eli5: "To like lapper betyr to ekte arbeidsbiter. UNION kaster kopier, og da forsvinner timer. UNION ALL beholder alle lappene.",
+      kode: K(W1[0], W1[1], W1[2], W1[3], "  UNION ALL", W2[0], W2[1], W2[2], W2[3], W2[4], SE27) },
+    { tag: "Sum per ansatt", tekstRef: R(["Skriv en SQL-spørring som finner ut hvor mange timer hver ansatt jobber, samt navnet på den ansatte."], ["hvor mange timer hver ansatt", "navnet på den ansatte"]),
+      tekst: "Teksten spør «hvor mange timer hver ansatt» jobber og vil ha «navnet på den ansatte» → derfor kobler vi timelista med ansatt, grupperer per ansatt og legger sammen med sum. Vi grupperer på aid, for to ansatte kan hete det samme.",
+      eli5: "Vi sorterer lappene i én bunke per ansatt og legger sammen timene i hver bunke. Navnet henter vi fra ansattlista.",
+      kode: K(W1[0], W1[1], W1[2], W1[3], "  UNION ALL", W2[0], W2[1], W2[2], W2[3], W2[4], "SELECT a.navn, sum(ar.timer) AS timer", H27[0], "  INNER JOIN arbeid AS ar ON (ar.aid = a.aid)", H27[1]) },
+    { tag: "Også de uten timer", tekstRef: R(["Merk at det kan være ansatte som ikke jobber noen timer, og disse skal også med i resultatet (da enten med 0 eller NULL som antall timer)."], ["skal også med i resultatet", "0 eller NULL"]),
+      tekst: "Teksten sier at ansatte uten timer «skal også med i resultatet», med «0 eller NULL» → derfor LEFT JOIN fra ansatt. Den som ikke har noen rader i timelista, står der likevel, og sum gir NULL. Det godtar teksten.",
+      eli5: "Alle ansatte skal med, også de som ikke har noen lapper. LEFT JOIN starter med hele ansattlista og beholder alle. Den som ikke har timer, får et tomt felt.",
+      kode: S["2-7"] }
+  ];
+
+  ["2-2", "2-3", "2-4", "2-5", "2-6", "2-7"].forEach(function (nr) {
+    var o = H.oppg[nr];
+    if (!o) return;
+    (o.demoer = o.demoer || []).unshift({ type: "tekstSteg", tittel: TS_TITTEL, tekst: TS_TEKST, tekstEli5: TS_TEKST5, spraak: "sql", steg: TS[nr] });
+  });
+
   /* ---------- 5-åringsversjoner (nivået «Som for en 5-åring» øverst på siden) ----------
      kort → kortEli5, lf → lfEli5, losning[i].html → losning[i].eli5, demoer[i].tekst → demoer[i].tekstEli5.
      Listene følger rekkefølgen i oppgaven over. null = demoen har ingen tekst. Feil lengde gir console.error. */
@@ -1074,7 +1265,8 @@
     if (!o) return;
     if (x.kort) o.kortEli5 = x.kort;
     if (x.lf) o.lfEli5 = x.lf;
-    var L = o.losning || [], D = o.demoer || [];
+    // tekstSteg-demoene (over) har tekstEli5 og eli5 på stegene selv, så de telles ikke med her.
+    var L = o.losning || [], D = (o.demoer || []).filter(function (d) { return d.type !== "tekstSteg"; });
     if ((x.losning || []).length !== L.length) console.error("eli5 " + nr + ": losning har " + L.length + " steg, eli5 har " + (x.losning || []).length);
     if ((x.demoer || []).length !== D.length) console.error("eli5 " + nr + ": demoer har " + D.length + ", eli5 har " + (x.demoer || []).length);
     (x.losning || []).forEach(function (t, i) { if (t && L[i]) L[i].eli5 = t; });
