@@ -570,6 +570,8 @@
     document.addEventListener("in:shown", function (e) { var p = e.target && e.target.closest ? e.target.closest("[data-panel]") : null; bygg(p); });
     setTimeout(function () { qsa("[data-panel]").forEach(function (p) { if (!p.hidden) bygg(p); }); }, 0);
     IN.H25.byggAlle = function () { qsa("[data-panel]").forEach(bygg); };
+    // Forklaring på hver SQL-linje (sql-linjetips.js + data-h2025-sqltips.js), også i det som tegnes senere
+    if (IN.sqlLinjeTips && H.sqlLinjeTips) trygt("sqlLinjeTips", function () { IN.sqlLinjeTips.start(qs("main") || document.body, H.sqlLinjeTips); });
   }
   IN.H25.init = init;
   IN.H25.REKKE = REKKE;

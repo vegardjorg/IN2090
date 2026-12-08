@@ -1779,6 +1779,7 @@
     var st = IN.tips._st || (IN.tips._st = { current: null, shownAt: 0 });
     function show(t) {
       tip.textContent = t.getAttribute("data-tip");
+      tip.classList.toggle("pc-tip-linjer", t.hasAttribute("data-tip-linjer"));   // linjeskift i teksten (SQL-linjetips)
       tip.hidden = false;
       var r = t.getBoundingClientRect();
       var tw = tip.getBoundingClientRect().width;
@@ -2106,7 +2107,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hvert femte minutt. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261208v";
+  IN.VERSION = "20261208w";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;

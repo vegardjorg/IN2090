@@ -255,6 +255,18 @@ code { font-family: var(--font-mono); font-size: .92em; }
   box-shadow: 0 6px 22px rgba(0, 0, 0, .22); pointer-events: none;
 }
 .pc-tip[hidden] { display: none; }
+/* SQL-linjetips (sql-linjetips.js): kontekst, «Definisjon: …» og «Eksempel: …» på hver sin linje */
+.pc-tip.pc-tip-linjer { white-space: pre-line; max-width: min(400px, calc(100vw - 16px)); }
+/* Blokker med linjetips: prikket strek til venstre viser at linjene kan forklares.
+   Hver linje får svak bakgrunn ved hover og fokusring ved Tab. Teksten i blokka endres ikke (kopiering virker som før). */
+pre.har-sqltips, .pseudo.sql.har-sqltips { border-left: 2px dotted color-mix(in srgb, var(--color-primary) 60%, transparent); }
+pre.har-sqltips { padding-left: .6rem; }
+.sql-linje.has-tip { cursor: help; }
+span.sql-linje.has-tip { border-radius: 3px; }
+span.sql-linje.has-tip:hover, span.sql-linje.has-tip:focus-visible, .pc-line.sql-linje.has-tip:focus-visible {
+  background-image: linear-gradient(var(--state-hover), var(--state-hover));
+}
+.sql-linje.has-tip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 
 /* «Hvorfor n − 1 og ikke n?» – grenseforklaring på utvalgte linjer */
 .pc-line.has-grense { grid-template-columns: 2.1rem 1fr auto; }

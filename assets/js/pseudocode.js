@@ -107,6 +107,7 @@
       var txt = textFor(n);
       if (!txt) { hide(); return; }
       tip.innerHTML = txt;
+      tip.classList.remove("pc-tip-linjer");
       tip.hidden = false;
       var r = row.getBoundingClientRect();
       var tw = tip.getBoundingClientRect().width;
