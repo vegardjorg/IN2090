@@ -1027,4 +1027,151 @@
       { href: "03-relasjonsalgebra.html#fane=ovelse", tekst: "Relasjonsalgebra: øvinger (også «som H2025 1.3»)" }
     ]
   };
+
+  /* ---------- Fra oppgavetekst til svar (demotypen tekstSteg, se side-h2025.js) ----------
+     Samme mønster som i data-h2025-sql.js: én demo per oppgave, lagt FØRST i demoer.
+     1.2: kode er hele skjemaet så langt, og siste steg er nøyaktig SKJEMA12 (samme tekst som i løsningen).
+     Oppgaveteksten i 1.2 er bare én setning, så tekstfølgeren viser den pluss beskrivelsen fra 1.1
+     (uten det første avsnittet med tegneinstruksen). setninger og nokkel er ordrette utdrag av den teksten.
+     1.3: spraak "html", RA-uttrykkene vokser innenfra og ut, det nye er markert med <mark>. */
+  function bankTekst(nr) {
+    var b = (window.IN_EXAM_BANK || {}).H2025, t = null;
+    if (b) (b.oppgaver || []).forEach(function (x) { if (x.key === "H2025-" + nr) t = x.oppgave; });
+    return t;
+  }
+  var TEKST12 = (function () {
+    var t11 = bankTekst("1.1"), t12 = bankTekst("1.2");
+    if (!t11 || !t12) return undefined;   // uten banken: standardteksten (1.2)
+    return t12 + "<p><i>Beskrivelsen fra oppgave 1.1, som skjemaet bygger på:</i></p>" + t11.replace(/^\s*<p>[\s\S]*?<\/p>/, "");
+  })();
+  var L12 = SKJEMA12.split("\n");   // linjene i det ferdige skjemaet
+  var KUNDE0 = ["Kunde(Kundenr, Navn, Telefonnr)", L12[3]];
+  var KUNDE1 = L12.slice(0, 4), BATTYPE = L12.slice(4, 6), BAS = L12.slice(6, 8);
+  var ARB0 = ["Arbeidsordre(Ordrenr, Beskrivelse)", L12[9]], ARB1 = L12.slice(8, 11);
+  var FAKT0 = ["Faktura(Fakturanr, Beløp)", "  KN: {Fakturanr}   PN: {Fakturanr}"];
+  var FAKT1 = ["Faktura(Fakturanr, Beløp, Ordrenr)", L12[12], L12[13]], FAKT2 = L12.slice(11, 15);
+  var BAT0 = ["Båt(Kortnavn, Eksemplar)", L12[16], L12[17]];
+  var BAT1 = ["Båt(Kortnavn, Eksemplar, Båsnr)", L12[16], L12[17], L12[19]], BAT2 = L12.slice(15, 20);
+  var PORT = L12.slice(20, 23);
+  function skjema() { return [].concat.apply([], arguments).join("\n"); }
+
+  var TS12 = [
+    { tag: "Vanlig entitet: Kunde",
+      tekstRef: R(["En kunde identifiseres med kundenummer.", "Kunden har et navn.", "Kunden skal ha et unikt telefonnummer som kunden kan nås på."],
+        ["identifiseres med kundenummer", "et navn", "unikt telefonnummer"]),
+      tekst: "Teksten sier at en kunde «identifiseres med kundenummer» og har «et unikt telefonnummer» → derfor tabellen Kunde med to KN: {Kundenr} og {Telefonnr}. Vi velger Kundenr som PN. KUNDE er en vanlig entitet i ER-modellen fra 1.1, og vanlige entiteter tas først.",
+      eli5: "Hver kunde får en rad i tabellen Kunde. Både kundenummeret og telefonnummeret er unike, så begge kan skille kundene fra hverandre. Vi velger kundenummeret som hovednøkkel (PN).",
+      kode: skjema(KUNDE0) },
+    { tag: "Sammensatte adresser",
+      tekstRef: R(["I tillegg har kunden en postadresse og en fakturaadresse.", "Begge disse adressene er satt sammen av gatenavn, gatenummer, og postnummer."],
+        ["postadresse", "fakturaadresse", "satt sammen av"]),
+      tekst: "Teksten sier at begge adressene er «satt sammen av gatenavn, gatenummer, og postnummer» → derfor blir bare de tre delene kolonner, ikke adressen som helhet. Kunden har to slike adresser, så prefiksene Post_ og Faktura_ hindrer like kolonnenavn.",
+      eli5: "En adresse har tre rubrikker: gate, nummer og postnummer. Hver rubrikk blir en kolonne. Kunden har to adresser, så vi setter Post_ og Faktura_ foran. Ellers ville to kolonner hett det samme.",
+      kode: skjema(KUNDE1) },
+    { tag: "Vanlig entitet: Båttype",
+      tekstRef: R(["En båttype er identifisert ved et kortnavn, og inneholder dessuten data om modell og typebetegnelse."],
+        ["identifisert ved et kortnavn", "modell og typebetegnelse"]),
+      tekst: "Teksten sier at en båttype er «identifisert ved et kortnavn» og har «modell og typebetegnelse» → derfor Båttype(Kortnavn, Modell, Typebetegnelse) med Kortnavn som KN og PN.",
+      eli5: "Båttypene er en egen liste. Kortnavnet, for eksempel BE6, skiller typene fra hverandre.",
+      kode: skjema(KUNDE1, BATTYPE) },
+    { tag: "Vanlig entitet: Bås",
+      tekstRef: R(["Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde."],
+        ["identifiseres med et nummer", "bredde og dybde"]),
+      tekst: "Teksten sier at båsen «identifiseres med et nummer» og har «bredde og dybde» → derfor Bås(Nummer, Bredde, Dybde) med Nummer som KN og PN. Hvilken båt som ligger der, er en relasjon og kommer senere.",
+      eli5: "Hver bås får en rad med nummer, bredde og dybde. Nummeret skiller båsene fra hverandre.",
+      kode: skjema(KUNDE1, BATTYPE, BAS) },
+    { tag: "Vanlige entiteter: Arbeidsordre og Faktura",
+      tekstRef: R(["Når firmaet avtaler å gjøre vedlikehold på en båt, opprettes en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse.", "Når vedlikeholdet er ferdig, opprettes en faktura med unikt fakturanummer og fakturabeløp."],
+        ["identifisert med et ordrenummer", "arbeidsbeskrivelse", "unikt fakturanummer", "fakturabeløp"]),
+      tekst: "Teksten sier at arbeidsordren er «identifisert med et ordrenummer» og har en «arbeidsbeskrivelse», og at fakturaen har «unikt fakturanummer» og «fakturabeløp» → derfor to tabeller med hver sin PN. Koblingene til båt og kunde er relasjoner. De kommer som FN i 1-1- og 1-N-stegene.",
+      eli5: "Jobben og regningen får hver sin tabell. Hva de hører til, skriver vi inn litt senere, når vi tar for oss koblingene.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB0, FAKT0) },
+    { tag: "Svak entitet: Båt",
+      tekstRef: R(["En båt identifiseres med båttype og eksemplar, der eksemplar skiller ulike forekomster av samme båttype."],
+        ["identifiseres med båttype og eksemplar", "samme båttype"]),
+      tekst: "Teksten sier at en båt «identifiseres med båttype og eksemplar» → derfor er BÅT en svak entitet. Båt får PN-en til Båttype (Kortnavn) pluss den svake nøkkelen Eksemplar: PN = {Kortnavn, Eksemplar}. Kortnavn er samtidig FN til Båttype. Da er den identifiserende relasjonen TYPE ferdig, og den får ingen egen tabell.",
+      eli5: "En båt heter for eksempel BE6-1. Tallet 1 alene er ikke nok, for det kan også finnes en SN5-1. Derfor trenger tabellen både kortnavnet og tallet for å vite hvilken båt det er.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB0, FAKT0, BAT0) },
+    { tag: "1-1: FOR",
+      tekstRef: R(["Når vedlikeholdet er ferdig, opprettes en faktura med unikt fakturanummer og fakturabeløp.", "Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre."],
+        ["Når vedlikeholdet er ferdig", "hver faktura hører til nøyaktig én arbeidsordre"]),
+      tekst: "Teksten sier at «hver faktura hører til nøyaktig én arbeidsordre», og at fakturaen først lages «Når vedlikeholdet er ferdig» → derfor er FOR 1-1 med FAKTURA total og ARBEIDSORDRE partiell, slik vi valgte i 1.1. FN-en legges på den totale siden: Ordrenr i Faktura. Den er aldri NULL og kan ikke stå på to fakturaer, så den er også KN. Vi slår ikke sammen tabellene, for en ordre kan finnes uten faktura.",
+      eli5: "Hver regning hører til én jobb, så vi skriver jobbnummeret på regningen. En jobb har bare én regning, så samme jobbnummer kan aldri stå på to regninger. Da er det unikt, altså en KN.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB0, FAKT1, BAT0) },
+    { tag: "1-1: LIGGER_I",
+      tekstRef: R(["Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i.", "En bås kan være tom eller ha én båt, men ikke flere båter på samme tid."],
+        ["Hvis båten ligger", "kan være tom", "ikke flere båter på samme tid"]),
+      tekst: "Teksten sier «Hvis båten ligger» i havna, og at en bås «kan være tom» → derfor er LIGGER_I 1-1 med partiell deltakelse på begge sider. NULL kan ikke unngås med en FN, så vi legger Båsnr i Båt. Båsnr er unik når den finnes, men den kan være NULL og blir derfor ikke KN.",
+      eli5: "En båt ligger på én plass eller ingen. Vi skriver plassnummeret på båten. Ligger båten ikke i havna, står feltet tomt (NULL).",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB0, FAKT1, BAT1) },
+    { tag: "1-N: ANSVARLIG",
+      tekstRef: R(["Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten."],
+        ["må den ha en unik kunde", "står som ansvarlig"]),
+      tekst: "Teksten sier at når en båt er registrert, «må den ha en unik kunde som står som ansvarlig» → derfor 1-N med N ved BÅT. FN-en legges på N-siden: Kundenr i Båt. BÅT er total, så Kundenr er aldri NULL.",
+      eli5: "En kunde kan ha mange båter, men en båt har én ansvarlig kunde. Det er lett å skrive kundenummeret på hver båt. Alle båtene får ikke plass i én celle hos kunden.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB0, FAKT1, BAT2) },
+    { tag: "1-N: VEDLIKEHOLD",
+      tekstRef: R(["En arbdisordre gjelder bare for én båt."], ["gjelder bare for én båt"]),
+      tekst: "Teksten sier «En arbdisordre gjelder bare for én båt» (skrivefeilen står i originalen) → derfor 1-N med N ved ARBEIDSORDRE, og FN-en står i Arbeidsordre. Båt har sammensatt PN, så FN-en blir også sammensatt: (Kortnavn, Eksemplar). Bare Kortnavn ville pekt på en båttype, ikke på en båt.",
+      eli5: "Hver jobb gjelder én båt, så jobben får båtens fulle navn: både kortnavnet og tallet. Bare BE6 er ikke nok, for det kan finnes mange BE6-båter.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB1, FAKT1, BAT2) },
+    { tag: "1-N: SENDT_TIL",
+      tekstRef: R(["Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)."],
+        ["dato for når", "sendes til kunden som skal betale", "trenger ikke være båtens eier"]),
+      tekst: "Teksten sier at fakturaen «sendes til kunden som skal betale», og at det registreres en «dato for når» → derfor 1-N med N ved FAKTURA. FN-en til betaleren står i Faktura, og relasjonsattributtet Dato følger med som Dato_sendt. Det «trenger ikke være båtens eier», så vi kaller FN-en Betaler. Begge kan være NULL til fakturaen er sendt.",
+      eli5: "Regningen får nummeret til den som skal betale, og datoen den ble sendt. Den som betaler, kan være en annen enn den som eier båten. Derfor heter kolonnen Betaler.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB1, FAKT2, BAT2) },
+    { tag: "Flerverdi: Porttelefon",
+      tekstRef: R(["I tillegg kan kunden ha registrert en eller flere andre telefonnummer som kunden kan ringe inn fra for å åpne porten til en havn utenfor åpningstid.", "Merk at de ekstra telefonnumrene er knyttet til kunden, ikke til båten."],
+        ["en eller flere", "knyttet til kunden"]),
+      tekst: "Teksten sier at kunden kan ha «en eller flere» andre telefonnumre, og at de er «knyttet til kunden» → derfor er Porttelefon et flerverdiattributt på KUNDE. Én celle kan bare ha én verdi, så det får egen tabell med Kundenr og nummeret. KN er begge kolonnene, og Kundenr er FN til Kunde. Nå er skjemaet ferdig og likt løsningen.",
+      eli5: "En kunde kan ha mange portnumre, men en celle har bare plass til ett. Derfor får numrene sin egen lille tabell med én rad per nummer. Hver rad sier hvilken kunde nummeret hører til.",
+      kode: skjema(KUNDE1, BATTYPE, BAS, ARB1, FAKT2, BAT2, PORT) }
+  ];
+
+  /* 1.3: begge uttrykkene vokser innenfra og ut */
+  var Q131 = "Skriv et relasjonsalgebrauttrykk som finner navn og kundenummer for alle kunder som bor i postnummer 1350.";
+  var Q132 = "Skriv et relasjonsalgebrauttrykk som finner navn og telefonnummer for alle kunder som har minst én båt.";
+  function M(t) { return "<mark>" + t + "</mark>"; }
+  function RA2(a, b) {
+    return '<p class="mono"><b>1.3.1</b>&nbsp;&nbsp;' + a + "</p>" + (b ? '<p class="mono"><b>1.3.2</b>&nbsp;&nbsp;' + b + "</p>" : "");
+  }
+  var SIG = "σ<sub>Post_postnr = '1350'</sub>(", PI1 = "π<sub>Kundenr, Navn</sub>(", PI2 = "π<sub>Navn, Telefonnr</sub>(";
+  var JOIN = "Kunde ⋈<sub>Kunde.Kundenr = Båt.Kundenr</sub> Båt";
+  var RA131 = PI1 + SIG + "Kunde))";
+  var TS13 = [
+    { tag: "1.3.1: hvilken tabell?",
+      tekstRef: R(["I denne oppgaven skal du bruke relasjonsskjemaet du laget i forrige oppgave.", Q131], ["relasjonsskjemaet du laget i forrige oppgave", "kunder"]),
+      tekst: "Teksten sier at vi skal bruke «relasjonsskjemaet du laget i forrige oppgave», og spør etter «kunder» → derfor starter vi innerst med tabellen Kunde fra 1.2. Navn, Kundenr og postnumrene står alle der, så vi trenger ingen join.",
+      eli5: "Alt vi trenger til det første spørsmålet, står i kundetabellen. Den legger vi på bordet først.",
+      html: RA2(M("Kunde")) },
+    { tag: "1.3.1: σ velger radene",
+      tekstRef: R([Q131], ["bor i postnummer 1350"]),
+      tekst: "Teksten sier «bor i postnummer 1350» → derfor σ<sub>Post_postnr = '1350'</sub> rundt Kunde. «bor i» betyr postadressen, ikke fakturaadressen. Postnummer er tekst, så konstanten står i fnutter.",
+      eli5: "σ er en sil. Den slipper bare gjennom kundene som bor i 1350. «Bor i» er hjemmeadressen, ikke adressen regningen går til.",
+      html: RA2(M(SIG) + "Kunde" + M(")")) },
+    { tag: "1.3.1: π velger kolonnene",
+      tekstRef: R([Q131], ["navn og kundenummer"]),
+      tekst: "Teksten ber om «navn og kundenummer» → derfor π<sub>Kundenr, Navn</sub> ytterst. π må stå utenfor σ. Ellers er Post_postnr klippet bort før σ får teste den.",
+      eli5: "π er en saks. Den klipper bort alle kolonner utenom kundenummer og navn. Vi siler først og klipper etterpå, ellers har vi kastet postnummeret før vi fikk se på det.",
+      html: RA2(M(PI1) + SIG + "Kunde)" + M(")")) },
+    { tag: "1.3.2: koble Kunde og Båt",
+      tekstRef: R([Q132], ["har minst én båt"]),
+      tekst: "Teksten spør etter kunder som «har minst én båt» → derfor join Kunde med Båt på kundenummeret. Bare Båt vet hvem som eier en båt, for Båt.Kundenr er FN til Kunde. En kunde uten båt får ingen partner i Båt og faller bort. Det er akkurat «minst én».",
+      eli5: "Join limer hver båt til eieren sin. Kunder uten båt har ingenting å limes til, så de blir borte. Da står bare kundene med minst én båt igjen.",
+      html: RA2(RA131, M(JOIN)) },
+    { tag: "1.3.2: π velger kolonnene",
+      tekstRef: R([Q132], ["navn og telefonnummer"]),
+      tekst: "Teksten ber om «navn og telefonnummer» → derfor π<sub>Navn, Telefonnr</sub> ytterst. Telefonnr er det unike nummeret i Kunde, ikke porttelefonene. En kunde med to båter gir to like rader etter π. Relasjonsalgebra arbeider med mengder, så kunden står bare én gang, og vi trenger ingen telling.",
+      eli5: "Til slutt klipper π bort alt utenom navn og telefon. Kari har to båter og blir to like rader, men i relasjonsalgebra står like rader bare én gang.",
+      html: RA2(RA131, M(PI2) + JOIN + M(")")) }
+  ];
+
+  var TS_TEKST = "<p>Over scenen står oppgaveteksten. Setningen som styrer steget er grønn, og ordene som avgjør valget er gule. Svaret vokser ett steg om gangen, og det som er nytt i steget, er uthevet.</p>";
+  if (H.oppg["1-2"]) H.oppg["1-2"].demoer.unshift({ type: "tekstSteg", tittel: "Fra oppgavetekst til skjema, steg for steg", spraak: "sql", oppgavetekst: TEKST12, steg: TS12,
+    tekst: TS_TEKST + "<p>Oppgave 1.2 er bare én setning, så under den står beskrivelsen fra 1.1. Stegene følger kursets rekkefølge: vanlige entiteter, svak entitet, 1-1, 1-N og flerverdi. Det siste steget er hele skjemaet fra løsningen.</p>",
+    tekstEli5: "<p>Vi leser beskrivelsen bit for bit og bygger tabellene én regel om gangen. Det grønne i teksten viser hvilken bit vi leser nå, og det uthevede i skjemaet er det vi nettopp skrev.</p>" });
+  if (H.oppg["1-3"]) H.oppg["1-3"].demoer.unshift({ type: "tekstSteg", tittel: "Fra oppgavetekst til uttrykk, steg for steg", spraak: "html", steg: TS13,
+    tekst: TS_TEKST + "<p>Uttrykkene bygges innenfra og ut: først tabellen, så σ eller join, og til slutt π ytterst.</p>",
+    tekstEli5: "<p>Vi leser spørsmålet bit for bit. For hver bit legger vi til en ny del av uttrykket, fra innerst til ytterst. Det grønne i teksten viser hvilken bit vi leser nå.</p>" });
 })();
