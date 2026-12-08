@@ -7,8 +7,8 @@
   <title>IN2090 – interaktiv eksamensguide</title>
   <meta name="description" content="Interaktiv eksamensguide for IN2090 Databaser og datamodellering. Slik ser eksamen ut, og alle eksamensoppgavene fra H2019 til H2025.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261208r">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261208r">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261208s">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261208s">
   <style>
     /* Fargene på eksamensdelene i IN2090 (styles.css har 2010-delene) */
     .a4-er   { --a4-c: var(--c-sorted); }
@@ -25,6 +25,18 @@
     .a4-notat-row + .a4-notat-row { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--color-outline-variant); }
     .a4-dl { flex: none; text-decoration: none; font-weight: 700; }
     .a4-dl-meta { font-weight: 400; color: var(--a4-soft); font-size: 12px; margin-left: .35rem; }
+    /* Huskelappene nederst: én linje per PDF, forklaringen i en nedtrekk */
+    .a4-husk { padding-top: .6rem; padding-bottom: .6rem; }
+    .a4-husk-h { font-size: 14px; margin: 0 0 .3rem; }
+    .a4-husk-h span { font-weight: 400; font-size: 12px; color: var(--a4-soft); margin-left: .4rem; }
+    .a4-husk-rad { border-top: 1px solid var(--color-outline-variant); font-size: 13px; }
+    .a4-husk-rad summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; padding: .35rem 2px .35rem 0; cursor: pointer; }
+    .a4-husk-t { font-weight: 700; }
+    .a4-husk-rad .a4-dl-meta { margin-left: 0; }
+    .a4-husk-dl { margin-left: auto; font-weight: 700; font-size: 12px; text-decoration: none; padding: .1rem .5rem; border: 1px solid var(--color-outline-variant); border-radius: 999px; }
+    .a4-husk-dl + .a4-husk-dl { margin-left: 0; }
+    .a4-husk-dl:hover { background: var(--color-surface-container-high); }
+    .a4-husk-rad p { margin: 0 0 .5rem; font-size: 12.5px; color: var(--color-on-surface-variant); }
   </style>
 </head>
 <body data-page="index">
@@ -57,29 +69,6 @@
           <dt>Oppbygning</dt><dd>lik siden 2023</dd>
         </dl>
       </header>
-
-      <section class="a4-notat" aria-labelledby="a4-notat-h">
-        <div class="a4-sechead">
-          <h2 id="a4-notat-h">Huskelapp til eksamen</h2>
-          <p>Alle trykte og skrevne hjelpemidler er tillatt. Skriv dem ut og ta dem med.</p>
-        </div>
-        <div class="a4-notat-row">
-          <p>Notatene har én del per eksamensdel (modellering, SQL og relasjonsmodellen), med oppgavetypene i samme rekkefølge som på eksamen.
-            Hver oppgavetype har en oppskrift, et løst eksempel fra en tidligere eksamen og hva sensor trekker for. Forsiden viser alle oppgavetypene med sidetall, og til slutt kommer en sjekkliste før innlevering.</p>
-          <a class="btn a4-dl" href="assets/eksamensnotater.pdf?v=20261130b" download="eksamensnotater.pdf">Last ned eksamensnotater.pdf <span class="a4-dl-meta">PDF, 25 sider</span></a>
-        </div>
-        <div class="a4-notat-row">
-          <p>Egen PDF med hele H2025 oppgave for oppgave: oppskrift, komplett løsning med begrunnelse, hva løsningsforslaget mangler og hva sensor trekker for.
-            Til slutt en grundig del om relasjonsalgebra med alle RA-oppgavene fra tidligere eksamener, teorien samlet og trolige varianter med løste eksempler.</p>
-          <a class="btn a4-dl" href="assets/h2025-losning-og-ra.pdf?v=20261208a" download="h2025-losning-og-ra.pdf">Last ned H2025 + relasjonsalgebra <span class="a4-dl-meta">PDF, 35 sider</span></a>
-        </div>
-        <div class="a4-notat-row">
-          <p>Oppslagsverk for oppgavene det er lett å kjøre seg fast på: 20 oppskrifter, fra kardinalitet og svak entitet til NOT EXISTS, LEFT JOIN, «flest», tillukning og BCNF.
-            Finn oppgavetypen på forsiden ut fra ordene i oppgaveteksten. Hvert oppslag har de samme sju delene: kjennetegn, beslutningstre, oppskrift, løst eksempel, «står du fast?», feller og svar-mal. Bakerst er et stikkordregister. Registerfanene i margen viser hvor du er når heftet ligger i en perm.</p>
-          <a class="btn a4-dl" href="assets/oppslag-sta-du-fast.pdf?v=20261208b" download="oppslag-sta-du-fast.pdf">Last ned «Står du fast?», enkeltsidig <span class="a4-dl-meta">PDF, 40 sider</span></a>
-          <a class="btn a4-dl" href="assets/oppslag-sta-du-fast-tosidig.pdf?v=20261208a" download="oppslag-sta-du-fast-tosidig.pdf">Tosidig utskrift <span class="a4-dl-meta">fanene ytterst på begge sider</span></a>
-        </div>
-      </section>
 
       <section class="a4-notat" aria-labelledby="a4-pugg-h">
         <div class="a4-sechead">
@@ -147,6 +136,29 @@
         <div id="task-map" class="a4-map"></div>
       </section>
 
+      <section class="a4-notat a4-husk" aria-labelledby="a4-notat-h">
+        <h2 id="a4-notat-h" class="a4-husk-h">Huskelapper til eksamen <span>alle trykte hjelpemidler er tillatt: skriv ut og ta med</span></h2>
+        <details class="a4-husk-rad">
+          <summary><span class="a4-husk-t">Eksamensnotater</span> <span class="a4-dl-meta">PDF, 25 sider</span>
+            <a class="a4-husk-dl" href="assets/eksamensnotater.pdf?v=20261130b" download="eksamensnotater.pdf">Last ned</a></summary>
+          <p>Én del per eksamensdel (modellering, SQL og relasjonsmodellen), med oppgavetypene i samme rekkefølge som på eksamen.
+            Hver oppgavetype har en oppskrift, et løst eksempel fra en tidligere eksamen og hva sensor trekker for. Forsiden viser alle oppgavetypene med sidetall, og til slutt kommer en sjekkliste før innlevering.</p>
+        </details>
+        <details class="a4-husk-rad">
+          <summary><span class="a4-husk-t">H2025 + relasjonsalgebra</span> <span class="a4-dl-meta">PDF, 35 sider</span>
+            <a class="a4-husk-dl" href="assets/h2025-losning-og-ra.pdf?v=20261208a" download="h2025-losning-og-ra.pdf">Last ned</a></summary>
+          <p>Hele H2025 oppgave for oppgave: oppskrift, komplett løsning med begrunnelse, hva løsningsforslaget mangler og hva sensor trekker for.
+            Til slutt en grundig del om relasjonsalgebra med alle RA-oppgavene fra tidligere eksamener, teorien samlet og trolige varianter med løste eksempler.</p>
+        </details>
+        <details class="a4-husk-rad">
+          <summary><span class="a4-husk-t">Står du fast?</span> <span class="a4-dl-meta">PDF, 40 sider</span>
+            <a class="a4-husk-dl" href="assets/oppslag-sta-du-fast.pdf?v=20261208b" download="oppslag-sta-du-fast.pdf">Enkeltsidig</a>
+            <a class="a4-husk-dl" href="assets/oppslag-sta-du-fast-tosidig.pdf?v=20261208a" download="oppslag-sta-du-fast-tosidig.pdf">Tosidig</a></summary>
+          <p>Oppslagsverk for oppgavene det er lett å kjøre seg fast på: 20 oppskrifter, fra kardinalitet og svak entitet til NOT EXISTS, LEFT JOIN, «flest», tillukning og BCNF.
+            Finn oppgavetypen på forsiden ut fra ordene i oppgaveteksten. Hvert oppslag har de samme sju delene: kjennetegn, beslutningstre, oppskrift, løst eksempel, «står du fast?», feller og svar-mal. Bakerst er et stikkordregister, og registerfanene i margen viser hvor du er når heftet ligger i en perm. Tosidig-versjonen har fanene ytterst på begge sider.</p>
+        </details>
+      </section>
+
       <footer class="a4-foot">
         <div class="a4-how">
           <h2>Slik bruker du siden</h2>
@@ -198,10 +210,10 @@
     </span>
   </footer>
 
-  <script src="assets/js/core.js?v=20261208r"></script>
-  <script src="assets/js/symboler.js?v=20261208r"></script>
-  <script src="assets/js/data-ordliste.js?v=20261208r"></script>
-  <script src="assets/js/begrep-tips.js?v=20261208r"></script>
+  <script src="assets/js/core.js?v=20261208s"></script>
+  <script src="assets/js/symboler.js?v=20261208s"></script>
+  <script src="assets/js/data-ordliste.js?v=20261208s"></script>
+  <script src="assets/js/begrep-tips.js?v=20261208s"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el;
