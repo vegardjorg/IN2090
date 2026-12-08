@@ -15,7 +15,13 @@
      sjekk      [html]  ekstra sjekkpunkter i «Skriv svaret ditt» (i tillegg til poengpunktene i IN.PERFEKT)
      dittSvar   false = ingen skrivefelt (settes automatisk av når oppgaven har del1)
    demo = {type, tittel?, tekst?, …}:
-     fig {id} · html {html} · er {fig, opts?} · erSteg {steg:[{tekst, fig}]}
+     fig {id} · html {html} · er {fig, opts?}
+     erSteg {steg:[{tag?, tekst, fig, tekstRef?}], oppgavetekst?, fullskjerm?}  ER-figuren bygget steg for steg
+       Over scenen står en tekstfølger (IN.tekstFolger, tekstfolger.js) med hele oppgaveteksten fra banken.
+       oppgavetekst  html som erstatter bankteksten, eller false = ingen tekstfølger
+       tekstRef      {setninger:[eksakte utdrag av oppgaveteksten], nokkel:[ord som styrer valget]}: grønn setning,
+                     gule nøkkelord, og stripa ruller dit. Uten tekstRef er ingenting uthevet i steget.
+       fullskjerm    false slår av knappen «⛶ Fullskjerm» (på som standard)
      sql {sql, data?:"eksempel"|"felle", trace?:true}  kjøres i sql-motor på H2025-dataene
      sqlSteps {sql, tabeller?, steg:[{line?, tekst, tabell}]}  forhåndsberegnet (UPDATE, INSERT, VIEW)
      fd {demo:"tillukning"|"kn"|"nf"|"bcnf"|"instans"|"tapsfri", preset}
@@ -97,16 +103,26 @@
       var o = d.opts || { fit: true, fitMin: 0.6 };
       IN.vizEr(h, d.fig, o);
     },
-    erSteg: function (h, d) {
+    erSteg: function (h, d, ktx) {
+      var o = ktx && ktx.o, tf = null;
+      var otekst = d.oppgavetekst === false ? null : (d.oppgavetekst || (o && o.oppgave) || null);
+      if (otekst && IN.tekstFolger) tf = trygt("tekstFolger", function () {
+        return IN.tekstFolger(null, { tekst: otekst, linjer: 5, linjerSmal: 4,
+          tittel: "Oppgaveteksten" + (o ? " (" + o.oppgave_nr.replace("Oppgave ", "H2025 ") + ")" : ""),
+          kilde: "Kilde: oppgaveteksten, UiO IN2090 H2025" + (o ? ", " + o.oppgave_nr.toLowerCase() : "") + "." });
+      });
       IN.stepPlayer(h, {
         initial: [1], customInput: false,
-        generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.tekst, fig: s.fig, i: i }; }); },
+        ekstraTopp: tf ? tf.el : null,
+        fullskjerm: d.fullskjerm !== false,
+        generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.tekst, fig: s.fig, ref: s.tekstRef || null, i: i }; }); },
         render: function (s, ctx) {
+          if (tf && !ctx.maaler) tf.vis(s.ref);   // stripa står utenfor scenen og påvirker ikke målingen
           var st = ctx.stage; IN.clear(st);
           /* Teksten står i spillerens bildetekst. Hvert steg tegnes i sin egen størrelse (ramme fra
              siste steg gjorde de første stegene bittesmå), så figuren vokser etter hvert. */
           st.appendChild(el("p", { class: "small muted", text: s.i > 0 ? "Farget = nytt i dette steget." : "Første steg." }));
-          var f = el("div", { class: "h25-er" }); st.appendChild(f);
+          var f = el("div", { class: "h25-er sp-fyll" }); st.appendChild(f);
           var svg = IN.vizEr(f, s.fig, { fit: true, fitMin: 0.55 });
           if (IN.vizEr.markNy && s.i > 0) trygt("markNy", function () {
             var forrige = IN.vizEr.markNy(IN.vizEr(null, d.steg[s.i - 1].fig), null);
@@ -159,11 +175,11 @@
     }
   };
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
-  function demo(host, d) {
+  function demo(host, d, ktx) {
     var f = TYPER[d.type];
     if (!f) { feil("ukjent demotype " + d.type, null); return; }
     var inn = vert(host, d);
-    trygt("demo " + d.type + " " + (d.tittel || ""), function () { f(inn, d); });
+    trygt("demo " + d.type + " " + (d.tittel || ""), function () { f(inn, d, ktx || {}); });
   }
 
   /* ---------- Skriv svaret selv, så sjekkliste fra fullpoengssvaret ----------
@@ -249,7 +265,7 @@
 
     if (x.demoer && x.demoer.length) {
       var sD = seksjon(host, "Se det skje", "h25-demoer");
-      x.demoer.forEach(function (d) { demo(sD, d); });
+      x.demoer.forEach(function (d) { demo(sD, d, { nr: nr, o: o }); });
     }
 
     if (!o.del1 && x.dittSvar !== false) trygt("dittSvar", function () { dittSvar(seksjon(host, "Skriv svaret ditt og rett deg selv", "h25-ditt"), nr, o, x); });
@@ -268,7 +284,7 @@
 
     if (x.provSelv && x.provSelv.length) {
       var sP = seksjon(host, "Prøv selv", "h25-prov");
-      x.provSelv.forEach(function (d) { demo(sP, d); });
+      x.provSelv.forEach(function (d) { demo(sP, d, { nr: nr, o: o }); });
     }
 
     if (x.lf) { var sLf = seksjon(host, "Det løsningsforslaget ikke sier", "h25-lf"); sLf.appendChild(el("div", { class: "callout info", html: x.lf })); }

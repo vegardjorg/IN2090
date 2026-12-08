@@ -14,7 +14,15 @@
        pseudo: handle, legend:[{cls,label}], speed, parseInput, inputLabel,
        inputAria (standard «Egen input»), customInput:false (skjul «Eget:»-feltet),
        countControl:{min,max,unit} (unit standard «elementer»),
-       gjett: false (slår av «Gjett før neste» for denne spilleren) }
+       gjett: false (slår av «Gjett før neste» for denne spilleren),
+       render får ctx = {stage, level, index, total, maaler (true mens høyden måles), fullskjerm},
+       ekstraTopp: element (legges rett over scenen, f.eks. IN.tekstFolger(…).el; står med i fullskjerm),
+       fullskjerm: true (knappen «⛶ Fullskjerm» i kontrollraden, se under) }
+     Fullskjerm (2090, 08.12.2026): spilleren dekker hele vinduet som et fast lag (.sp-fs, over toppmenyen og
+       fanelinja), og nettleserens fullskjerm (Fullscreen API på <html>, så tips som legges i <body> fortsatt vises)
+       prøves i tillegg. Mangler API-et (iOS) eller nekter nettleseren, står laget alene. Esc og knappen avslutter.
+       Scenen får høyden som er igjen (ingen målt minstehøyde), og render kalles på nytt ved inngang, utgang og ny
+       størrelse, så figurer med fit tilpasser seg. Piltastene virker uten musepeker over demoen, og Tab blir i laget.
      «Gjett før neste» (fra IN2120 2026-12-07): et steg kan ha
        spor: { sporsmal (html | {eli5,normal,teknisk}), valg: [html], fasit: indeks | [indekser], forklaring? }
        spor: { sporsmal, tall: true, fasit: tall, toleranse?, forklaring? }
@@ -92,6 +100,7 @@
       html: (window.matchMedia && matchMedia("(hover: none)").matches)
         ? "Trykk «Neste» og «Forrige» for å gå steg for steg."
         : "Hold musa over demoen: <span class=\"kbd\">←</span> <span class=\"kbd\">→</span> for steg · <span class=\"kbd\">mellomrom</span> spill/pause" });
+    if (opts.ekstraTopp) wrap.appendChild(el("div", { class: "sp-ekstra" }, [opts.ekstraTopp]));
     wrap.appendChild(el("div", { class: "sp-frame" }, [stage, el("div", { class: "sp-foot" }, [hint, counter])]));
     // Mobil: aktiv kodelinje rett under scenen (vises bare under 620 px, se styles.css)
     var pcLine = el("div", { class: "sp-pcline", hidden: "", "aria-hidden": "true" });
@@ -112,7 +121,11 @@
     }
     var bReset = el("button", { class: "btn sm", type: "button", text: "↺ Nullstill", onclick: function () { svar = {}; goto(0); } });
     var scope = IN.levelScope({ initial: opts.initial_level || null });
-    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bNext, bPlay, bReset, scope.el]);
+    var bFs = null;
+    if (opts.fullskjerm) {
+      bFs = el("button", { class: "btn sm sp-fs-knapp", type: "button", onclick: function () { if (fsOn) fsExit(); else fsEnter(); } });
+    }
+    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bNext, bPlay, bReset, bFs, scope.el]);
     wrap.appendChild(controlsRow);
     var lockHint = el("p", { class: "sp-lashint small", hidden: true, text: "Gjett først (under forklaringen), eller trykk «Hopp over»." });
     wrap.appendChild(lockHint);
@@ -385,6 +398,13 @@
     function hOf(x) { return x.getBoundingClientRect().height; }
     function stabilize() {
       if (measuring || !steps.length) return;
+      if (fsOn) {
+        // Fullskjerm: scenen får høyden som er igjen (CSS), så ingen målt minstehøyde
+        [stage, explain, pcLine].concat(outer ? [outer] : []).forEach(function (x) { x.style.minHeight = ""; });
+        measuredW = wrap.offsetWidth; measuredVW = window.innerWidth;
+        renderStep();
+        return;
+      }
       var w = wrap.offsetWidth;
       if (!w || wrap.offsetParent === null) { measuredW = 0; return; }   // ikke synlig ennå
       measuredW = w; measuredVW = window.innerWidth;
@@ -446,7 +466,7 @@
 
     function renderStep() {
       var s = steps[idx] || {};
-      opts.render(s, { stage: stage, level: scope.get(), index: idx, total: steps.length });
+      opts.render(s, { stage: stage, level: scope.get(), index: idx, total: steps.length, maaler: !!measuring, fullskjerm: fsOn });
       if (IN.pseudo) IN.pseudo._hl = [];
       if (opts.pseudo && s.line != null) opts.pseudo.highlight(s.line);
       else if (opts.pseudo) opts.pseudo.clear();
@@ -521,8 +541,8 @@
     wrap.addEventListener("mouseleave", function () { hovering = false; });
     document.addEventListener("keydown", function (e) {
       if (e.defaultPrevented) return;
-      if (!hovering) return;                            // bare når musa er over demoen
-      if (wrap.offsetParent === null) return;           // demoen ligger i en skjult fane
+      if (!hovering && !fsOn) return;                   // bare når musa er over demoen (eller i fullskjerm)
+      if (!fsOn && wrap.offsetParent === null) return;  // demoen ligger i en skjult fane (fast lag har ingen offsetParent)
       if (!steps.length) return;
       var ae = document.activeElement, tag = ae && ae.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ae && ae.isContentEditable)) return;
@@ -540,6 +560,80 @@
     var panelEl = (host.closest && host.closest("[data-panel]")) || host;
     panelEl.addEventListener("in:shown", function () { if (!shown && steps.length) { shown = true; renderStep(); stabilize(); } });
 
+    /* ---------- Fullskjerm ---------- */
+    var fsOn = false, fsNative = false, fsFokusFoer = null;
+    function fsPaint() {
+      if (!bFs) return;
+      // Smal skjerm: bare ikonet vises (.sp-fs-tx skjules), navnet står i aria-label
+      bFs.innerHTML = fsOn ? "<span aria-hidden=\"true\">✕</span><span class=\"sp-fs-tx\"> Avslutt fullskjerm</span>"
+                           : "<span aria-hidden=\"true\">⛶</span><span class=\"sp-fs-tx\"> Fullskjerm</span>";
+      bFs.setAttribute("aria-label", fsOn ? "Avslutt fullskjerm" : "Fullskjerm");
+      bFs.title = fsOn ? "Avslutt fullskjerm (Esc)" : "Vis demoen i fullskjerm";
+    }
+    function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function fsRelayout() {
+      measuredW = 0;
+      stabilize();
+      // Én gang til når nettleserens fullskjerm har fått sin endelige størrelse
+      setTimeout(function () { if (stale()) stabilize(); }, 250);
+    }
+    function fsEnter() {
+      if (fsOn) return;
+      if (IN._spFs && IN._spFs !== fsExit) IN._spFs();
+      fsOn = true; IN._spFs = fsExit;
+      fsFokusFoer = document.activeElement;
+      wrap.classList.add("sp-fs");
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.setAttribute("aria-label", "Demo i fullskjerm");
+      document.documentElement.classList.add("sp-fs-aapen");
+      if (dock) dock.hidden = true;
+      var de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen;
+      fsNative = false;
+      if (rq && !fsElement()) {
+        try {
+          var pr = rq.call(de);
+          fsNative = true;
+          if (pr && pr.then) pr.then(null, function () { fsNative = false; });
+        } catch (e) { fsNative = false; }
+      }
+      fsPaint();
+      fsRelayout();
+      if (bFs) bFs.focus({ preventScroll: true });
+    }
+    function fsExit(fraHendelse) {
+      if (!fsOn) return;
+      fsOn = false; if (IN._spFs === fsExit) IN._spFs = null;
+      wrap.classList.remove("sp-fs");
+      wrap.removeAttribute("role"); wrap.removeAttribute("aria-modal"); wrap.removeAttribute("aria-label");
+      document.documentElement.classList.remove("sp-fs-aapen");
+      if (fsNative && fraHendelse !== true && fsElement()) {
+        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+        try { var pr = ex && ex.call(document); if (pr && pr.then) pr.then(null, function () {}); } catch (e) { /* ingen fullskjerm */ }
+      }
+      fsNative = false;
+      fsPaint();
+      fsRelayout();
+      var tilbake = bFs || fsFokusFoer;
+      if (tilbake && tilbake.focus) tilbake.focus({ preventScroll: true });
+      if (bFs) bFs.scrollIntoView({ block: "nearest" });
+    }
+    if (bFs) {
+      fsPaint();
+      var fsEndret = function () { if (fsOn && fsNative && !fsElement()) fsExit(true); };
+      document.addEventListener("fullscreenchange", fsEndret);
+      document.addEventListener("webkitfullscreenchange", fsEndret);
+      document.addEventListener("keydown", function (e) {
+        if (fsOn && e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); fsExit(); }
+      });
+      // Tab blir i laget: fokus som havner utenfor (bak laget) sendes tilbake til knappen
+      document.addEventListener("focusin", function (e) {
+        if (!fsOn || wrap.contains(e.target)) return;
+        if (e.target && e.target.closest && e.target.closest(".sym-tip, .bt-tip, [role=tooltip]")) return;
+        bFs.focus({ preventScroll: true });
+      });
+    }
+
     // Init
     if (opts.initial) setInput(opts.initial);
     else if (opts.presets) setInput(opts.presets[Object.keys(opts.presets)[0]]);
@@ -548,6 +642,7 @@
       goto: goto, next: function () { step(1); }, prev: function () { step(-1); },
       setInput: setInput, stabilize: stabilize, get steps() { return steps; }, get index() { return idx; },
       get locked() { return locked(); },
+      get fullskjerm() { return fsOn; }, fullskjermPaa: function () { fsEnter(); }, fullskjermAv: function () { fsExit(); },
       answer: function (v) { svarPaa(v); }, skip: function () { svarPaa(null, true); }
     };
   };

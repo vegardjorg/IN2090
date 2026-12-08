@@ -2758,3 +2758,37 @@ h4 > .tag, h3 > .tag, summary > .tag { vertical-align: .15em; margin-left: .35re
 .nav-pil:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
 .nav-pil[hidden] { display: none; }
 @media (hover: none) and (pointer: coarse) { .nav-pil { display: none; } }
+
+/* Stegspiller i fullskjerm (stepplayer.js, opts.fullskjerm, 08.12.2026). Spilleren blir et fast lag over hele
+   vinduet, over toppmenyen (z 50), fanelinja og mobildokken (z 60), men under tipsene (z 200+).
+   Scenen får høyden som er igjen; .sp-fyll i scenen (f.eks. en ER-figur med fit) fyller den. */
+.stepplayer > .sp-ekstra { min-width: 0; }
+.stepplayer.sp-navtopp > .sp-ekstra { order: 3; }
+.sp-fs-knapp { margin-left: auto; min-width: 2.75rem; }
+@media (max-width: 560px) { .sp-controls .sp-fs-tx { display: none; } }
+html.sp-fs-aapen { overflow: hidden; }
+.stepplayer.sp-fs {
+  position: fixed; inset: 0; z-index: 120; margin: 0;
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  background: var(--color-surface-container-low);
+  padding: max(.5rem, env(safe-area-inset-top, 0px)) max(.9rem, env(safe-area-inset-right, 0px)) max(.5rem, env(safe-area-inset-bottom, 0px)) max(.9rem, env(safe-area-inset-left, 0px));
+}
+.stepplayer.sp-fs > .sp-controls { margin: 0 0 .4rem; }
+.stepplayer.sp-fs > .sp-ekstra .tf { margin-bottom: .4rem; }
+.stepplayer.sp-fs > .sp-frame { flex: 1 1 auto; min-height: 14rem; display: flex; flex-direction: column; }
+.stepplayer.sp-fs > .sp-frame > .sp-stage {
+  flex: 1 1 0; height: auto; min-height: 0 !important; display: flex; flex-direction: column; align-items: stretch; overflow: auto;
+}
+.stepplayer.sp-fs > .sp-explain { flex: none; max-height: 28vh; overflow-y: auto; }
+.stepplayer.sp-fs .sp-stage > .sp-fyll { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.stepplayer.sp-fs .sp-fyll .er-wrap { flex: 1 1 0; min-height: 0; position: relative; padding: 0; }
+.stepplayer.sp-fs .sp-fyll .er-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none !important; }
+@media (max-width: 619.98px) {
+  .stepplayer.sp-fs { padding-left: .5rem; padding-right: .5rem; }
+  .stepplayer.sp-fs > .sp-frame { min-height: 12rem; }
+  .stepplayer.sp-fs > .sp-explain { max-height: 24vh; }
+}
+@media print { .sp-fs-knapp { display: none; } }
+/* ER-steg: «Farget = nytt»-linja står over figuren, ikke ved siden av (scenen er ellers en flex-rad). */
+.sp-stage:has(> .h25-er) { flex-direction: column; align-items: stretch; }
+.sp-stage:has(> .h25-er) > p { margin: 0 0 .3rem; }
