@@ -639,7 +639,7 @@
      ================================================================ */
   var Demo = (IN.fdDemo = IN.fdDemo || {});
   /* Valgfritt siste argument {preset:"navn", bare:true}: åpner spilleren på et bestemt eksempel
-     (bare = vis bare det eksempelet). Brukes av eksamen-h2025.html. */
+     (bare = vis bare det eksempelet). Brukes av eksamen-h2025-del3.html. */
   function spMed(args, h, cfg) {
     var o = args[args.length - 1];
     if (o && typeof o === "object" && !o.nodeType && o.preset && cfg.presets && cfg.presets[o.preset]) {

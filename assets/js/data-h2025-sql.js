@@ -1,5 +1,5 @@
 /* ============================================================
-   IN2090 · innhold til eksamen-h2025.html, del SQL (oppgave 2.1–2.7).
+   IN2090 · innhold til eksamen-h2025-del2.html, del SQL (oppgave 2.1–2.7).
    Format: se toppen av assets/js/side-h2025.js.
    H.data: databasene SQL-demoene og Prøv selv kjører på (lages i side-h2025.js med IN.sqlTask.lagDbs).
      eksempel: bare medlem overstyres. Vedlegget viser medlem med kolonnene (ansatt, prosjekt), mens

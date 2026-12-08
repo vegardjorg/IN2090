@@ -257,15 +257,32 @@
     });
   }
 
+  // Vakta ser bare på det som er nytt eller endret: blokker i lagt-til-noder og blokka en endring skjer inni.
+  // Hele root skannes ikke på nytt (stegspillere tegner om ved hvert steg). Egne endringer (pakkInn) kastes
+  // med takeRecords, og blokker med uendret tekst hoppes over (_sqlTipsSig).
   function start(root, grupper) {
     root = root || document.body;
+    grupper = grupper || [];
     bruk(root, grupper);
     if (!window.MutationObserver || root._sqlTipsObs) return;
-    var venter = false;
-    var obs = new MutationObserver(function () {
-      if (venter) return;
-      venter = true;
-      (window.requestAnimationFrame || setTimeout)(function () { venter = false; bruk(root, grupper); });
+    var obs = new MutationObserver(function (recs) {
+      var blokker = [];
+      function legg(b) { if (b && blokker.indexOf(b) < 0) blokker.push(b); }
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i], t = r.target && r.target.nodeType === 1 ? r.target : null;
+        if (t && t.closest) legg(t.closest(VELGER));
+        for (var j = 0; j < r.addedNodes.length; j++) {
+          var n = r.addedNodes[j];
+          if (n.nodeType !== 1) continue;
+          if (n.matches(VELGER)) legg(n);
+          if (n.firstElementChild) Array.prototype.forEach.call(n.querySelectorAll(VELGER), legg);
+        }
+      }
+      blokker.forEach(function (b) {
+        if (!b.isConnected) return;
+        try { tipsBlokk(b, grupper); } catch (e) { if (window.console) console.error("[sql-linjetips]", e); }
+      });
+      obs.takeRecords();   // våre egne endringer (span rundt linjene) skal ikke gi en ny runde
     });
     obs.observe(root, { childList: true, subtree: true });
     root._sqlTipsObs = obs;

@@ -1,6 +1,6 @@
 /* ============================================================
    IN2090 · data-h2025-fd.js
-   Innhold til eksamen-h2025.html, del 3: oppgave 3.1–3.4 (FD, nøkler, normalformer, dekomposisjon).
+   Innhold til eksamen-h2025-del3.html, del 3: oppgave 3.1–3.4 (FD, nøkler, normalformer, dekomposisjon).
    Formatet står øverst i side-h2025.js. Figurene ligger i fig/h2025-fd.js.
    Alle oppgavene bruker R(A, B, C, D) med A → B og B → C.
    3.4 har en liten lekeplass (html-demo): skriv inn FD-er og se KN og normalform med IN.fd.nf.

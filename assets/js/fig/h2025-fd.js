@@ -1,6 +1,6 @@
 /* ============================================================
    IN2090 · fig/h2025-fd.js
-   Figurer til eksamen-h2025.html, del 3 (FD, nøkler, normalformer, dekomposisjon).
+   Figurer til eksamen-h2025-del3.html, del 3 (FD, nøkler, normalformer, dekomposisjon).
    R(A, B, C, D) med A → B og B → C. Tegnes der teksten har <div data-fig="id"></div>.
    Radmerker: keep = ekte rad, drop = falsk rad, grp1 = rader som sammenlignes. Cellemerket hit = cellene som avgjør.
    ============================================================ */

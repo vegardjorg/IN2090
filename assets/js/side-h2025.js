@@ -1,5 +1,6 @@
 /* ============================================================
-   IN2090 · eksamen-h2025.html: én fane per oppgave i H2025.
+   IN2090 · eksamen-h2025*.html: én fane per oppgave i H2025, fordelt på fire sider
+   (oversikt, del 1, del 2, del 3; se h2025-sider.js). Hver side laster bare dataene til sin del.
    Oppgavetekst, skjema og sensorveiledning hentes fra eksamensbanken
    (IN_EXAM_BANK.H2025 og IN.PERFEKT), så de ligger ett sted.
    Nytt innhold per oppgave ligger i IN.H25.oppg["1-1"] … (data-h2025-*.js):
@@ -537,7 +538,7 @@
       var o = bankOppg(nr); if (!o) return;
       sum += o.points;
       tb.appendChild(el("tr", null, [
-        el("td", null, [el("a", { href: "#fane=o" + nr, text: o.oppgave_nr.replace("Oppgave ", "") })]),
+        el("td", null, [el("a", { href: IN.H25SIDER ? IN.H25SIDER.lenke("o" + nr) : "#fane=o" + nr, text: o.oppgave_nr.replace("Oppgave ", "") })]),
         el("td", { text: o.title }),
         el("td", { text: String(o.points) }),
         el("td", { text: String(Math.round(o.points * 3.6)) })
@@ -552,11 +553,28 @@
     trygt("skjema om", function () { IN.schema(sk, b.skjema, { open: true, pin: true, year: "H2025" }); });
   }
 
+  /* ---------- Bunnlinja på tvers av sidene ----------
+     Eksamenen er delt på fire sider (h2025-sider.js). IN.tabs (core.js) teller bare fanene på denne siden,
+     så her blir «Fane N av M» regnet over alle fanene, og den siste fanen på siden får «Neste fane: … →»
+     som lenke til neste side. */
+  function bunnPaaTvers() {
+    var S = IN.H25SIDER; if (!S) return;
+    var F = S.FANER, ids = F.map(function (f) { return f.id; });
+    qsa("[data-panel]").forEach(function (p) {
+      var nav = qs(":scope > .tab-bunn", p); if (!nav) return;
+      var i = ids.indexOf(p.getAttribute("data-panel")); if (i < 0) return;
+      var nx = F[i + 1], nr = qs(".tab-nr", nav);
+      if (nr) nr.textContent = "Fane " + (i + 1) + " av " + F.length + (nx ? "" : " (siste)");
+      if (nx && !qs(".tab-neste", nav)) nav.appendChild(el("a", { class: "btn tab-neste", href: S.lenke(nx.id), text: "Neste fane: " + nx.tekst + " →" }));
+    });
+  }
+
   /* ---------- Oppstart ---------- */
   function init() {
     el = IN.el; qs = IN.qs; qsa = IN.qsa;
     var om = qs("#h25-om-oversikt");
     if (om) trygt("om", function () { byggOm(om); });
+    trygt("bunn", bunnPaaTvers);
     var bygget = {};
     function bygg(panel) {
       if (!panel) return;

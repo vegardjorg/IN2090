@@ -8,7 +8,7 @@
      var ba = IN.blyantArk(host, data, opts?)   → { el, player, goto(i), lukk? }
    Bruk som eget vindu (modal med lukkeknapp, Esc og fokusfelle, nesten hele skjermen):
      var v = IN.blyantArk.popup(data)            → { lukk(), ark }   (data.startSteg velger første steg)
-     Eksempel fra en ER-gjennomgang (f.eks. knappen «Se det på papir» ved erSteg nr. k i eksamen-h2025.html):
+     Eksempel fra en ER-gjennomgang (f.eks. knappen «Se det på papir» ved erSteg nr. k i eksamen-h2025-del1.html):
        IN.blyantArk.popup(Object.assign({}, IN.BLYANT.h2025er, { startSteg: IN.blyantArk.stegFor(IN.BLYANT.h2025er, k) }));
      Krever at core.js, stepplayer.js, viz-er.js, blyantark.js og datafila (f.eks. data-blyant-h2025.js) er lastet,
      og assets/css/blyantark.css.

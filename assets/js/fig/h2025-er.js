@@ -1,6 +1,6 @@
 /* ============================================================
    IN2090 · fig/h2025-er.js
-   Figurer til eksamen-h2025.html, del 1 (1.1 ER-modell, 1.2 realisering, 1.3 relasjonsalgebra).
+   Figurer til eksamen-h2025-del1.html, del 1 (1.1 ER-modell, 1.2 realisering, 1.3 relasjonsalgebra).
    Tegnes der teksten har <div data-fig="id"></div> (core.js IN.tegnFigurer).
    Eksempeldataene (kunder, båter, ordrer, fakturaer) er våre egne og brukes likt i alle tre fanene.
    Klassisk script, lastes etter core.js, viz-relation.js og viz-er.js. Eksamensbanken lastes senere,

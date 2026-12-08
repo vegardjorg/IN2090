@@ -1,6 +1,6 @@
 /* ============================================================
    IN2090 · data-h2025-er.js
-   Innhold til eksamen-h2025.html, del 1: H.oppg["1-1"] (ER-modell), ["1-2"] (realisering), ["1-3"] (relasjonsalgebra).
+   Innhold til eksamen-h2025-del1.html, del 1: H.oppg["1-1"] (ER-modell), ["1-2"] (realisering), ["1-3"] (relasjonsalgebra).
    Formatet står øverst i side-h2025.js. Oppgavetekst, skjema og sensorveiledning hentes fra eksamensbanken.
    ER-stegene bygges fra vårt ferdige svar IN.PERFEKT["H2025-1.1"].svar[0].er, så fasit og steg aldri spriker.
    Eksempeldataene (Kari, Per, Liv, Ola, BE6, SN5 …) er våre egne og de samme som i fig/h2025-er.js.

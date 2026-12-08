@@ -1,5 +1,5 @@
 /* ============================================================
-   IN2090 · figurer til eksamen-h2025.html, del SQL (oppgave 2.1–2.7).
+   IN2090 · figurer til eksamen-h2025-del2.html, del SQL (oppgave 2.1–2.7).
    Tegnes der teksten har <div data-fig="id"></div> (core.js IN.tegnFigurer).
    Tabellene bruker eksempeldataene fra H2025-vedlegget. NULL skrives null.
    IN.H25.sqlTekst samler de ferdige SQL-svarene, slik at figurene og

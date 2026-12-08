@@ -1,0 +1,52 @@
+/* ============================================================
+   IN2090 · h2025.css: felles stil for eksamen-h2025.html og eksamen-h2025-del1/2/3.html
+   (flyttet ut av sidene da eksamenssiden ble delt i fire).
+   ============================================================ */
+.h25-hode { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 4px; }
+.h25-pts { font-weight: 700; }
+.h25-tittel { margin: 4px 0 8px; }
+.h25-sek { margin: 28px 0 0; }
+.h25-sek > h3 { border-bottom: 1px solid var(--color-outline-variant); padding-bottom: 4px; }
+.h25-ku { margin: 12px 0; }
+.h25-ku h4 { margin: 0 0 6px; }
+.h25-demo { margin: 14px 0; }
+.h25-demo-t { margin: 0 0 6px; }
+.h25-steg li { margin: 6px 0; }
+.h25-ls { margin: 14px 0; }
+.h25-ls-t { margin: 0 0 4px; }
+.h25-losdet > summary { cursor: pointer; padding: 8px 0; }
+.h25-feilliste li { margin: 6px 0; }
+.h25-oversikt tr.sum td { font-weight: 700; }
+.h25-ta { width: 100%; box-sizing: border-box; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--color-outline-variant); background: var(--color-surface); color: var(--color-on-surface); }
+.h25-ditt-rad { margin: 8px 0; }
+.h25-sjekk { list-style: none; padding-left: 0; }
+.h25-sjekk li { margin: 6px 0; }
+/* tekstSteg: nye og endrede linjer får strek til venstre, svak bakgrunn og «+» ved linjenummeret (ikke bare farge) */
+.sp-stage:has(> .tsteg-hus) { display: block; padding: 8px; }
+.tsteg-hus { max-width: 100%; }
+.tsteg-forkl { margin: 0 0 6px; }
+.tsteg .pseudo { margin: 0; }
+.tsteg-merke { display: inline-block; min-width: 1.2em; text-align: center; font-weight: 800; border-left: 4px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-on-surface); border-radius: 2px; }
+.tsteg .pc-line.tsteg-ny { background: color-mix(in srgb, var(--color-primary) 16%, transparent); box-shadow: inset 4px 0 0 var(--color-primary); }
+.tsteg .pc-line.tsteg-ny .ln { color: var(--color-on-surface); font-weight: 800; }
+.tsteg .pc-line.tsteg-ny .ln { position: relative; }
+.tsteg .pc-line .ln { padding-right: .4rem; }
+.tsteg .pc-line.tsteg-ny .ln::before { content: "+"; position: absolute; left: 5px; }
+
+/* Fanelinja viser alle fanene i eksamenen. Faner på en annen side er lenker (a.h25-fanelenke) med samme utseende
+   som fanene, og en tynn strek skiller delene (data-del på første fane i hver del). */
+.tabs a.h25-fanelenke {
+  display: inline-flex; align-items: center; text-decoration: none; color: var(--color-on-surface-variant);
+  padding: var(--d-sm) var(--d-sm); font-size: var(--text-sm); font-weight: 400;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.tabs a.h25-fanelenke:hover { color: var(--color-on-surface); background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.tabs a.h25-fanelenke:focus-visible { outline: var(--focus); outline-offset: -2px; }
+.tabs .h25-ny-del { margin-left: .35rem; position: relative; }
+.tabs .h25-ny-del::before { content: ""; position: absolute; left: -.3rem; top: 25%; bottom: 25%; border-left: 1px solid var(--color-outline-variant); }
+@media (max-width: 640px) { .tabs a.h25-fanelenke { flex: none; white-space: nowrap; } }
+.tab-bunn a.tab-neste { text-decoration: none; }
+.h25-deler { display: grid; gap: var(--d-sm); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 12px 0; }
+.h25-deler a { display: block; padding: 10px 12px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md); text-decoration: none; color: var(--color-on-surface); }
+.h25-deler a:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.h25-deler b { display: block; }

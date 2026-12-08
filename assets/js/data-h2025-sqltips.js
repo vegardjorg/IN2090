@@ -1,5 +1,5 @@
 /* ============================================================
-   IN2090 · linjetips til all SQL på eksamen-h2025.html (oppgave 2.1–2.7 og databaseskjemaet).
+   IN2090 · linjetips til all SQL på eksamen-h2025*.html (oppgave 2.1–2.7, SQL-blokkene i 1.3 og databaseskjemaet på oversikten).
    Mekanismen og de felles definisjonene ligger i assets/js/sql-linjetips.js (IN.sqlLinjeTips).
    Hver gruppe dekker én spørring eller én oppgave. Tipset forklarer linja i sammenhengen
    (hva den gjør her, hva aliasene viser til), så kommer «Definisjon: …» og noen ganger «Eksempel: …».
