@@ -3,7 +3,9 @@
    Data til blyantarket (assets/js/blyantark.js) for H2025 oppgave 1.1 (båthavna): IN.BLYANT.h2025er.
    Oppgaveteksten hentes ordrett fra eksamensbanken (IN_EXAM_BANK.H2025, eksamensbank/h2025.js), med kilde.
    Rekkefølgen og avgjørelsene følger den 17 steg lange ER-gjennomgangen i data-h2025-er.js (ER_STEG) med de samme
-   antakelsene. To lesesteg står først og et sjekksteg sist, så arksteg k + 2 svarer til ER-steg k (feltet erSteg).
+   antakelsene. To lesesteg og ett plansteg står først og et sjekksteg sist, så arksteg k + 3 svarer til ER-steg k (feltet erSteg).
+   Plansteget («Planlegg arket») skriver ting og koblinger nederst på arket med en liten skisse, og fra da av står hele
+   skjelettet (data.skisse) blekt i figuren, så du ser plassen som er satt av fylles opp.
    Figurene bygges fra vårt ferdige svar IN.PERFEKT["H2025-1.1"].svar[0].er med samme utsnitt (erDel) som i
    data-h2025-er.js, så arket, gjennomgangen og fasiten aldri spriker.
    Hver ref er en eksakt delstreng av oppgaveteksten (inni/nr skiller like ord). Sjekk: plan/verktoy/sjekk-blyant.js.
@@ -119,8 +121,8 @@
         H("total eller partiell deltakelse", "begge sider!"),
         NT(S.intro2, "bare oversikt")
       ],
-      tekst: "<p>Blyanten tegner ingenting ennå. Først leser du hele oppgaven én gang. Det første avsnittet er en huskeliste over alt sensor vil se i diagrammet. Strek under den, så kan du krysse av til slutt.</p><p>Legg merke til «total eller partiell deltakelse». Det skal stå på begge sider av hver rombe, og det er der flest mister poeng.</p>",
-      eli5: "<p>Før vi tegner, leser vi hele historien. Øverst står en liste over det læreren vil se i tegningen. Den streker vi under, så vi kan krysse av til slutt, som en handleliste.</p>" },
+      tekst: "<p>Blyanten tegner ingenting ennå. Først leser du hele oppgaven én gang. Det første avsnittet er en huskeliste over alt sensor vil se i diagrammet. Strek under den, så kan du krysse av til slutt.</p><p>Legg merke til «total eller partiell deltakelse». Det skal stå på begge sider av hver rombe, og det er der flest mister poeng.</p><p>Arket her er en måte å øve på: skriv ut oppgaven og jobb med blyant. På eksamen er oppgaveteksten digital. Da gjør du det samme i hodet eller på kladdepapir, for eksempel med huskelista skrevet av på kladden.</p>",
+      eli5: "<p>Før vi tegner, leser vi hele historien. Øverst står en liste over det læreren vil se i tegningen. Den streker vi under, så vi kan krysse av til slutt, som en handleliste.</p><p>Dette er for å øve. På eksamen står teksten på skjermen, og da skriver vi lista på et kladdeark i stedet.</p>" },
     { id: "ting", tag: "Ring inn tingene",
       merk: [
         E("En kunde", { inni: "En kunde identifiseres" }),
@@ -133,7 +135,22 @@
       tekst: "<p>Andre gang du leser, ringer du inn substantiv som har sin egen identitet. Se etter «identifiseres med», «unik» og «register over». Seks ting peker seg ut: kunde, båttype, båt, bås, arbeidsordre og faktura.</p><p>En boks på arket blir et rektangel i diagrammet, altså en entitet. Båten får et spørsmålstegn, for teksten gir den ikke noe eget nummer. Den venter vi med.</p>",
       eli5: "<p>Nå leter vi etter tingene historien handler om, og tegner en boks rundt dem. Kunde, båttype, båt, bås, arbeidsordre og faktura. Hver boks på arket blir en boks i tegningen. Båten har ikke noe eget nummer, så den setter vi et spørsmålstegn ved.</p>" },
 
-    /* ---- 2–8: entitetene med egen nøkkel ---- */
+    /* ---- 2: planlegg arket før du tegner ---- */
+    { id: "plan", tag: "Plan: tell og plasser",
+      merk: [NT(S.intro3, "plan først!")],
+      fot: { linjer: ["6 ting: KUNDE, BÅT, BÅTTYPE, BÅS, ARBEIDSORDRE, FAKTURA",
+        "6 koblinger: kunde–båt, båt–type, båt–bås, båt–ordre, ordre–faktura, faktura–kunde",
+        "BÅT har flest (4) → i midten. KUNDE ytterst, mye plass"], skisse: true },
+      tekst: "<p>Før du tegner noe, teller du. Seks ting og seks koblinger. På øvingsarket skriver blyanten dem nederst. På eksamen skriver du de samme listene på kladdepapir. Da har du hele bildet på ett sted.</p>" +
+        "<p>BÅT har flest koblinger, fire. Den får plassen midt på arket. BÅTTYPE står rett ved siden av, fordi den svake båten skal henge på typen sin. Ting som er koblet, står ved siden av hverandre, med luft til en rombe imellom.</p>" +
+        "<p>KUNDE får mange attributter: to sammensatte adresser og telefonnumre. Den står ytterst til venstre, så ovalene kan peke utover, bort fra strekene. Målet er at ingen streker krysser hverandre.</p>" +
+        "<p>En rask skisse med bokser og streker på kladden tar ett minutt. Den sparer deg for å tegne alt på nytt fordi det ble for trangt, enten du tegner på papir eller i et tegneverktøy. Plasser så boksene først. Deretter rombene og attributtene. Tall og doble streker kommer til slutt. I figuren står skissen blekt, og i stegene videre fyller vi den ut, én del om gangen.</p>",
+      eli5: "<p>Før vi tegner, teller vi. Seks bokser og seks streker mellom dem. Båten har flest venner, så den står i midten. Kunden har mange ting hengende på seg, så den står ytterst, der det er god plass.</p>" +
+        "<p>Vi lager en liten skisse først, nederst på øvingsarket eller på et kladdeark på eksamen. Da slipper vi å begynne på nytt fordi det ble for trangt. Den bleke tegningen til høyre er planen. Den fyller vi ut bit for bit.</p>",
+      teknisk: "<p>Tell entitetstypene og relasjonstypene før du tegner: seks av hver. På eksamen gjør du tellingen og skissen på kladd. Tell så hvor mange relasjoner hver entitet er med i. BÅT er med i fire (TYPE, ANSVARLIG, LIGGER_I og VEDLIKEHOLD) og står i midten. Den svake entiteten står ved siden av den identifiserende entiteten, så den doble romben TYPE blir kort.</p>" +
+        "<p>KUNDE har to sammensatte attributter og et flerverdiattributt. Den står i kanten, med ovalene utover og bort fra strekene. Plasser slik at ingen streker krysser. Tegn i denne rekkefølgen: rektangler først, så romber, så ovaler, og til slutt kardinaliteter og doble streker for total deltakelse.</p>" },
+
+    /* ---- 3–9: entitetene med egen nøkkel ---- */
     { id: "kunde", erSteg: 0, tag: "KUNDE med nøkkel og navn",
       merk: [N("kundenummer", { inni: "identifiseres med kundenummer" }), A("navn", { inni: "Kunden har et navn" }), X(S.k1), X(S.k2)],
       fig: erDel({ e: { KUNDE: ["Kundenr", "Navn"] } }),
@@ -172,7 +189,7 @@
       tekst: "<p>Fakturanummeret er unikt og blir nøkkelen. Beløpet er et vanlig attributt. Nå står de fem entitetene som har egen nøkkel. Bare båten mangler, og den tar vi i neste steg.</p>",
       eli5: "<p>Fakturaen er regningen. Den har eget nummer og et beløp, så den får sin egen boks. Nå mangler bare båten.</p>" },
 
-    /* ---- 9: den svake entiteten ---- */
+    /* ---- 10: den svake entiteten ---- */
     { id: "svak", erSteg: 7, tag: "Svak entitet: BÅT og TYPE",
       merk: [M("svak", "En båt", { inni: "En båt identifiseres", notat: "svak!" }), R("båttype", { inni: "identifiseres med båttype og eksemplar", notat: "TYPE, dobbel" }),
         M("svaknokkel", "eksemplar", { inni: "båttype og eksemplar" }), X(S.b5), X(S.b6)],
@@ -181,7 +198,7 @@
       teknisk: "<p>Båten «identifiseres med båttype og eksemplar», så Eksemplar er bare unikt innenfor én båttype. BÅT er en svak entitet med svak nøkkel Eksemplar, og BÅTTYPE er den identifiserende entiteten gjennom den identifiserende relasjonen TYPE.</p><p>Alle tre markeringene må være med: dobbelt rektangel, stiplet understrek og dobbel rombe. Tidligere sensorveiledninger trekker for hver som mangler.</p>",
       eli5: "<p>Båten heter bare «nr. 1», og det finnes en nr. 1 av mange båttyper. Først sammen med båttypen, som «BE6 nr. 1», vet vi hvilken båt det er. Da er båten svak. Den får dobbel boks, og koblingen den låner navnet gjennom blir en dobbel rombe.</p>" },
 
-    /* ---- 10–12: relasjonene ---- */
+    /* ---- 11–13: relasjonene ---- */
     { id: "ansvarlig", erSteg: 8, tag: "Relasjon: ANSVARLIG",
       merk: [R("står som ansvarlig", { notat: "ANSVARLIG" })],
       fig: erDel({ e: ALLE_E, r: rel("bare", "bare") }),
@@ -199,7 +216,7 @@
       tekst: "<p>«gir opphav til» kobler arbeidsordre og faktura: romben FOR. Fakturaen «sendes til kunden», og den kunden «trenger ikke være båtens eier». Derfor kan du ikke finne betaleren via BÅT og ANSVARLIG. Fakturaen trenger sin egen kobling til KUNDE: SENDT_TIL.</p><p>Datoen gjelder selve sendingen, så den henger som en oval på romben SENDT_TIL.</p>",
       eli5: "<p>Jobben gir en regning, så FOR kobler jobblapp og regning. Regningen sendes til den som betaler, og det er ikke alltid eieren. Derfor får regningen sin egen strek til kunden. Datoen for sendingen henger på den romben.</p>" },
 
-    /* ---- 13–18: tall og strek, én rombe om gangen ---- */
+    /* ---- 14–19: tall og strek, én rombe om gangen ---- */
     { id: "kard-type", erSteg: 11, tag: "Tall og strek: TYPE",
       merk: [K("én (og bare én) båttype", "1 + total"), K("Flere båter kan ha samme båttype", "N ved BÅT"),
         K("mange flere båttyper i databasen enn båter", "BÅTTYPE partiell"), X(S.b3), X(S.b4), X(S.r1)],
@@ -235,7 +252,7 @@
       tekst: "<p>En faktura sendes til én kunde, og en kunde kan få mange fakturaer: 1 ved KUNDE og N ved FAKTURA. Fakturaen finnes før den er sendt, og mange kunder får aldri en faktura. Begge strekene blir enkle. Teksten sier ikke om hver faktura må være sendt, så det skriver du som en antakelse.</p>",
       eli5: "<p>En regning sendes til én kunde, og en kunde kan få mange regninger. Regningen finnes før den sendes, og mange kunder får aldri en, så begge strekene er enkle.</p>" },
 
-    /* ---- 19: sjekk mot huskelista ---- */
+    /* ---- 20: sjekk mot huskelista ---- */
     { id: "sjekk", tag: "Sjekk mot huskelista",
       merk: [X(S.oppdrag), X(S.huske), X(S.huske2), X(S.intro1), X(S.intro2), X(S.intro3)],
       fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "full", "full", "full") }),
@@ -250,6 +267,9 @@
     hode: { tittel: "Eksamen IN2090 Høsten 2025", del: "1 ER-modellering, relasjonsmodellen og relasjonsalgebra (30)", oppgave: "1.1 ER-modell (18)" },
     kilde: "Kilde: oppgaveteksten, UiO IN2090 H2025, oppgave 1.1 (ordrett). Skrivefeilen «arbdisordre» står i originalen.",
     figTittel: "ER-diagrammet for båthavna",
+    skisse: erDel({ e: ALLE_E, r: rel("bare", "bare", "bare", "bare", "bare", "bare") }),
+    skisseFra: "plan",
+    skisseKort: { ARBEIDSORDRE: "ORDRE" },
     steg: STEG
   };
 })();

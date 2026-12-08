@@ -33,9 +33,16 @@
          kryss      hake i venstre marg og svak gjennomstreking (delen er tegnet)
          notat      bare et notat i margen, ved linja der ref står
        fig?     ER-figuren så langt (formatet i viz-er.js). Mangler den, står «Ingenting tegnet ennå».
+       fot?     { linjer?: ["håndskrevet linje", …], skisse?: true }: skrives nederst på arket, under teksten, og blir stående
+                i senere steg (svakere). skisse tegner et lite kart over data.skisse: boks per entitet, liten rombe per
+                relasjon og streker mellom (planen for arket før du tegner).
        erSteg?  indeks i en annen ER-gjennomgang som steget svarer til (brukes av stegFor)
      }],
      figTittel? tilgjengelig navn på figuren
+     skisse?    hele skjelettet (ER-figur med alle entiteter og relasjoner; attributtene brukes ikke). Fra steg skisseFra
+                (indeks eller id) står det som ikke er tegnet ennå, blekt og stiplet i figuren (skisse: true i viz-er.js), og
+                alle figurene får samme ramme (IN.vizEr.bounds av den siste figuren), så ingenting flytter seg.
+     skisseKort? { ENTITETID: "kort navn" } i minikartet i foten (f.eks. ORDRE for ARBEIDSORDRE)
      startSteg? indeks eller id (popup og opts)
    }
    opts = { startSteg?, popup? (intern), fullskjerm? (stegspillerens fullskjermknapp, standard av), speed? (ms per steg i
@@ -230,7 +237,8 @@
       hd.del ? el("p", { class: "ba-h-del", text: hd.del }) : null,
       hd.oppgave ? el("p", { class: "ba-h-oppg", text: hd.oppgave }) : null
     ]) : null;
-    var side = el("div", { class: "ba-side", lang: "nb" }, [hode, tekstEl, svg, notater,
+    var fotEl = el("div", { class: "ba-fot", "aria-hidden": "true" });
+    var side = el("div", { class: "ba-side", lang: "nb" }, [hode, tekstEl, fotEl, svg, notater,
       data.kilde ? el("p", { class: "ba-kilde", text: data.kilde }) : null]);
     var vindu = el("div", { class: "ba-vindu", tabindex: "0", role: "region", "aria-label": (data.tittel || "Oppgaveteksten") + " på arket" }, [side]);
     var figur = el("div", { class: "ba-fig" });
@@ -258,13 +266,73 @@
     host.appendChild(root);
 
     /* Bredt oppsett (ark og figur side om side) bare når det er god plass */
-    function bredde() { root.classList.toggle("ba-bred", root.clientWidth >= 1120); }
+    // (960: også i fanen på vanlig skjerm, så forklaringen under får plass i samme skjermbilde)
+    function bredde() { root.classList.toggle("ba-bred", root.clientWidth >= 960); }
 
     /* ---------- Tegn arket for steg idx ---------- */
-    var visIdx = -1, ventAnim = null, sistNokkel = "";
+    var visIdx = -1, ventAnim = null, sistNokkel = "", fotIdx = null, fotTid = 0;
+    /* Foten under teksten (steg.fot): håndskrevne linjer og ev. en liten skisse av boksene (fot.skisse).
+       Bygges bare når steget skifter, så høyden står fast mens blyanten tegner. */
+    function byggFot(idx, anim) {
+      if (fotIdx === idx) return;
+      fotIdx = idx; fotTid = 0;
+      IN.clear(fotEl);
+      var tid = 0;
+      for (var si = 0; si <= idx && si < steg.length; si++) {
+        var ft = steg[si].fot;
+        if (!ft) continue;
+        var naa = si === idx, blokk = el("div", { class: "ba-fot-blokk" + (naa ? " ba-naa" : " ba-gml") });
+        (ft.linjer || []).forEach(function (t) {
+          var l = el("p", { class: "ba-notat ba-fot-linje", text: t });
+          if (naa && anim) { l.style.animation = "ba-skriv 900ms ease-out " + tid + "ms both"; tid += 650; }
+          blokk.appendChild(l);
+        });
+        if (ft.skisse) blokk.appendChild(el("div", { class: "ba-fot-skisse", "data-steg": si }));
+        fotEl.appendChild(blokk);
+      }
+      if (anim) fotTid = tid;
+    }
+    // Minikartet i foten: boks per entitet, liten rombe per relasjon, streker mellom (fra data.skisse)
+    function tegnFotSkisse(base, sti, notat) {
+      var sk = data.skisse;
+      Array.prototype.forEach.call(fotEl.querySelectorAll(".ba-fot-skisse"), function (omr) {
+        if (!sk) return;
+        var si = +omr.getAttribute("data-steg"), naa = si === visIdx;
+        var r = omr.getBoundingClientRect(), ox = r.left - base.left, oy = r.top - base.top, W = r.width, H = r.height;
+        var alle = (sk.entiteter || []).concat(sk.relasjoner || []);
+        var cs = alle.map(function (n) { return n.pos[0]; }), rs = alle.map(function (n) { return n.pos[1]; });
+        var c0 = Math.min.apply(null, cs), c1 = Math.max.apply(null, cs), r0 = Math.min.apply(null, rs), r1 = Math.max.apply(null, rs);
+        var px = 34, py = 12;
+        function xy(p) { return [ox + px + (c1 > c0 ? (p[0] - c0) / (c1 - c0) : .5) * (W - 2 * px), oy + py + (r1 > r0 ? (p[1] - r0) / (r1 - r0) : .5) * (H - 2 * py)]; }
+        var kort = data.skisseKort || {}, bokser = {};
+        (sk.entiteter || []).forEach(function (e) {
+          var c = xy(e.pos), n = notat(kort[e.id] || e.navn, 0, "entitet", naa);
+          n.classList.add("ba-fot-navn"); n.style.maxWidth = "none";
+          var bw = n.offsetWidth, bh = n.offsetHeight;
+          n.style.left = (c[0] - bw / 2) + "px"; n.style.top = (c[1] - bh / 2) + "px";
+          bokser[e.id] = { x: c[0] - bw / 2, y: c[1] - bh / 2, w: bw, h: bh };
+          var rnd = fro(hash("fot|" + e.id));
+          sti(boks(bokser[e.id], rnd, 3), "entitet", 0, naa);
+          if (e.svak) sti(boks(bokser[e.id], rnd, 6), "entitet", 0, naa);
+        });
+        (sk.relasjoner || []).forEach(function (rl) {
+          var c = xy(rl.pos), rnd = fro(hash("fot|" + rl.id)), d = 5;
+          sti(glatt([[c[0], c[1] - d], [c[0] + d * 1.5, c[1]], [c[0], c[1] + d], [c[0] - d * 1.5, c[1]], [c[0], c[1] - d]]), "relasjon", 0, naa);
+          (rl.ledd || []).forEach(function (l) {
+            var b = bokser[l.entitet]; if (!b) return;
+            var bx = b.x + b.w / 2, by = b.y + b.h / 2, dx = c[0] - bx, dy = c[1] - by, L = Math.sqrt(dx * dx + dy * dy) || 1;
+            var tb = Math.min(Math.abs(dx) > .1 ? (b.w / 2 + 5) / Math.abs(dx) : 9, Math.abs(dy) > .1 ? (b.h / 2 + 4) / Math.abs(dy) : 9);
+            var tr = (d * 1.6) / L;
+            if (tb + tr >= 1) return;
+            sti(glatt(linjePkt([bx + dx * tb, by + dy * tb], [c[0] - dx * tr, c[1] - dy * tr], rnd, .9)), "relasjon", 0, naa);
+          });
+        });
+      });
+    }
     function tegnArk(idx, tving) {
       var w = side.clientWidth;
       if (!w || !side.offsetParent) return;
+      byggFot(idx, ventAnim === idx && !rolig());
       var nokkel = idx + "|" + w + "|" + Math.round(side.clientHeight);
       if (!tving && nokkel === sistNokkel && ventAnim !== idx) return;
       sistNokkel = nokkel;
@@ -277,12 +345,12 @@
       var base = side.getBoundingClientRect(), kart = tekstKart(tekstEl);
       var tl = tekstEl.offsetLeft, tr = tl + tekstEl.offsetWidth;
       var margX = tr + 10, margW = Math.max(30, w - margX - 4);
-      var forsteY = null, tid = 0, mangler = [];
+      var forsteY = null, tid = anim ? fotTid : 0, mangler = [], rask = false;
 
       function animer(node, dur, erTekst) {
         if (!anim) return;
         node.style.animation = (erTekst ? "ba-skriv " : "ba-tegn ") + dur + "ms ease-out " + tid + "ms both";
-        tid += dur * (erTekst ? 0.6 : 0.75);
+        tid += dur * (erTekst ? 0.6 : rask ? 0.45 : 0.75);
       }
       function sti(d, cls, i, naa) {
         var p = s("path", { d: d, class: "ba-m ba-" + cls + (naa ? " ba-naa" : " ba-gml") });
@@ -293,7 +361,7 @@
           p.style.strokeDasharray = L + " " + (L + 4);
           p.style.strokeDashoffset = L;
           // Gjennomstreking og haker går fort, så et steg er ferdig tegnet på noen få sekunder
-          var tak = cls === "stryk" ? 360 : cls === "hake" ? 240 : 720;
+          var tak = rask ? 160 : cls === "stryk" ? 360 : cls === "hake" ? 240 : 720;
           animer(p, cls === "svaknokkel" ? 80 : Math.round(Math.min(tak, 200 + L * 1.3)));
         }
         return p;
@@ -352,6 +420,11 @@
           if (nt) notat(nt, y0, m.type === "notat" ? "notat" : m.type, naa);
         });
       }
+      var iTekst = notatListe.length;
+      rask = true;   // minikartet har mange små streker: tegn dem fort
+      tegnFotSkisse(base, sti, notat);
+      rask = false;
+      notatListe = notatListe.slice(0, iTekst);   // navnene i minikartet står fast, de skal ikke flyttes som margnotater
       notatListe.sort(function (a, b) { return a.y - b.y || a.k - b.k; });
       var bunnH = -Infinity;
       notatListe.forEach(function (o) {
@@ -360,6 +433,7 @@
         bunnH = yy + o.n.offsetHeight;
       });
       if (mangler.length) feil("fant ikke i teksten", mangler);
+      if (steg[idx] && steg[idx].fot) forsteY = fotEl.offsetTop;   // steg med fot: vis foten
 
       // Rull arket så det nye står i synet
       if (forsteY != null && vindu.scrollHeight > vindu.clientHeight + 4) {
@@ -373,14 +447,37 @@
 
     /* ---------- Figuren ---------- */
     function harFig(f) { return f && ((f.entiteter || []).length || (f.relasjoner || []).length); }
+    // Skissen (data.skisse) står blekt bak fra steg data.skisseFra: det som ikke er tegnet ennå, vises som plassholder
+    var skisseFra = data.skisse ? IN.blyantArk.indeks(data, data.skisseFra) : Infinity, ramme = null;
+    function figFor(i) {
+      var f = steg[i] && steg[i].fig;
+      if (i < skisseFra || !data.skisse) return f;
+      return IN.blyantArk.medSkisse(f, data.skisse);
+    }
+    function rammeFor(i) {
+      if (i < skisseFra || !IN.vizEr.bounds) return null;
+      if (!ramme) {
+        var siste = null;
+        for (var k = steg.length - 1; k >= 0 && !siste; k--) if (harFig(steg[k].fig)) siste = k;
+        try { ramme = IN.vizEr.bounds(figFor(siste != null ? siste : skisseFra)); } catch (e) { feil("bounds", e); }
+      }
+      return ramme;
+    }
     function tegnFig(i, maaler) {
       IN.clear(figur);
-      var f = steg[i] && steg[i].fig;
+      var f = figFor(i);
       if (!harFig(f)) { figur.appendChild(el("p", { class: "ba-tom small muted", text: "Ingenting tegnet ennå. Først leser vi." })); return; }
-      var svgF = IN.vizEr(figur, f, { fit: true, fitMin: 0.55, title: (data.figTittel || "ER-diagrammet") + " etter steg " + (i + 1) });
+      var svgF = IN.vizEr(figur, f, { fit: true, fitMin: 0.55, bounds: rammeFor(i), title: (data.figTittel || "ER-diagrammet") + " etter steg " + (i + 1) });
       if (!(svgF && svgF.nodeType)) svgF = figur.querySelector("svg");
-      if (IN.vizEr.markNy && i > 0 && harFig(steg[i - 1].fig) && svgF) {
-        try { IN.vizEr.markNy(svgF, IN.vizEr.markNy(IN.vizEr(null, steg[i - 1].fig), null)); } catch (e) { feil("markNy", e); }
+      if (svgF && svgF.querySelector(".er-skisse")) {
+        var ingen = !harFig(steg[i].fig);
+        figur.appendChild(el("p", { class: "ba-skissenote small", text: ingen
+          ? "Bare en skisse: boksene står der de skal, men ingenting er tegnet ennå."
+          : "Stiplet og blekt: plassen er satt av, men delen er ikke tegnet ennå." }));
+      }
+      var forr = i > 0 ? figFor(i - 1) : null;
+      if (IN.vizEr.markNy && harFig(forr) && svgF) {
+        try { IN.vizEr.markNy(svgF, IN.vizEr.markNy(IN.vizEr(null, forr), null)); } catch (e) { feil("markNy", e); }
       }
       // Smal figur som ruller sideveis: rull så det nye er midt i synet
       var rull = svgF && svgF.parentNode;
@@ -441,6 +538,24 @@
     var i = -1;
     (data.steg || []).forEach(function (st, k) { if (i < 0 && st.id === v) i = k; });
     return Math.max(0, i);
+  };
+  /* Figuren f med skissen sk bak: entiteter og relasjoner fra sk som mangler i f, legges til med skisse: true
+     (uten attributter, enkle streker uten tall). Posisjonene er de samme, så alt står der det skal stå til slutt. */
+  IN.blyantArk.medSkisse = function (f, sk) {
+    f = f || {};
+    var harE = {}, harR = {};
+    (f.entiteter || []).forEach(function (e) { harE[e.id] = 1; });
+    (f.relasjoner || []).forEach(function (r) { harR[r.id] = 1; });
+    return {
+      entiteter: (f.entiteter || []).concat((sk.entiteter || []).filter(function (e) { return !harE[e.id]; }).map(function (e) {
+        return { id: e.id, navn: e.navn, svak: e.svak, pos: e.pos, attr: [], skisse: true };
+      })),
+      relasjoner: (f.relasjoner || []).concat((sk.relasjoner || []).filter(function (r) { return !harR[r.id]; }).map(function (r) {
+        return { id: r.id, navn: r.navn, identifiserende: r.identifiserende, pos: r.pos, attr: [], skisse: true,
+          ledd: (r.ledd || []).map(function (l) { return { entitet: l.entitet, rolle: l.rolle }; }) };
+      })),
+      tips: f.tips
+    };
   };
   /* Arksteget som svarer til steg k i en annen ER-gjennomgang (feltet erSteg) */
   IN.blyantArk.stegFor = function (data, k) {

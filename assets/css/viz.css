@@ -176,6 +176,9 @@
 .examtask pre, .schema-intro pre { overflow-x: auto; max-width: 100%; }   /* kode/fasit i <pre> på mobil */
 .examtask .et-pane table.tbl { display: block; max-width: 100%; overflow-x: auto; }
 .bank-oppg .exam-fig { margin: .6rem 0; }
+/* Skisse (skisse: true i viz-er.js): plassen er satt av, men ingenting er tegnet ennå */
+.er-svg .er-skisse { opacity: .38; }
+.er-svg :is(rect, polygon, line).er-skisse { stroke-dasharray: 5 4; fill: none; }
 /* Nytt siden forrige steg (IN.vizEr.markNy) */
 .er-svg .er-ny { stroke: var(--color-primary); stroke-width: 3; }
 .er-svg ellipse.er-ny:not(.er-inner), .er-svg rect.er-ny:not(.er-inner), .er-svg polygon.er-ny:not(.er-inner) { fill: var(--color-tone-warn); }

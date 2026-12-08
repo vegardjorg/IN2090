@@ -12,6 +12,9 @@
      isa          UBRUKT og IKKE kursnotasjon: kurset tegner ikke ISA (grafisk symbol ukjent, F13 bruker bare
                   mengder og logikk, se plan/vranglaere.md A1/A6). Koden (sirkel med d/o, ⊂ på strekene) er
                   Elmasri-symbolikk og skal ikke tas i bruk på noen side.
+   skisse: true på en entitet eller relasjon: bare en blek, stiplet plassholder (klassen er-skisse), uten forklaring.
+                Blyantarket bruker det til å vise plassen som er satt av til det som ikke er tegnet ennå.
+                Attributtene til en skisse tegnes ikke; strekene til en skisse-relasjon er enkle.
    Plassering: pos = [kolonne, rad] i et rutenett (desimaler er lov). Attributtene legges i den
    største ledige vinkelen rundt noden. attr.ang (grader, 0 = høyre, 90 = ned) overstyrer.
    opts: { cell: [bredde, høyde] (standard [230, 160]), title: "tilgjengelig navn",
@@ -172,8 +175,8 @@
           source = { kind: "r", x: rn.x - dy / L * off * 0.55, y: rn.y + dx / L * off * 0.55, w: rn.w, h: rn.h };
           side = off > 0 ? 1 : -1;
         }
-        var pq = line(source, target, "er-line", !!l.total);
-        if (TIPS) {
+        var pq = line(source, target, "er-line" + (r.skisse ? " er-skisse" : ""), !!l.total);
+        if (TIPS && !r.skisse) {
           var tip = med(leddTip(r, l), leddNokler(r, l));
           hit(s("line", { x1: pq[0][0], y1: pq[0][1], x2: pq[1][0], y2: pq[1][1] }), tip);
         }
@@ -283,21 +286,22 @@
     /* Tegn nodene */
     Object.keys(nodes).forEach(function (id) {
       var n = nodes[id], d = n.d;
+      var sk = d.skisse ? " er-skisse" : "";
       if (n.kind === "e") {
-        gShapes.appendChild(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, class: "er-ent" }));
-        if (d.svak) gShapes.appendChild(s("rect", { x: n.x - n.w / 2 + 4, y: n.y - n.h / 2 + 4, width: n.w - 8, height: n.h - 8, class: "er-ent er-inner" }));
-        gLabels.appendChild(s("text", { x: n.x, y: n.y + 5, class: "er-ent-t", "text-anchor": "middle" }, d.navn));
-        if (TIPS) hit(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h }), med(entTip(d), [d.navn, d.id]), true);
+        gShapes.appendChild(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, class: "er-ent" + sk }));
+        if (d.svak) gShapes.appendChild(s("rect", { x: n.x - n.w / 2 + 4, y: n.y - n.h / 2 + 4, width: n.w - 8, height: n.h - 8, class: "er-ent er-inner" + sk }));
+        gLabels.appendChild(s("text", { x: n.x, y: n.y + 5, class: "er-ent-t" + sk, "text-anchor": "middle" }, d.navn));
+        if (TIPS && !d.skisse) hit(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h }), med(entTip(d), [d.navn, d.id]), true);
       } else {
         var pts = function (k) { return [[n.x, n.y - n.h / 2 + k], [n.x + n.w / 2 - k * 1.8, n.y], [n.x, n.y + n.h / 2 - k], [n.x - n.w / 2 + k * 1.8, n.y]].map(function (p) { return p.join(","); }).join(" "); };
-        gShapes.appendChild(s("polygon", { points: pts(0), class: "er-rel" }));
-        if (d.identifiserende) gShapes.appendChild(s("polygon", { points: pts(5), class: "er-rel er-inner" }));
-        gLabels.appendChild(s("text", { x: n.x, y: n.y + 4, class: "er-rel-t", "text-anchor": "middle" }, d.navn));
-        if (TIPS) hit(s("polygon", { points: pts(0) }), med(relTip(d), [d.navn, d.id]), true);
+        gShapes.appendChild(s("polygon", { points: pts(0), class: "er-rel" + sk }));
+        if (d.identifiserende) gShapes.appendChild(s("polygon", { points: pts(5), class: "er-rel er-inner" + sk }));
+        gLabels.appendChild(s("text", { x: n.x, y: n.y + 4, class: "er-rel-t" + sk, "text-anchor": "middle" }, d.navn));
+        if (TIPS && !d.skisse) hit(s("polygon", { points: pts(0) }), med(relTip(d), [d.navn, d.id]), true);
       }
       grow(n.x - n.w / 2, n.y - n.h / 2, n.x + n.w / 2, n.y + n.h / 2);
     });
-    Object.keys(nodes).forEach(function (id) { placeAttrs(nodes[id], nodes[id].d.attr); });
+    Object.keys(nodes).forEach(function (id) { if (!nodes[id].d.skisse) placeAttrs(nodes[id], nodes[id].d.attr); });
 
     if (TIPS && hits.length) {
       // Former under, streker og tall over, så de smale strekene kan treffes også der de møter en form
@@ -346,8 +350,9 @@
       var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
       return x >= Math.min.apply(null, xs) && x <= Math.max.apply(null, xs) && y >= Math.min.apply(null, ys) && y <= Math.max.apply(null, ys);
     }
-    var shapes = Array.prototype.slice.call(svg.querySelectorAll("rect.er-ent, polygon.er-rel, ellipse.er-attr"));
+    var shapes = Array.prototype.slice.call(svg.querySelectorAll("rect.er-ent:not(.er-skisse), polygon.er-rel:not(.er-skisse), ellipse.er-attr"));
     Array.prototype.forEach.call(svg.querySelectorAll("text.er-ent-t, text.er-rel-t, text.er-attr-t, text.er-kard"), function (t) {
+      if (t.classList.contains("er-skisse")) return;   // skissen (skisse: true) er ikke tegnet ennå
       var k = t.textContent;
       // kardinaliteter («1», «N») skilles på plassen, siden nodene står fast mellom stegene
       if (t.classList.contains("er-kard")) k += "@" + Math.round(num(t, "x") / 6) + "," + Math.round(num(t, "y") / 6);
