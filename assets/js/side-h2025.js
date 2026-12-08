@@ -22,7 +22,15 @@
        tekstRef      {setninger:[eksakte utdrag av oppgaveteksten], nokkel:[ord som styrer valget]}: grønn setning,
                      gule nøkkelord, og stripa ruller dit. Uten tekstRef er ingenting uthevet i steget.
        fullskjerm    false slår av knappen «⛶ Fullskjerm» (på som standard)
-     sql {sql, data?:"eksempel"|"felle", trace?:true}  kjøres i sql-motor på H2025-dataene
+     tekstSteg {steg:[{tag?, tekst, eli5?, tekstRef?, kode?|html?, ny?}], spraak?:"sql"|"html", oppgavetekst?, fullskjerm?}
+       Fra oppgavetekst til svar: svaret vokser steg for steg, og tekstfølgeren over scenen (som i erSteg) viser
+       setningen som styrer hvert valg. tekstRef, oppgavetekst og fullskjerm virker som i erSteg.
+       kode    HELE koden så langt (ikke bare det nye). Vises med SQL-fargene (IN.sql.render). Linjene sammenlignes
+               med forrige steg (som en pose av linjer uten innrykk): nye og endrede linjer får .tsteg-ny
+               (strek til venstre, svak bakgrunn og «+» ved linjenummeret). Første steg er nytt i sin helhet.
+       ny      [linjenumre fra 1] overstyrer sammenligningen
+       html    (spraak "html") settes inn som det er, f.eks. et RA-uttrykk med <sub>; marker det nye selv med <mark>
+       Bruker tekstEli5 på demoen og eli5 på stegene som de andre demoene.
      sqlSteps {sql, tabeller?, steg:[{line?, tekst, tabell}]}  forhåndsberegnet (UPDATE, INSERT, VIEW)
      fd {demo:"tillukning"|"kn"|"nf"|"bcnf"|"instans"|"tapsfri", preset}
      ra {uttrykk, db?, edit?, presets?}  stegvis RA (uttrykkstre + mellomtabeller), IN.raSide.player
@@ -179,6 +187,53 @@
             var ny = svg.querySelectorAll(".er-ny-t, .er-ny-linje"), x0 = Infinity, x1 = -Infinity, sr = rull.getBoundingClientRect();
             Array.prototype.forEach.call(ny, function (n) { var b = n.getBoundingClientRect(); x0 = Math.min(x0, b.left); x1 = Math.max(x1, b.right); });
             if (x0 < Infinity) rull.scrollLeft = Math.max(0, rull.scrollLeft + (x0 + x1) / 2 - sr.left - rull.clientWidth / 2);
+          });
+        }
+      });
+    },
+    /* Fra oppgavetekst til svar (se formatet øverst). Samme oppsett som erSteg, men scenen viser koden så langt. */
+    tekstSteg: function (h, d, ktx) {
+      var o = ktx && ktx.o, tf = null, html = d.spraak === "html";
+      var otekst = d.oppgavetekst === false ? null : (d.oppgavetekst || (o && o.oppgave) || null);
+      if (otekst && IN.tekstFolger) tf = trygt("tekstFolger", function () {
+        return IN.tekstFolger(null, { tekst: otekst, linjer: 5, linjerSmal: 4,
+          tittel: "Oppgaveteksten" + (o ? " (" + o.oppgave_nr.replace("Oppgave ", "H2025 ") + ")" : ""),
+          kilde: "Kilde: oppgaveteksten, UiO IN2090 H2025" + (o ? ", " + o.oppgave_nr.toLowerCase() : "") + "." });
+      });
+      function linjer(k) { return IN.sql && IN.sql.algo ? IN.sql.algo(k || "").lines.map(function (l) { return l.code.trim(); }) : String(k || "").split("\n"); }
+      /* Linjenumre (fra 1) som er nye eller endret siden forrige steg. Forrige steg brukes som en pose av linjer,
+         så en linje som bare har flyttet seg eller fått nytt innrykk, regnes ikke som ny. */
+      function nye(i) {
+        var s = d.steg[i];
+        if (s.ny) return s.ny;
+        var naa = linjer(s.kode), ut = [], pose = {};
+        if (i > 0) linjer(d.steg[i - 1].kode).forEach(function (l) { pose[l] = (pose[l] || 0) + 1; });
+        naa.forEach(function (l, j) { if (!l) return; if (pose[l]) pose[l]--; else ut.push(j + 1); });
+        return ut;
+      }
+      IN.stepPlayer(h, {
+        initial: [1], customInput: false,
+        ekstraTopp: tf ? tf.el : null,
+        fullskjerm: d.fullskjerm !== false,
+        generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.eli5 ? { eli5: s.eli5, normal: s.tekst, teknisk: s.tekst } : s.tekst, ref: s.tekstRef || null, i: i }; }); },
+        render: function (s, ctx) {
+          if (tf && !ctx.maaler) tf.vis(s.ref);
+          var st = ctx.stage, steg = d.steg[s.i]; IN.clear(st);
+          var boks = el("div", { class: "tsteg" });
+          if (html) {
+            st.appendChild(el("p", { class: "small muted", text: "Uthevet = nytt i dette steget." }));
+            boks.innerHTML = steg.html || ""; st.appendChild(boks); return;
+          }
+          var ny = nye(s.i);
+          st.appendChild(el("p", { class: "small muted tsteg-forkl", html: '<span class="tsteg-merke" aria-hidden="true">+</span> Uthevet = nytt i dette steget' + (s.i === 0 ? " (alt er nytt i første steg)." : ".") }));
+          st.appendChild(boks);
+          var hd = IN.sql && IN.sql.render ? IN.sql.render(boks, steg.kode || "", { tooltips: false }) : null;
+          if (!hd) { boks.appendChild(el("pre", { text: steg.kode || "" })); return; }
+          ny.forEach(function (n) {
+            var r = hd.rowByNo(n); if (!r) return;
+            r.classList.add("tsteg-ny");
+            var c = r.querySelector(".code") || r;
+            c.appendChild(el("span", { class: "et-sr", text: " (ny i dette steget)" }));
           });
         }
       });

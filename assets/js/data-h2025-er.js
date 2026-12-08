@@ -52,88 +52,174 @@
   function R(setninger, nokkel) { return { setninger: setninger, nokkel: nokkel }; }
   function rens(o) { var x = {}; for (var k in o) if (o[k]) x[k] = o[k]; return x; }
 
+  /* Fast mønster i hver forklaring: Teksten sier, Det betyr, I figuren, og ev. Hvorfor ikke / Antakelse */
+  function T(sier, betyr, fig, ekstra) {
+    var h = '<span class="ers"><b>Teksten sier:</b> ' + sier + "</span>" +
+      '<span class="ers"><b>Det betyr:</b> ' + betyr + "</span>" +
+      '<span class="ers"><b>I figuren:</b> ' + fig + "</span>";
+    if (ekstra) h += '<span class="ers"><b>' + ekstra[0] + "</b> " + ekstra[1] + "</span>";
+    return h;
+  }
+
   var ER_STEG = [
-    { tag: "KUNDE",
+    /* ---- 1. Entitetene med egen nøkkel, med attributter ---- */
+    { tag: "Entitet: KUNDE",
+      eli5: "Tenk deg et kartotek med ett kort per kunde. Boksen KUNDE er kortet, og ovalene er feltene på kortet. Kundenr er understreket fordi det er nøkkelen: det som gjør hver kunde unik.",
       tekstRef: R(["En kunde identifiseres med kundenummer.", "Kunden har et navn."],
         ["identifiseres med kundenummer", "et navn"]),
       fig: erDel({ e: { KUNDE: ["Kundenr", "Navn"] } }),
-      tekst: "«En kunde identifiseres med kundenummer. Kunden har et navn …» Kunden har egen identitet og blir en entitet (rektangel). Kundenr er nøkkelen og understrekes. Navn er et vanlig attributt." },
-    { tag: "Adresser",
+      tekst: T("«En kunde identifiseres med kundenummer. Kunden har et navn.»",
+        "Kunden er en ting med egen identitet, altså en entitet. Kundenummeret er nøkkelen. Navnet er et vanlig attributt.",
+        "KUNDE i et rektangel. Kundenr og Navn i hver sin oval. Kundenr har heltrukken understrek fordi det er en nøkkel.") },
+    { tag: "Attributter: adressene",
+      eli5: "En adresse er ett felt med tre små rubrikker inni: gate, nummer og postnummer. Kunden har to slike adresser, så vi tegner to ovaler med tre små ovaler under hver. Det kalles et sammensatt attributt.",
       tekstRef: R(["I tillegg har kunden en postadresse og en fakturaadresse.", "Begge disse adressene er satt sammen av gatenavn, gatenummer, og postnummer."],
         ["postadresse", "fakturaadresse", "satt sammen av"]),
       fig: erDel({ e: { KUNDE: ["Kundenr", "Navn", "Postadresse", "Fakturaadresse"] } }),
-      tekst: "«Begge disse adressene er satt sammen av gatenavn, gatenummer, og postnummer.» Det gir to sammensatte attributter, hver med tre små ovaler under seg." },
-    { tag: "Telefoner",
+      tekst: T("kunden har «en postadresse og en fakturaadresse», og begge er «satt sammen av gatenavn, gatenummer, og postnummer».",
+        "To sammensatte attributter med de samme tre delene.",
+        "Postadresse og Fakturaadresse er ovaler med tre små ovaler under seg: Gatenavn, Gatenr og Postnr.",
+        ["Hvorfor ikke tre vanlige ovaler rett på KUNDE?", "Da vet ingen hvilket postnummer som hører til hvilken adresse."]) },
+    { tag: "Attributter: telefonene",
+      eli5: "Telefonnummeret er unikt, akkurat som kundenummeret, så det får også strek under. Portnumrene er en liste med plass til mange, og en slik liste tegnes som dobbel oval (et flerverdiattributt).",
       tekstRef: R(["Kunden skal ha et unikt telefonnummer som kunden kan nås på.", "I tillegg kan kunden ha registrert en eller flere andre telefonnummer som kunden kan ringe inn fra for å åpne porten til en havn utenfor åpningstid.", "Merk at de ekstra telefonnumrene er knyttet til kunden, ikke til båten."],
         ["unikt telefonnummer", "en eller flere", "knyttet til kunden"]),
       fig: erDel({ e: { KUNDE: "*" } }),
-      tekst: "«et unikt telefonnummer» gir en nøkkel til, så Telefonnr understrekes for seg. «en eller flere andre telefonnummer», som er «knyttet til kunden, ikke til båten», gir flerverdiattributtet Porttelefon (dobbel oval) på KUNDE." },
-    { tag: "BÅTTYPE",
+      tekst: T("kunden har «et unikt telefonnummer», og i tillegg «en eller flere andre telefonnummer» som er «knyttet til kunden, ikke til båten».",
+        "Telefonnummeret er unikt, så det er en nøkkel nummer to. De ekstra numrene kan være mange for én kunde. Det er et flerverdiattributt.",
+        "Telefonnr har sin egen understrek. To understreker betyr to nøkler, ikke én nøkkel av to deler. Porttelefon er en dobbel oval på KUNDE.",
+        ["Hvorfor ikke på BÅT?", "Teksten sier rett ut at numrene hører til kunden."]) },
+    { tag: "Entitet: BÅTTYPE",
+      eli5: "Båttyper er som modeller i en katalog. Hver modell har sitt eget kortnavn, for eksempel BE6, og det er nøkkelen.",
       tekstRef: R(["Firma har et register over båttyper.", "En båttype er identifisert ved et kortnavn, og inneholder dessuten data om modell og typebetegnelse."],
-        ["register over", "identifisert ved et kortnavn", "modell og typebetegnelse"]),
+        ["register over båttyper", "identifisert ved et kortnavn", "modell og typebetegnelse"]),
       fig: erDel({ e: { KUNDE: "*", BATTYPE: "*" } }),
-      tekst: "«En båttype er identifisert ved et kortnavn, og inneholder dessuten data om modell og typebetegnelse.» BÅTTYPE med nøkkelen Kortnavn." },
-    { tag: "BÅT",
-      tekstRef: R(["En båt identifiseres med båttype og eksemplar, der eksemplar skiller ulike forekomster av samme båttype.", "For eksempel, hvis det er registrert to ulike båter av modell BRIG EAGLE 6, vil disse kunne identifiseres som BE6-1 og BE6-2."],
-        ["identifiseres med båttype og eksemplar", "av samme båttype", "BE6-1 og BE6-2"]),
-      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAT: "*" } }),
-      tekst: "«En båt identifiseres med båttype og eksemplar.» Eksemplar er bare unik innen én båttype (BE6-1 og SN5-1 har begge nr. 1). BÅT er derfor svak: dobbelt rektangel, og Eksemplar er svak nøkkel med stiplet understrek. Den identifiserende relasjonen kommer i steg 9." },
-    { tag: "BÅS",
-      tekstRef: R(["Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde."],
-        ["identifiseres med et nummer", "bredde og dybde"]),
-      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAT: "*", BAS: "*" } }),
-      tekst: "«Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde.» Båsen har egen identitet, egne attributter og kan stå tom. Den er altså en entitet, ikke et attributt på BÅT." },
-    { tag: "ARBEIDSORDRE",
+      tekst: T("firmaet har «et register over båttyper», og en båttype er «identifisert ved et kortnavn» med «modell og typebetegnelse».",
+        "BÅTTYPE er en entitet med egen nøkkel.",
+        "BÅTTYPE i et rektangel. Kortnavn er understreket. Modell og Typebetegnelse er vanlige ovaler.") },
+    { tag: "Entitet: BÅS",
+      eli5: "En bås er en plass på brygga med eget nummer. Plassen finnes selv når den står tom, så den får sin egen boks.",
+      tekstRef: R(["Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde.", "En bås kan være tom eller ha én båt, men ikke flere båter på samme tid."],
+        ["identifiseres med et nummer", "bredde og dybde", "kan være tom"]),
+      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAS: "*" } }),
+      tekst: T("«Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde.» Den «kan være tom».",
+        "Båsen har egen nøkkel og egne attributter, og den finnes selv når ingen båt ligger der. Da er den en entitet.",
+        "BÅS i et rektangel. Nummer er understreket. Bredde og Dybde er vanlige ovaler.",
+        ["Hvorfor ikke et attributt Bås på BÅT?", "Da kunne vi ikke lagre bredde og dybde for en tom bås."]) },
+    { tag: "Entitet: ARBEIDSORDRE",
+      eli5: "En arbeidsordre er en jobblapp med eget nummer og en beskrivelse av jobben. Den får sin egen boks.",
       tekstRef: R(["Når firmaet avtaler å gjøre vedlikehold på en båt, opprettes en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse."],
         ["unik arbeidsordre", "identifisert med et ordrenummer", "arbeidsbeskrivelse"]),
-      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAT: "*", BAS: "*", ARBEIDSORDRE: "*" } }),
-      tekst: "«en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse.» ARBEIDSORDRE med nøkkelen Ordrenr og attributtet Beskrivelse." },
-    { tag: "FAKTURA",
+      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAS: "*", ARBEIDSORDRE: "*" } }),
+      tekst: T("det opprettes «en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse».",
+        "ARBEIDSORDRE er en entitet. Ordrenummeret er nøkkelen.",
+        "ARBEIDSORDRE i et rektangel. Ordrenr er understreket. Beskrivelse er en vanlig oval.") },
+    { tag: "Entitet: FAKTURA",
+      eli5: "Fakturaen er regningen. Den har eget nummer og et beløp, så den får også sin egen boks.",
       tekstRef: R(["Når vedlikeholdet er ferdig, opprettes en faktura med unikt fakturanummer og fakturabeløp."],
         ["unikt fakturanummer", "fakturabeløp"]),
-      fig: erDel({ e: ALLE_E }),
-      tekst: "«en faktura med unikt fakturanummer og fakturabeløp.» FAKTURA med Fakturanr og Beløp. Nå står alle seks entitetene." },
-    { tag: "TYPE, ANSVARLIG",
-      tekstRef: R(["Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten.", "Den må også være registrert med én (og bare én) båttype.", "En båt identifiseres med båttype og eksemplar, der eksemplar skiller ulike forekomster av samme båttype."],
-        ["står som ansvarlig", "registrert med én (og bare én) båttype", "identifiseres med båttype"]),
+      fig: erDel({ e: { KUNDE: "*", BATTYPE: "*", BAS: "*", ARBEIDSORDRE: "*", FAKTURA: "*" } }),
+      tekst: T("det opprettes «en faktura med unikt fakturanummer og fakturabeløp».",
+        "FAKTURA er en entitet. Fakturanummeret er nøkkelen.",
+        "FAKTURA i et rektangel. Fakturanr er understreket. Beløp er en vanlig oval. Nå står de fem entitetene som har egen nøkkel. Båten har ingen, så den tar vi i neste steg.") },
+    /* ---- 2. Den svake entiteten og den identifiserende relasjonen ---- */
+    { tag: "Svak entitet: BÅT og TYPE",
+      eli5: "Båten heter bare «nr. 1», og det finnes en nr. 1 av mange båttyper. Først sammen med båttypen, som «BE6 nr. 1», vet vi hvilken båt det er. En slik boks låner navnet sitt fra en annen og kalles svak: den får dobbel kant, og koblingen den låner gjennom (TYPE) blir en dobbel rombe.",
+      tekstRef: R(["En båt identifiseres med båttype og eksemplar, der eksemplar skiller ulike forekomster av samme båttype.", "For eksempel, hvis det er registrert to ulike båter av modell BRIG EAGLE 6, vil disse kunne identifiseres som BE6-1 og BE6-2."],
+        ["identifiseres med båttype og eksemplar", "av samme båttype", "BE6-1 og BE6-2"]),
+      fig: erDel({ e: ALLE_E, r: rens(rel("bare")) }),
+      tekst: T("«En båt identifiseres med båttype og eksemplar», og eksemplar skiller båter «av samme båttype» (BE6-1 og BE6-2).",
+        "Eksemplar alene er ikke unikt, for nr. 1 finnes for mange båttyper. Båten trenger båttypen for å bli entydig. BÅT er derfor en svak entitet, og BÅTTYPE er den identifiserende entiteten.",
+        "BÅT i dobbelt rektangel. Eksemplar er svak nøkkel med stiplet understrek. TYPE er den identifiserende relasjonen og tegnes som dobbel rombe.",
+        ["Hvorfor ikke en vanlig nøkkel Båtnr?", "Teksten gir ingen slik nøkkel. Den sier at båten identifiseres med båttype og eksemplar."]) },
+    /* ---- 3. Relasjonene ---- */
+    { tag: "Relasjon: ANSVARLIG",
+      eli5: "Hver båt har en kunde som har ansvaret for den. En kobling mellom to bokser tegnes som en rombe med en strek til hver av dem. Det kalles en relasjon.",
+      tekstRef: R(["Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten."],
+        ["står som ansvarlig"]),
       fig: erDel({ e: ALLE_E, r: rens(rel("bare", "bare")) }),
-      tekst: "Relasjonene rundt båten. TYPE kobler båten til båttypen og er den identifiserende relasjonen (dobbel rombe), fordi den gir båten identiteten. ANSVARLIG kobler båten til kunden som «står som ansvarlig». Tall og strektype kommer til slutt." },
-    { tag: "LIGGER_I, VEDLIKEHOLD",
-      tekstRef: R(["Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i.", "En arbdisordre gjelder bare for én båt."],
-        ["hvilken bås båten ligger i", "gjelder bare for én båt"]),
+      tekst: T("en båt må ha «en unik kunde som står som ansvarlig for båten».",
+        "Kunden og båten er koblet. Koblingen blir relasjonen ANSVARLIG.",
+        "Romben ANSVARLIG med en strek til KUNDE og en til BÅT. Tall og strektype setter vi i steg 12 til 17.",
+        ["Hvorfor ikke Kundenr som attributt på BÅT?", "I ER kobles entiteter med relasjoner. Fremmednøkler kommer først når modellen realiseres."]) },
+    { tag: "Relasjoner: LIGGER_I og VEDLIKEHOLD",
+      eli5: "Båten kan ligge på en plass på brygga, og en jobblapp gjelder en båt. Det gir to nye romber.",
+      tekstRef: R(["Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i.", "Når firmaet avtaler å gjøre vedlikehold på en båt, opprettes en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse.", "En arbdisordre gjelder bare for én båt."],
+        ["hvilken bås båten ligger i", "vedlikehold på en båt", "gjelder bare for én båt"]),
       fig: erDel({ e: ALLE_E, r: rens(rel("bare", "bare", "bare", "bare")) }),
-      tekst: "LIGGER_I fra «hvilken bås båten ligger i». VEDLIKEHOLD fra «En arbdisordre gjelder bare for én båt» (skrivefeilen står i originalen)." },
-    { tag: "FOR, SENDT_TIL",
+      tekst: T("det registreres «hvilken bås båten ligger i», og «En arbdisordre gjelder bare for én båt» (skrivefeilen står i originalen).",
+        "To nye koblinger: båt og bås, og arbeidsordre og båt.",
+        "Romben LIGGER_I mellom BÅT og BÅS, og romben VEDLIKEHOLD mellom BÅT og ARBEIDSORDRE.") },
+    { tag: "Relasjoner: FOR og SENDT_TIL",
+      eli5: "Jobben gir en regning, så FOR kobler jobblapp og regning. Regningen sendes til den som betaler, og det er ikke alltid eieren. Derfor får regningen sin egen strek til kunden, og datoen for sendingen henger på den romben.",
       tekstRef: R(["Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre.", "Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)."],
         ["gir opphav til", "dato", "sendes til kunden", "trenger ikke være båtens eier"]),
       fig: erDel({ e: ALLE_E, r: rel("bare", "bare", "bare", "bare", "bare", "bare") }),
-      tekst: "FOR fra «Hver arbeidsordre gir opphav til nøyaktig én faktura». SENDT_TIL fra «sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)». Betaleren kan være en annen enn eieren, så FAKTURA må kobles rett til KUNDE. Datoen beskriver selve utsendingen og henger derfor på romben." },
-    { tag: "Kardinalitet 1",
-      tekstRef: R(["Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten.", "Den må også være registrert med én (og bare én) båttype.", "Flere båter kan ha samme båttype.", "En bås kan være tom eller ha én båt, men ikke flere båter på samme tid."],
-        ["en unik kunde", "én (og bare én)", "Flere båter kan ha samme", "ha én båt", "ikke flere båter på samme tid"]),
-      fig: erDel({ e: ALLE_E, r: rel("kard", "kard", "kard", "bare", "bare", "bare") }),
-      tekst: "Velg én forekomst på den andre siden og spør hvor mange. <b>TYPE</b>: én båt har «én (og bare én) båttype», så 1 ved BÅTTYPE. «Flere båter kan ha samme båttype», så N ved BÅT. <b>ANSVARLIG</b>: én båt har «en unik kunde», så 1 ved KUNDE. En kunde kan ha flere båter, så N ved BÅT. <b>LIGGER_I</b>: en båt ligger i én bås, og en bås har «ikke flere båter på samme tid», så 1 på begge sider." },
-    { tag: "Kardinalitet 2",
-      tekstRef: R(["En arbdisordre gjelder bare for én båt.", "Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre.", "Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)."],
-        ["bare for én båt", "nøyaktig én", "sendes til kunden"]),
-      fig: erDel({ e: ALLE_E, r: rel("kard", "kard", "kard", "kard", "kard", "kard") }),
-      tekst: "<b>VEDLIKEHOLD</b>: en ordre «gjelder bare for én båt», så 1 ved BÅT. En båt kan få mange ordrer over tid, så N ved ARBEIDSORDRE. <b>FOR</b>: «nøyaktig én» begge veier gir 1 og 1. <b>SENDT_TIL</b>: en faktura sendes til én kunde, så 1 ved KUNDE. En kunde kan få mange fakturaer, så N ved FAKTURA." },
-    { tag: "Deltakelse 1",
-      tekstRef: R(["En kunde uten en båt kan være registrert i systemet.", "Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten.", "Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i.", "En bås kan være tom eller ha én båt, men ikke flere båter på samme tid.", "Båttypene hentes ned fra et eksternt register, så det vil alltid være mange flere båttyper i databasen enn båter."],
-        ["uten en båt kan", "må den ha", "Hvis båten ligger", "kan være tom", "mange flere båttyper"]),
-      fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "kard", "kard", "kard") }),
-      tekst: "Dobbel strek betyr «må være med». BÅT er total i TYPE (svak entitet) og i ANSVARLIG («må den ha en unik kunde»). BÅTTYPE er partiell («mange flere båttyper i databasen enn båter»). KUNDE er partiell («En kunde uten en båt kan være registrert»). I LIGGER_I er begge partielle: «Hvis båten ligger i firmaets havn» og «En bås kan være tom»." },
-    { tag: "Deltakelse 2",
-      tekstRef: R(["En arbdisordre gjelder bare for én båt.", "Når vedlikeholdet er ferdig, opprettes en faktura med unikt fakturanummer og fakturabeløp.", "Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre.", "Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)."],
-        ["gjelder bare for én båt", "Når vedlikeholdet er ferdig", "hver faktura hører til nøyaktig én arbeidsordre", "sendes til kunden"]),
+      tekst: T("arbeidsordren «gir opphav til nøyaktig én faktura», og fakturaen «sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)». Det registreres en «dato» for sendingen.",
+        "FOR kobler ARBEIDSORDRE og FAKTURA. Betaleren kan være en annen kunde enn eieren, så FAKTURA trenger sin egen kobling til KUNDE. Datoen hører til selve sendingen.",
+        "Romben FOR mellom ARBEIDSORDRE og FAKTURA, og romben SENDT_TIL mellom FAKTURA og KUNDE. Dato er en oval på romben SENDT_TIL.",
+        ["Hvorfor ikke finne betaleren via BÅT og ANSVARLIG?", "Den veien gir eieren, og teksten sier at betaleren kan være en annen."]) },
+    /* ---- 4. Kardinalitet (1 eller N) og deltakelse (enkel eller dobbel strek), én rombe om gangen ---- */
+    { tag: "Tall og strek: TYPE",
+      eli5: "Hver båt har nøyaktig én båttype, men én båttype kan ha mange båter: derfor 1 ved BÅTTYPE og N ved BÅT. Dobbel strek betyr «må være med». Hver båt må ha en type, men mange typer har ingen båt, så BÅTTYPE får enkel strek.",
+      tekstRef: R(["Den må også være registrert med én (og bare én) båttype.", "Flere båter kan ha samme båttype.", "Båttypene hentes ned fra et eksternt register, så det vil alltid være mange flere båttyper i databasen enn båter."],
+        ["må også være registrert med én (og bare én) båttype", "Flere båter kan ha samme båttype", "mange flere båttyper i databasen enn båter"]),
+      fig: erDel({ e: ALLE_E, r: rel("full", "bare", "bare", "bare", "bare", "bare") }),
+      tekst: T("en båt «må også være registrert med én (og bare én) båttype». «Flere båter kan ha samme båttype.» Det vil alltid være «mange flere båttyper i databasen enn båter».",
+        "Én båt har nøyaktig én båttype, og én båttype kan ha mange båter. Hver båt må være med. Mange båttyper har ingen båt, så de kan stå utenfor.",
+        "1 på streken mot BÅTTYPE og N på streken mot BÅT. Les det slik: én båt har 1 båttype, og én båttype har N båter. Dobbel strek ved BÅT er total deltakelse (må være med). Enkel strek ved BÅTTYPE er partiell (kan stå utenfor).",
+        ["Husk:", "En svak entitet har alltid total deltakelse i den identifiserende relasjonen, og 1 ved den identifiserende entiteten."]) },
+    { tag: "Tall og strek: ANSVARLIG",
+      eli5: "En båt har én ansvarlig kunde, og en kunde kan ha mange båter: 1 ved KUNDE og N ved BÅT. Hver båt må ha en ansvarlig (dobbel strek), men en kunde kan godt være uten båt (enkel strek).",
+      tekstRef: R(["En kunde uten en båt kan være registrert i systemet.", "Men dersom en båt er registrert, må den ha en unik kunde som står som ansvarlig for båten."],
+        ["uten en båt kan", "må den ha en unik kunde"]),
+      fig: erDel({ e: ALLE_E, r: rel("full", "full", "bare", "bare", "bare", "bare") }),
+      tekst: T("en båt «må ... ha en unik kunde», og «En kunde uten en båt kan være registrert i systemet».",
+        "Én båt har nøyaktig én ansvarlig kunde, og hver båt må ha en. En kunde kan stå uten båt.",
+        "1 på streken mot KUNDE og N mot BÅT. Les det slik: én båt har 1 ansvarlig kunde, og én kunde kan ha N båter. Dobbel strek ved BÅT, enkel ved KUNDE.",
+        ["Antakelse:", "Teksten sier ikke rett ut at en kunde kan ha flere båter. Ingenting forbyr det, så N er det trygge valget."]) },
+    { tag: "Tall og strek: LIGGER_I",
+      eli5: "En båt ligger på høyst én plass, og en plass har høyst én båt, så det står 1 på begge sider. Båten kan være et annet sted, og plassen kan stå tom, så begge strekene er enkle.",
+      tekstRef: R(["Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i.", "En bås kan være tom eller ha én båt, men ikke flere båter på samme tid."],
+        ["Hvis båten ligger", "hvilken bås", "kan være tom", "ikke flere båter på samme tid"]),
+      fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "bare", "bare", "bare") }),
+      tekst: T("«Hvis båten ligger i firmaets havn», registreres «hvilken bås» den ligger i. «En bås kan være tom eller ha én båt, men ikke flere båter på samme tid.»",
+        "Én båt ligger i høyst én bås, og én bås har høyst én båt. Det er en 1-1-relasjon. Ingen av sidene må være med: båten kan ligge et annet sted, og båsen kan stå tom.",
+        "1 på begge strekene. Enkel strek på begge sider.") },
+    { tag: "Tall og strek: VEDLIKEHOLD",
+      eli5: "En jobblapp gjelder én båt, men en båt kan få mange jobber: 1 ved BÅT og N ved ARBEIDSORDRE. Hver jobblapp må høre til en båt (dobbel strek), men en båt trenger ingen jobb (enkel strek).",
+      tekstRef: R(["Når firmaet avtaler å gjøre vedlikehold på en båt, opprettes en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse.", "En arbdisordre gjelder bare for én båt."],
+        ["vedlikehold på en båt", "gjelder bare for én båt"]),
+      fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "full", "bare", "bare") }),
+      tekst: T("arbeidsordren lages for «vedlikehold på en båt», og «En arbdisordre gjelder bare for én båt».",
+        "Én ordre gjelder nøyaktig én båt, så hver ordre må være med. En båt kan få mange ordrer, og den trenger ingen.",
+        "1 på streken mot BÅT og N mot ARBEIDSORDRE. Dobbel strek ved ARBEIDSORDRE, enkel ved BÅT.",
+        ["Antakelse:", "Teksten sier ikke hvor mange ordrer en båt kan få. Vi velger N og enkel strek ved BÅT, fordi en båt kan vedlikeholdes mange ganger eller aldri."]) },
+    { tag: "Tall og strek: FOR",
+      eli5: "Én jobb gir én regning, og én regning hører til én jobb: 1 på begge sider. Regningen må alltid høre til en jobb (dobbel strek). Men regningen skrives først når jobben er ferdig, så en jobb kan vente uten regning en stund (enkel strek).",
+      tekstRef: R(["Når vedlikeholdet er ferdig, opprettes en faktura med unikt fakturanummer og fakturabeløp.", "Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre."],
+        ["Når vedlikeholdet er ferdig", "nøyaktig én faktura", "hver faktura hører til nøyaktig én arbeidsordre"]),
+      fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "full", "full", "bare") }),
+      tekst: T("«Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre.» Men fakturaen lages først «Når vedlikeholdet er ferdig».",
+        "Det er en 1-1-relasjon. En faktura hører alltid til en ordre, så FAKTURA må være med. Ordren finnes før fakturaen, så en ordre kan mangle faktura en stund.",
+        "1 på begge strekene. Dobbel strek ved FAKTURA, enkel ved ARBEIDSORDRE.",
+        ["Antakelse:", "«nøyaktig én faktura» kunne også gitt dobbel strek ved ARBEIDSORDRE. Vi velger enkel, slik sensors figur gjør, og skriver hvorfor på arket."]) },
+    { tag: "Tall og strek: SENDT_TIL",
+      eli5: "En regning sendes til én kunde, og en kunde kan få mange regninger: 1 ved KUNDE og N ved FAKTURA. Regningen finnes før den sendes, og mange kunder får aldri en, så begge strekene er enkle. Nå er tegningen ferdig.",
+      tekstRef: R(["Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)."],
+        ["dato for når", "sendes til kunden som skal betale"]),
       fig: erDel({ e: ALLE_E, r: rel("full", "full", "full", "full", "full", "full") }),
-      tekst: "ARBEIDSORDRE er total i VEDLIKEHOLD (hver ordre gjelder en båt), BÅT er partiell. FAKTURA er total i FOR («hver faktura hører til nøyaktig én arbeidsordre»). ARBEIDSORDRE er partiell i FOR, fordi ordren finnes fra vedlikeholdet avtales og fakturaen først lages når arbeidet er ferdig. I SENDT_TIL er begge partielle: fakturaen lages før den sendes, og ikke alle kunder har fått en faktura. Skriv de to siste valgene som kommentar på arket. Nå er modellen ferdig." }
+      tekst: T("fakturaen «sendes til kunden som skal betale fakturaen», og det registreres en «dato for når» den sendes.",
+        "En faktura sendes til én kunde, og en kunde kan få mange fakturaer. Fakturaen finnes før den er sendt, og mange kunder får aldri en faktura. Begge sider er derfor partielle.",
+        "1 på streken mot KUNDE og N mot FAKTURA. Enkel strek på begge sider. Nå har alle seks rombene tall og strek på begge sider, og modellen er ferdig.",
+        ["Antakelse:", "Teksten sier ikke om hver faktura må være sendt. Vi velger enkel strek ved FAKTURA og skriver det på arket."]) }
   ];
 
   /* ================================================================
      1.1 ER-modell
      ================================================================ */
   H.oppg["1-1"] = {
+    kortEli5: "<p>Du får en historie om et båtverksted og skal tegne et kart over hva databasen skal huske: kunder, båter, båttyper, plasser på brygga, jobber og regninger. Bokser er ting, ovaler er det vi vet om tingene, og romber er koblinger mellom tingene. På hver kobling skriver du hvor mange (1 eller N) og om tingen må være med (dobbel strek).</p>",
     kort:
       "<p>Du skal lese en tekst om et båtfirma og tegne ER-diagrammet: seks entiteter med attributter og nøkler, og seks relasjoner med 1 eller N og enkel eller dobbel strek på <b>begge</b> sider.</p>" +
       "<p>For fullt hus må BÅT være en svak entitet med identifiserende relasjon til BÅTTYPE, adressene må være sammensatte, porttelefonene et flerverdiattributt, og fakturaen må ha en egen relasjon til kunden som betaler, med datoen på. Skriv antakelsene dine der teksten kan leses på to måter.</p>",
@@ -236,12 +322,14 @@
 
     demoer: [
       { type: "erSteg", tittel: "ER-modellen bygget bit for bit",
-        tekst: "<p>Først entitetene én for én, så relasjonene, så kardinalitetene og til slutt deltakelsen. Hvert steg viser hvilken setning i oppgaveteksten som gir det nye elementet. " + KILDE_TEKST + "</p>",
+        tekst: "<p>Samme rekkefølge som kursets oppskrift: først entitetene som har egen nøkkel, med attributter. Så den svake entiteten med sin identifiserende relasjon. Så de andre relasjonene. Til slutt tall (1 eller N) og strek (enkel eller dobbel) for én rombe om gangen. Hver forklaring sier hva teksten sier, hva det betyr og hva som er tegnet. " + KILDE_TEKST + "</p>",
+        tekstEli5: "<p>Her bygger vi tegningen litt om gangen, som en legomodell etter oppskrift. Først boksene, så den spesielle båtboksen, så koblingene, og til slutt tallene og strekene. Den grønne setningen øverst viser hvor i oppgaveteksten hver bit kommer fra. " + KILDE_TEKST + "</p>",
         steg: ER_STEG }
     ],
 
     losning: [
       { tittel: "Entitetene og nøklene",
+        eli5: "<p>Let i teksten etter ting som har sitt eget nummer eller navn som aldri er likt for to. Hver slik ting blir en boks, og nummeret blir nøkkelen (det som gjør hver ting unik).</p>",
         html:
           "<p>Gå gjennom teksten og noter alt som har egen identitet. Hver linje under er én setning og det den gir.</p>" +
           tab(["Teksten sier", "Det gir"], [
@@ -255,12 +343,15 @@
           ]) +
           "<p>BÅS er en entitet og ikke et attributt på BÅT, fordi den har egen nøkkel og egne attributter og kan finnes uten båt.</p>" },
       { tittel: "Attributtene på KUNDE",
+        eli5: "<p>Adressene er felt med tre små rubrikker inni (sammensatte attributter). Portnumrene er en liste med plass til mange (dobbel oval), og de hører til kunden, ikke båten.</p>",
         html:
           "<p>Postadresse og Fakturaadresse er sammensatte attributter med delene Gatenavn, Gatenr og Postnr. Porttelefon er et flerverdiattributt (dobbel oval) fordi kunden kan ha «en eller flere» slike numre. Den henger på KUNDE, siden teksten sier at numrene er knyttet til kunden og ikke til båten.</p>" + F("h25-er-kunde") },
-      { tittel: "BÅT er svak, eid av BÅTTYPE",
+      { tittel: "BÅT er svak, identifisert gjennom BÅTTYPE",
+        eli5: "<p>Båten heter bare «nr. 1» innen sin båttype, så den låner navnet fra båttypen. Den er svak: dobbel kant på boksen, stiplet strek under Eksemplar og dobbel rombe på koblingen TYPE.</p>",
         html:
           "<p>Eksemplar skiller bare båter av samme type, så den er ikke unik alene. BÅT blir svak entitet (dobbelt rektangel), Eksemplar svak nøkkel (stiplet understrek) og TYPE identifiserende relasjon (dobbel rombe). Ved TYPE står 1 og enkel strek ved BÅTTYPE, N og dobbel strek ved BÅT.</p>" },
       { tittel: "Relasjonene og kardinalitetene",
+        eli5: "<p>For hver kobling holder du én ting på den ene siden og spør: hvor mange kan den ha på den andre siden? Svaret, 1 eller N, skrives ved den andre siden.</p>",
         html:
           tab(["Relasjon", "Setningen", "Kardinalitet"], [
             ["ANSVARLIG (KUNDE, BÅT)", "«må den ha en unik kunde som står som ansvarlig»", "1 ved KUNDE, N ved BÅT"],
@@ -272,6 +363,7 @@
           ]) +
           "<p>Husk lesemåten: tallet ved en entitet sier hvor mange av den én forekomst på den andre siden kan ha.</p>" },
       { tittel: "Deltakelsen, strek for strek",
+        eli5: "<p>For hver strek spør du: må hver slik ting være med? Ja gir dobbel strek, nei gir enkel. Ordene «må» og «nøyaktig» peker mot dobbel, mens «kan», «hvis» og «tom» peker mot enkel.</p>",
         html:
           tab(["Strek", "Type", "Hvorfor"], [
             ["BÅT i ANSVARLIG", "dobbel", "«må den ha en unik kunde»"],
@@ -288,11 +380,13 @@
             ["FAKTURA i SENDT_TIL", "enkel (valg)", "se neste steg"]
           ]) },
       { tittel: "To valg du må begrunne: FOR og SENDT_TIL",
+        eli5: "<p>To steder kan teksten leses på to måter. Jobben finnes før regningen, og regningen finnes før den sendes. Vi velger enkel strek begge steder og skriver én setning om hvorfor på arket.</p>",
         html:
           "<p><b>ARBEIDSORDRE i FOR.</b> Ordrett gir «Hver arbeidsordre gir opphav til nøyaktig én faktura» total deltakelse. Men ordren opprettes når vedlikeholdet avtales, og fakturaen «Når vedlikeholdet er ferdig». I tiden mellom finnes ordren uten faktura. Derfor velger vi partiell, slik sensors figur gjør. Total er også forsvarlig hvis du skriver at du leser teksten bokstavelig. Da er FOR total på begge sider, og i 1.2 kan Arbeidsordre og Faktura slås sammen.</p>" +
           "<p><b>FAKTURA i SENDT_TIL.</b> «Det registreres så dato for når faktura … sendes». Ordet «så» viser at fakturaen finnes før den sendes, så den er partiell her. KUNDE er partiell fordi ikke alle kunder har fått faktura.</p>" +
           "<p>Skriv begge tolkningene som én linje hver på arket. Det er nettopp slike begrunnelser som skiller et fullt svar fra et nesten fullt.</p>" },
       { tittel: "Den ferdige modellen",
+        eli5: "<p>Sjekk at alle seks boksene og alle seks rombene er med, og at alle tolv strekene har tall og riktig strek.</p>",
         html: F("h25-er-svar") +
           "<p>Sjekkliste før du leverer: seks entiteter, BÅT med dobbelt rektangel og stiplet Eksemplar, TYPE med dobbel rombe, to understrekede nøkler på KUNDE, to sammensatte adresser, dobbel oval for Porttelefon, Dato på SENDT_TIL, og tall og strektype på alle tolv strekene.</p>" }
     ],
@@ -353,6 +447,7 @@
         } }
     ],
 
+    lfEli5: "<p>Løsningsforslaget er bare en ferdig tegning uten forklaring. Det sier ikke hvilken setning som gir hvilket tall eller hvilken strek. Det sier heller ikke hvorfor jobben og regningen har enkel strek der teksten kunne leses på to måter. Derfor har vi skrevet forklaringene over.</p>",
     lf:
       "<ul>" +
       "<li><b>Ingen begrunnelser.</b> Løsningsforslaget er bare en figur. Det viser ikke hvilken setning som gir hvilket tall eller hvilken dobbel strek. Tabellene i løsningen over fyller det hullet.</li>" +
@@ -472,6 +567,7 @@
   ];
 
   H.oppg["1-2"] = {
+    kortEli5: "<p>Nå skal tegningen fra 1.1 gjøres om til tabeller, omtrent som ark i et regneark. Hver tabell får kolonner og en primærnøkkel (PN, det som gjør hver rad unik). Andre kolonner som også er unike, er kandidatnøkler (KN), og en fremmednøkkel (FN) er en kolonne som peker til en rad i en annen tabell.</p>",
     kort:
       "<p>Gjør ER-modellen fra 1.1 om til tabeller. For hver tabell oppgir du kolonnene, KN, PN og FN.</p>" +
       "<p>For fullt hus: riktige Kunde, Båttype og Båt (Båt med sammensatt PN), Porttelefon i egen tabell, og de fire FN-ene Båt → Kunde, Båt → Båttype, Arbeidsordre → Båt og Faktura → Arbeidsordre. Skriv én linje begrunnelse per valg, og bruk de samme navnene overalt.</p>",
@@ -556,6 +652,7 @@
 
     demoer: [
       { type: "sqlSteps", tittel: "Skjemaet tabell for tabell, regel for regel",
+        tekstEli5: "<p>Her bygger vi tabellene én om gangen. Til venstre står hele listen, og hvert steg viser hvilken linje som lages nå, med noen eksempelrader.</p>",
         tekst: "<p>Til venstre står det ferdige skjemaet. Hvert steg markerer linjen som lages nå, og viser regelen og eksempelrader. Kolonner som er nye i steget, er merket. Radene er våre egne eksempler.</p>",
         sql: SKJEMA12, steg: REAL_STEG },
       { type: "fig", tittel: "LIGGER_I: tre lovlige valg", id: "h25-real-ligger-i" }
@@ -563,31 +660,38 @@
 
     losning: [
       { tittel: "Vanlige entiteter",
+        eli5: "<p>Hver vanlig boks blir en tabell, og nøkkelen blir det som gjør hver rad unik. En adresse med tre rubrikker blir tre kolonner.</p>",
         html:
           "<p>Fem vanlige entiteter blir fem tabeller. Sammensatte adresser gir bladene med prefiks. Hver nøkkel blir KN.</p>" +
           pre("Kunde(Kundenr, Navn, Telefonnr, Post_gatenavn, Post_gatenr, Post_postnr,\n      Faktura_gatenavn, Faktura_gatenr, Faktura_postnr)\n  KN: {Kundenr}, {Telefonnr}\n  PN: {Kundenr}\n\nBåttype(Kortnavn, Modell, Typebetegnelse)\n  KN: {Kortnavn}\n  PN: {Kortnavn}\n\nBås(Nummer, Bredde, Dybde)\n  KN: {Nummer}\n  PN: {Nummer}") +
           "<p>Arbeidsordre(Ordrenr, Beskrivelse) og Faktura(Fakturanr, Beløp) får FN-ene sine i stegene under.</p>" },
       { tittel: "Den svake entiteten Båt",
+        eli5: "<p>En båt heter «BE6 nr. 1», så tabellen trenger både Kortnavn og Eksemplar for å vite hvilken båt det er. Kortnavn peker også til båttypen (en fremmednøkkel), og det er hele koblingen TYPE.</p>",
         html:
           pre("Båt(Kortnavn, Eksemplar, …)\n  KN: {Kortnavn, Eksemplar}\n  PN: {Kortnavn, Eksemplar}\n  FN: Kortnavn → Båttype(Kortnavn)") +
           "<p>Begrunnelse: Eksemplar er bare unik innen én båttype, så PN-en må ha med Kortnavn fra den identifiserende entiteten. Denne FN-en er hele realiseringen av TYPE.</p>" },
       { tittel: "1-1: FOR i Faktura, med Ordrenr som KN",
+        eli5: "<p>Hver regning hører til én jobb, så regningen får jobbnummeret som en peker. Siden en jobb bare har én regning, kan samme jobbnummer aldri stå to ganger. Det er altså unikt, en kandidatnøkkel (KN).</p>",
         html:
           pre("Faktura(Fakturanr, Beløp, Ordrenr, …)\n  KN: {Fakturanr}, {Ordrenr}\n  PN: {Fakturanr}\n  FN: Ordrenr → Arbeidsordre(Ordrenr)") +
           "<p>Begrunnelse: FAKTURA er total i FOR, så FN-en legges der og blir aldri NULL. FOR er 1-1, så ingen ordre kan ha to fakturaer. Ordrenr er altså unik og aldri NULL, og dermed en KN. Vi slår ikke sammen med Arbeidsordre, fordi en ordre kan finnes uten faktura (ARBEIDSORDRE er partiell).</p>" },
       { tittel: "1-1: LIGGER_I i Båt",
+        eli5: "<p>En båt ligger på én plass eller ingen. Vi skriver plassnummeret i båttabellen, og feltet står tomt (NULL) når båten ikke ligger i havna.</p>",
         html:
           pre("Båt(Kortnavn, Eksemplar, Båsnr, …)\n  FN: Båsnr → Bås(Nummer)   -- unik når den ikke er NULL") +
           "<p>Begrunnelse: begge sider er partielle, så NULL kan ikke unngås med en FN. Vi velger Båt fordi det er der spørsmålet «hvor ligger båten?» naturlig stilles. Båsnr er ikke KN, siden den kan være NULL. En egen tabell Ligger_i(Kortnavn, Eksemplar, Båsnr) med KN {Kortnavn, Eksemplar} og {Båsnr} hadde også vært riktig.</p>" },
       { tittel: "1-N: ANSVARLIG, VEDLIKEHOLD og SENDT_TIL",
+        eli5: "<p>Når én kunde kan ha mange båter, skriver vi kundenummeret i hver båtrad, ikke en liste i kunderaden. Pekeren havner alltid hos «de mange». Det samme gjelder jobber og regninger.</p>",
         html:
           pre("Båt(…, Kundenr, …)\n  FN: Kundenr → Kunde(Kundenr)\n\nArbeidsordre(Ordrenr, Beskrivelse, Kortnavn, Eksemplar)\n  FN: (Kortnavn, Eksemplar) → Båt(Kortnavn, Eksemplar)\n\nFaktura(…, Betaler, Dato_sendt)\n  FN: Betaler → Kunde(Kundenr)") +
           "<p>Begrunnelse: FN på N-siden hver gang. Båt og Arbeidsordre er totale, så de FN-ene er aldri NULL. FN-en mot Båt er sammensatt fordi Båt har sammensatt PN. SENDT_TIL har Dato, som følger med til Faktura. Betaler og Dato_sendt er NULL til fakturaen er sendt.</p>" },
       { tittel: "Flerverdi: Porttelefon",
+        eli5: "<p>En celle i en tabell kan bare ha én verdi. Mange portnumre trenger derfor sin egen lille tabell med én rad per nummer.</p>",
         html:
           pre("Porttelefon(Kundenr, Porttelefonnr)\n  KN: {Kundenr, Porttelefonnr}\n  PN: {Kundenr, Porttelefonnr}\n  FN: Kundenr → Kunde(Kundenr)") +
           "<p>Begrunnelse: en kunde kan ha mange porttelefoner, og én celle kan bare ha én verdi. Derfor egen tabell, og KN er begge kolonnene.</p>" },
       { tittel: "Hele skjemaet",
+        eli5: "<p>Til slutt har du sju tabeller. Bruk de samme navnene overalt, og skriv én kort setning om hvorfor du valgte som du gjorde.</p>",
         html: pre(SKJEMA12) +
           "<p>Sju tabeller, alle navn like i tabellhodet og i nøkkellinjene. De fire FN-ene sensor spør etter er Båt → Kunde, Båt → Båttype, Arbeidsordre → Båt og Faktura → Arbeidsordre.</p>" }
     ],
@@ -666,6 +770,7 @@
         } }
     ],
 
+    lfEli5: "<p>Løsningsforslaget kaller samme kolonne ved to navn, glemmer at jobbnummeret i regningen er unikt, og forklarer ikke valgene sine. Det sier heller ikke hvilke felt som kan stå tomme (NULL). Vi bruker ett navn per ting og skriver en grunn for hvert valg.</p>",
     lf:
       "<ul>" +
       "<li><b>Navnene spriker.</b> I Kunde står KN-en som Telefonnr mens kolonnen heter Hovedtelefon. I Bås heter kolonnen BåsNr mens KN og PN står som Nummer. Vi bruker ett navn per ting gjennom hele skjemaet.</li>" +
@@ -736,6 +841,7 @@
   };
 
   H.oppg["1-3"] = {
+    kortEli5: "<p>Nå skal du stille to spørsmål til tabellene med relasjonsalgebra, et lite regnespråk for tabeller. σ plukker ut rader, π plukker ut kolonner, og join limer to tabeller sammen der kundenummeret er likt.</p>",
     kort:
       "<p>To små uttrykk i relasjonsalgebra på skjemaet ditt fra 1.2. Det første velger kunder etter postnummer og viser kundenummer og navn. Det andre finner kunder som eier minst én båt og viser navn og telefonnummer.</p>" +
       "<p>For fullt hus: riktige tabeller og operatorer (σ for radene, π for kolonnene, join med betingelse for å koble Kunde og Båt), postadressens postnummer, og kolonnenavn som stemmer med ditt eget skjema.</p>",
@@ -811,25 +917,32 @@
 
     demoer: [
       { type: "ra", tittel: "Kjør uttrykkene selv: treet og mellomtabellene",
+        tekstEli5: "<p>Velg et uttrykk og se tabellene bli til steg for steg, innenfra og ut. Per bor i 0150, men regningen hans går til 1350, og Kari har to båter. Prøv fellene og se hva som går galt.</p>",
         tekst: "<p>Velg et uttrykk i listen, eller skriv ditt eget, og gå gjennom treet innenfra og ut. Databasen er våre egne eksempelrader: Per (102) bor i 0150, men har fakturaadresse i 1350, og Kari (101) har to båter. Prøv også fellene: Faktura_postnr gir Per med, og kryssprodukt uten betingelse gir Per med i 1.3.2.</p>",
         db: RA_DB, uttrykk: RA_PRESETS["1.3.1"], presets: RA_PRESETS },
       { type: "sqlSteps", tittel: "1.3.2 innenfra og ut: kunder med minst én båt",
+        tekstEli5: "<p>Her ser du Karis to rader bli til én når like rader fjernes. Det er derfor hun bare står én gang i svaret.</p>",
         tekst: "<p>Motoren over fjerner like rader etter hvert steg, så du ser aldri duplikatet. Her er π-steget delt i to, så du ser Karis to rader bli til én. Radene er våre egne eksempler.</p>",
         sql: RA_B_SQL, steg: RA_B_STEG }
     ],
 
     losning: [
       { tittel: "1.3.1: finn tabellen og tolk «bor i»",
+        eli5: "<p>Alt vi trenger står i kundetabellen. Kunden har to adresser, og «bor i» betyr postadressen, ikke fakturaadressen.</p>",
         html: "<p>Alt vi trenger står i Kunde: Kundenr, Navn og postnumrene. Kunden har to adresser. «bor i» betyr postadressen, så vi bruker Post_postnr. Postnummer er tekst, så konstanten står i fnutter.</p>" },
       { tittel: "1.3.1: uttrykket",
+        eli5: "<p>Først plukker σ ut kundene med postnummer 1350, så plukker π ut bare kundenummer og navn. Gjør du det omvendt, har du kastet postnummeret før du rakk å se på det.</p>",
         html: "<p class=\"et-c\">π<sub>Kundenr, Navn</sub>(σ<sub>Post_postnr = '1350'</sub>(Kunde))</p>" +
           "<p>σ innerst velger radene, π ytterst velger kolonnene. Omvendt rekkefølge går ikke, fordi π<sub>Kundenr, Navn</sub> fjerner Post_postnr før σ får sett den.</p>" },
       { tittel: "1.3.2: finn tabellene",
+        eli5: "<p>Navn og telefon står hos kunden, men om kunden har båt, ser vi bare i båttabellen. Vi trenger begge, limt sammen på kundenummeret.</p>",
         html: "<p>Navn og Telefonnr står i Kunde. Om kunden har båt, ser vi bare i Båt, der Kundenr er FN til Kunde. Vi trenger begge tabellene, koblet på kundenummeret.</p>" },
       { tittel: "1.3.2: uttrykket",
+        eli5: "<p>Join limer hver båt til eieren sin, så bare kunder med båt blir igjen. Har Kari to båter, blir hun to rader, men relasjonsalgebra fjerner like rader, så hun står bare én gang i svaret.</p>",
         html: "<p class=\"et-c\">π<sub>Navn, Telefonnr</sub>(Kunde ⋈<sub>Kunde.Kundenr = Båt.Kundenr</sub> Båt)</p>" +
           "<p>Join-en gir bare kunder med minst én båt. En kunde med to båter gir to rader i join-en, men etter π er radene like, og fordi relasjonsalgebra er mengdebasert, står kunden bare én gang i svaret. Telefonnr er det unike nummeret i Kunde, ikke porttelefonene.</p>" },
       { tittel: "Andre riktige skrivemåter",
+        eli5: "<p>Det finnes flere riktige måter å skrive det samme på, for eksempel kryssprodukt med σ, eller naturlig join. I SQL må du selv skrive DISTINCT for å fjerne like rader.</p>",
         html:
           "<ul><li>Med kryssprodukt: π<sub>Navn, Telefonnr</sub>(σ<sub>Kunde.Kundenr = Båt.Kundenr</sub>(Kunde × Båt)). Det er definisjonen av join med betingelse.</li>" +
           "<li>Med naturlig join: π<sub>Navn, Telefonnr</sub>(Kunde ⋈ Båt). Riktig i vårt skjema, fordi Kundenr er det eneste navnet Kunde og Båt har felles.</li>" +
@@ -839,6 +952,7 @@
 
     provSelv: [
       { type: "raOvelse", tittel: "Skriv uttrykkene selv",
+        tekstEli5: "<p>Skriv uttrykket selv. Svaret ditt sjekkes mot eksempelradene.</p>",
         tekst: "<p>Skriv uttrykket med kursets tegn eller med _{…} for senket skrift. Svaret sammenlignes som mengde med fasiten på eksempelradene.</p>",
         db: RA_DB, oppgaver: [
           { id: "h25-ra-1350", tittel: "1.3.1: kunder som bor i 1350", tekst: "Finn navn og kundenummer for alle kunder som bor i postnummer 1350 (tabellen Kunde).",
@@ -887,6 +1001,7 @@
         } }
     ],
 
+    lfEli5: "<p>Løsningsforslaget sier ikke hvorfor det er postadressen som gjelder, eller hvorfor Kari med to båter bare kommer med én gang. Det bruker også andre kolonnenavn enn i 1.2. Bruk navnene fra ditt eget skjema.</p>",
     lf:
       "<ul>" +
       "<li><b>Postadresse uten kommentar.</b> Løsningsforslaget velger postadressens postnummer, men sier ikke hvorfor. Kunden har to postnumre, og «bor i» er grunnen til at det er postadressen.</li>" +
