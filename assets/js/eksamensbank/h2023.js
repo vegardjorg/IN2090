@@ -196,6 +196,41 @@
     merknad: "TRANSAKSJON er svak med to identifiserende relasjoner (fra-konto og til-konto) og den svake nøkkelen Tidspunkt. KONTO er én entitet som deltar i to identifiserende relasjoner, FRA og TIL."
   };
 
+  /* Oppgavetips til figuren (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til 1.1 */
+  ER_BANK_SVAR.tipsFra = "H2023-1.1";
+  ER_BANK_SVAR.tips = {
+    "KUNDE": { fra: "Kunder identifiseres med deres personnummer, og har ellers et navn", grunn: "Egen nøkkel, så KUNDE er en vanlig entitet." },
+    "KUNDE.Personnr": { fra: "Kunder identifiseres med deres personnummer", grunn: "Derfor er Personnr nøkkel." },
+    "FAKTURA": { fra: "En faktura identifiseres med et unikt KID-nummer, og har ellers et beløp og en forfallsdato", grunn: "Egen nøkkel, så FAKTURA er en vanlig entitet." },
+    "FAKTURA.KID": { fra: "En faktura identifiseres med et unikt KID-nummer", grunn: "Derfor er KID nøkkel." },
+    "KONTO": { fra: "En konto har et unikt kontonummer", grunn: "Egen nøkkel, så KONTO er en vanlig entitet." },
+    "KONTO.Kontonr": { fra: "Kontonummeret består av en prefiks og en suffiks", grunn: "En sammensatt nøkkel i to nivåer: Prefiks og Suffiks har hver sine deler." },
+    "KONTO.Kontonr.Prefiks": { fra: "prefiksen igjen består av et registernummer og et gruppenummer", grunn: "Selv sammensatt, med Registernr og Gruppenr." },
+    "KONTO.Kontonr.Suffiks": { fra: "suffiksen består av et kundenummer og et kontrollsiffer", grunn: "Selv sammensatt, med Kundenr og Kontrollsiffer." },
+    "KONTO.Type": { fra: "Typen er derimot utledbar fra kontonummeret", grunn: "Derfor stiplet oval." },
+    "TRANSAKSJON": { fra: "Kombinasjonen av tidspunktet, til-kontoen og fra-kontoen er unik for transaksjoner", grunn: "Transaksjonen trenger to kontoer for å bli unik. Da er den svak, med KONTO som identifiserende entitet i to roller." },
+    "TRANSAKSJON.Tidspunkt": { fra: "på et gitt tidspunkt", grunn: "Tidspunkt er unikt bare sammen med de to kontoene, så det er svak nøkkel med stiplet understrek." },
+    "EIER": { fra: "Hver konto eies av nøyaktig én kunde", grunn: "Kobler kontoen til eieren." },
+    "EIER|KUNDE": { fra: ["Hver konto eies av nøyaktig én kunde", "men trenger ikke eie noen"], grunn: "Derfor 1 ved KUNDE. En kunde trenger ingen konto, så KUNDE har enkel strek." },
+    "EIER|KONTO": { fra: ["En kunde kan eie mange konti", "Hver konto eies av nøyaktig én kunde"], grunn: "Derfor N ved KONTO. «nøyaktig én» betyr minst én, så KONTO har dobbel strek." },
+    "DISPONERER": { fra: "kan en konto disponeres av mange kunder, og en kunde kan disponere mange konti", grunn: "Mange på begge sider gir M:N. Ingen krav om minst én, så enkel strek på begge sider." },
+    "SENDT_TIL": { fra: "En faktura er til nøyaktig én kunde", grunn: "Kobler fakturaen til kunden den gjelder." },
+    "SENDT_TIL|KUNDE": { fra: ["En faktura er til nøyaktig én kunde", "trenger ikke å ha fått noen fakturaer"], grunn: "Derfor 1 ved KUNDE, og enkel strek ved KUNDE." },
+    "SENDT_TIL|FAKTURA": { fra: ["En kunde kan derimot få mange faktura", "En faktura er til nøyaktig én kunde"], grunn: "Derfor N ved FAKTURA. «nøyaktig én» gir dobbel strek ved FAKTURA." },
+    "UTFØRTE": { fra: "ønsker banken også å lagre hvilken kunde som utførte transaksjonen", grunn: "Kobler transaksjonen til kunden som utførte den." },
+    "UTFØRTE|KUNDE": { fra: ["kan høyst bli utført av én kunde", "trenger ikke å ha utført noen transaksjoner"], grunn: "Derfor 1 ved KUNDE, og enkel strek ved KUNDE." },
+    "UTFØRTE|TRANSAKSJON": { fra: ["En transaksjon må utføres av en kunde", "En kunde kan utføre mange transaksjoner"], grunn: "Derfor dobbel strek ved TRANSAKSJON, og N." },
+    "BETALER": { fra: "En transaksjon kan brukes for å betale en faktura", grunn: "Høyst én på hver side gir en 1-1-relasjon." },
+    "BETALER|FAKTURA": { fra: ["en transaksjon kan maks betale én faktura", "trenger ikke en faktura bli betalt av noen transaksjon"], grunn: "Derfor 1 ved FAKTURA, og enkel strek ved FAKTURA." },
+    "BETALER|TRANSAKSJON": { fra: ["En faktura kan høyst bli betalt av én transaksjon", "en transaksjon trenger heller ikke betale en faktura"], grunn: "Derfor 1 ved TRANSAKSJON, og enkel strek ved TRANSAKSJON." },
+    "FRA": { fra: "En transaksjon blir utført fra én konto til en annen konto", grunn: "Fra-kontoen er en del av nøkkelen, så FRA er identifiserende. Bruk to relasjoner til samme KONTO, ikke to kontoentiteter." },
+    "TIL": { fra: "En transaksjon blir utført fra én konto til en annen konto", grunn: "Til-kontoen er en del av nøkkelen, så TIL er identifiserende. KONTO er samme entitet som i FRA." },
+    "FRA|KONTO": { fra: "fra én konto", grunn: "Derfor 1 ved KONTO. En konto trenger ikke ha sendt noe, så KONTO har enkel strek." },
+    "TIL|KONTO": { fra: "til en annen konto", grunn: "Derfor 1 ved KONTO. En konto trenger ikke ha mottatt noe, så KONTO har enkel strek." },
+    "FRA|TRANSAKSJON": { fra: "kan en konto være innvolvert i mange transaksjoner, både som til-konto og fra-konto", grunn: "Derfor N ved TRANSAKSJON. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." },
+    "TIL|TRANSAKSJON": { fra: "kan en konto være innvolvert i mange transaksjoner, både som til-konto og fra-konto", grunn: "Derfor N ved TRANSAKSJON. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." }
+  };
+
   var SQL_GENERELT = "<p>Generelt gjelder følgende (men disse må sees litt i sammenheng med oppgaven):</p><ul>" +
     "<li>-0.5 for manglende kolonner i SELECT</li>" +
     "<li>-1 for manglende/feil tabeller i joins i FROM</li>" +

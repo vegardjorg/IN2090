@@ -132,6 +132,39 @@
       "BY er svak med REGION som identifiserende entitet. Innbyggertall på LAND er utledbart (stiplet oval)."
   };
 
+  /* Oppgavetips til figuren (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til oppgave 1 */
+  ER_1_SVAR.tipsFra = "P2019-1";
+  ER_1_SVAR.tips = {
+    "LAND": { fra: "Et land har et unikt navn, en mengde offisielle språk, og en valuta", grunn: "Egen nøkkel, så LAND er en vanlig entitet." },
+    "LAND.Navn": { fra: "Et land har et unikt navn", grunn: "Derfor er Navn nøkkel." },
+    "LAND.Språk": { fra: "en mengde offisielle språk", grunn: "En mengde verdier for ett land gir dobbel oval." },
+    "LAND.Innbyggertall": { fra: "et innbygertall som kan utledes fra dens byers inbygertall", grunn: "Kan regnes ut, så stiplet oval." },
+    "REGION": { fra: "En region har et unikt navn", grunn: "Egen nøkkel, så REGION er en vanlig entitet." },
+    "REGION.Navn": { fra: "En region har et unikt navn", grunn: "Derfor er Navn nøkkel." },
+    "BY": { fra: "En by har et navn som kun er unikt innad i regionen den tilhører", grunn: "Byen trenger regionen for å bli unik. Da er BY svak, med REGION som identifiserende entitet." },
+    "BY.Navn": { fra: "For å unikt kunne identifisere en by må vi vite både dens navn og regionen den tilhører sitt navn", grunn: "Derfor svak nøkkel med stiplet understrek." },
+    "BY.Ordfører": { fra: "en ordfører bestående av et partinavn og personnavn", grunn: "Et sammensatt attributt med to deler." },
+    "AVTALE": { fra: "En avtale er unikt identifisert av en avtale-ID og har i tellegg en mengde klausuler", grunn: "Egen nøkkel, så AVTALE er en vanlig entitet." },
+    "AVTALE.AvtaleID": { fra: "unikt identifisert av en avtale-ID", grunn: "Derfor er AvtaleID nøkkel." },
+    "AVTALE.Klausul": { fra: "en mengde klausuler", grunn: "En mengde verdier for én avtale gir dobbel oval." },
+    "ORGANISASJON": { fra: "En organisasjon er unikt identifisert av et navn", grunn: "Egen nøkkel, så ORGANISASJON er en vanlig entitet." },
+    "NABO": { fra: "Et land kan ha mange andre land som naboland og et land kan være nabo til mange land", grunn: "LAND står i begge ender, med rollene land og nabo. Mange på begge sider gir M:N." },
+    "NABO.Grenselengde": { fra: "Når to land er naboer er det tilknyttet en grenselengde", grunn: "Lengden hører til naboskapet, ikke til ett av landene. Derfor står den på romben." },
+    "TILHØRER": { fra: "En region er inneholdt i nøyaktig ett land", grunn: "Kobler regionen til landet den ligger i." },
+    "TILHØRER|LAND": { fra: ["En region er inneholdt i nøyaktig ett land", "Et land må inneholde minst én region"], grunn: "Derfor 1 ved LAND. «minst én» gir dobbel strek ved LAND." },
+    "TILHØRER|REGION": { fra: ["men kan inneholde mange", "En region er inneholdt i nøyaktig ett land"], grunn: "Derfor N ved REGION. «nøyaktig ett» betyr også minst ett, så REGION har dobbel strek." },
+    "INNEHOLDER": { fra: "en by tilhører nøyaktig én region", grunn: "Regionen gir byen resten av nøkkelen, så relasjonen er identifiserende (dobbel rombe)." },
+    "INNEHOLDER|REGION": { fra: ["en by tilhører nøyaktig én region", "En region må ha minst en tilhørende by"], grunn: "Derfor 1 ved REGION. «minst en» gir dobbel strek ved REGION." },
+    "INNEHOLDER|BY": { fra: "men kan ha mange", grunn: "En region kan ha mange byer, så N ved BY. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." },
+    "HOVEDSTAD": { fra: "Hvert land har nøyaktig én by som hovedstad", grunn: "Høyst én på hver side gir en 1-1-relasjon." },
+    "HOVEDSTAD|LAND": { fra: ["En by kan kun være hovedstad for ett land", "Hvert land har nøyaktig én by som hovedstad"], grunn: "Derfor 1 ved LAND. Alle land har en hovedstad, så LAND har dobbel strek." },
+    "HOVEDSTAD|BY": { fra: "Hvert land har nøyaktig én by som hovedstad", grunn: "Derfor 1 ved BY. De fleste byer er ikke hovedstad, så BY har enkel strek." },
+    "MEDLEM": { fra: "Et land kan være medlem i en organisasjon under en avtale (hint: Bruk en ternær relasjon)", grunn: "Tre deltakere samtidig, så én rombe med tre streker." },
+    "MEDLEM|ORGANISASJON": { fra: ["Et land kan, med en bestemt avtale, kun være med i en organisasjon", "må en organisasjon ha minst ett medlemsland"], grunn: "Gitt land og avtale er det høyst én organisasjon, så 1. Hver organisasjon må ha et medlem, så dobbel strek." },
+    "MEDLEM|AVTALE": { fra: "et land kan kun ha én avtale med en bestemt organisasjon", grunn: "Gitt land og organisasjon er det høyst én avtale, så 1 ved AVTALE." },
+    "MEDLEM|LAND": { fra: "en organisasjon kan ha mange medlemsland med samme avtale", grunn: "Gitt organisasjon og avtale kan det være mange land, så N ved LAND." }
+  };
+
   BANK["P2019"] = {
     year: "P2019",
     prove: true,

@@ -152,6 +152,47 @@
   };
 
   /* ---------- Felles tekst fra sensorveiledningen ---------- */
+  /* Oppgavetips til figurene (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til 1.1 og 1.2 */
+  ER_11_SVAR.tipsFra = "H2019-1.1";
+  ER_11_SVAR.tips = {
+    "KANDIDAT": { fra: "et personnummer som er unikt for alle kandidater", grunn: "Egen nøkkel, så KANDIDAT er en vanlig entitet." },
+    "KANDIDAT.Personnr": { fra: "et personnummer som er unikt for alle kandidater", grunn: "Derfor er Personnr nøkkel." },
+    "KANDIDAT.Email": { fra: "en email (som også er unik for hver kandidat)", grunn: "Unik alene, så den blir nøkkel nummer to. Den understrekes for seg." },
+    "ARBEIDSGIVER": { fra: "For hver arbeidsgiver er vi interessert i å lagre en unik ID, et navn, og kontaktinformasjon", grunn: "Egen nøkkel og egne opplysninger, så ARBEIDSGIVER er en egen entitet." },
+    "ARBEIDSGIVER.Id": { fra: "en unik ID", grunn: "Derfor er Id nøkkel." },
+    "ARBEIDSGIVER.Kontaktinfo": { fra: "Kontakinformasjonen består igjen av telefonnummer, email og addresse", grunn: "Et sammensatt attributt med tre deler." },
+    "JOBBER_FOR": { fra: "informasjon om den nåværende arbeidsgiveren til hver kandidat", grunn: "Kobler kandidaten til arbeidsgiveren." },
+    "JOBBER_FOR|ARBEIDSGIVER": { fra: "hver kandidat har maksimalt en arbeidsgiver i vår database", grunn: "Derfor 1 ved ARBEIDSGIVER. Teksten krever ikke at en arbeidsgiver har kandidater, så ARBEIDSGIVER har enkel strek." },
+    "JOBBER_FOR|KANDIDAT": { fra: ["En arbeidsgiver kan ha mange kandidater som ansatte", "Dersom kandidaten er arbeidsledig skal ingen arbeidsgiver lagres"], grunn: "Derfor N ved KANDIDAT. Arbeidsledige har ingen arbeidsgiver, så KANDIDAT har enkel strek." },
+    "JOBBER_FOR.Jobbtittel": { fra: "kandidatens nåværende jobbtittel", grunn: "Tittelen gjelder jobben, så den kan stå på romben. Siden en kandidat har høyst én arbeidsgiver, kunne den også stått på KANDIDAT." }
+  };
+  ER_12_SVAR.tipsFra = "H2019-1.2";
+  ER_12_SVAR.tips = {
+    "INTERVJU": { fra: "Intervjuer kan unikt identifiseres med kombinasjonen av dets intervjunummer og personnummeret til kandidaten som deltok på intervjuet", grunn: "Intervjuet trenger kandidaten for å bli unikt. Da er INTERVJU svak, med KANDIDAT som identifiserende entitet." },
+    "INTERVJU.Nummer": { fra: "Hvert intervju har et intervjunummer", grunn: "To kandidater kan begge ha intervju #1. Nummeret er unikt bare sammen med kandidaten, så det er svak nøkkel." },
+    "INTERVJUER": { fra: "Hver intervjuer har en ansatt-id og en mengde telefonnummer", grunn: "Egen nøkkel, så INTERVJUER er en vanlig entitet." },
+    "INTERVJUER.Ansatt_id": { fra: "Hver intervjuer har en ansatt-id", grunn: "Vi antar at ansatt-id er unik, så den er nøkkel." },
+    "INTERVJUER.Telefonnr": { fra: "en mengde telefonnummer", grunn: "En mengde verdier for én intervjuer gir dobbel oval." },
+    "EMNE": { fra: "Hvert emne har et unikt navn", grunn: "Egen nøkkel, så EMNE er en vanlig entitet." },
+    "EMNE.Navn": { fra: "Hvert emne har et unikt navn", grunn: "Derfor er Navn nøkkel." },
+    "EMNE.Test": { fra: "en mengde tester (i databasen vil vi bare representere testene med et navn)", grunn: "Mange tester per emne, hver bare et navn. Derfor dobbel oval." },
+    "DELTAR_PÅ": { fra: "personnummeret til kandidaten som deltok på intervjuet", grunn: "Kandidaten gir intervjuet resten av nøkkelen, så relasjonen er identifiserende (dobbel rombe)." },
+    "DELTAR_PÅ|KANDIDAT": { fra: "kandidaten som deltok på intervjuet", grunn: "Et intervju har én kandidat, så 1 ved KANDIDAT. En kandidat trenger ikke ha hatt intervju ennå, så KANDIDAT har enkel strek." },
+    "DELTAR_PÅ|INTERVJU": { fra: "hvilke intrvjuer en kandiat deltar på", grunn: "En kandidat kan ha mange intervjuer, så N. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." },
+    "HOLDT_AV_OM": { fra: "hint: bruk en ternær relasjon", grunn: "Hvert intervju holdes av en intervjuer om et emne. Tre deltakere samtidig, så én rombe med tre streker." },
+    "HOLDT_AV_OM|EMNE": { fra: "gitt et intervju og en intervjuer, så kan vi ha mange emner", grunn: "Derfor K ved EMNE." },
+    "HOLDT_AV_OM|INTERVJUER": { fra: "gitt et intervju og et emne, kan vi ha mange intervjuere", grunn: "Derfor M ved INTERVJUER." },
+    "HOLDT_AV_OM|INTERVJU": { fra: "gitt et emne og en intervjuer kan vi ha mange intervju", grunn: "Derfor N ved INTERVJU." },
+    "ER_SERTIFISERT_PÅ": { fra: "hver intervjuer er sertifisert på minst ett emne (men kan være sertifisert på flere)", grunn: "Mange på begge sider gir M:N." },
+    "ER_SERTIFISERT_PÅ|INTERVJUER": { fra: ["hver intervjuer er sertifisert på minst ett emne", "Hvert emne kan ha mange sertifiserte intervjuere"], grunn: "«minst ett» gir dobbel strek ved INTERVJUER. Mange intervjuere per emne gir M." },
+    "ER_SERTIFISERT_PÅ|EMNE": { fra: "men kan være sertifisert på flere", grunn: "Derfor N ved EMNE. Teksten krever ikke at et emne har sertifiserte intervjuere, så EMNE har enkel strek." },
+    "ER_SERTIFISERT_PÅ.Dato": { fra: "Sertifisering på et emne skjer på en bestemt dato og av en gitt sertifikatutsteder", grunn: "Datoen hører til selve sertifiseringen, så den står på romben." },
+    "ER_SERTIFISERT_PÅ.Utsteder": { fra: "Sertifisering på et emne skjer på en bestemt dato og av en gitt sertifikatutsteder", grunn: "Utstederen hører til selve sertifiseringen, så den står på romben." },
+    "ER_ANSVARLIG_FOR": { fra: "hvert emne nøyaktig én ansvarlig intervjuer", grunn: "Høyst én på hver side gir en 1-1-relasjon." },
+    "ER_ANSVARLIG_FOR|INTERVJUER": { fra: ["hvert emne nøyaktig én ansvarlig intervjuer", "en intervjuer trenger ikke være ansvarlig for et emne"], grunn: "Derfor 1 ved INTERVJUER, og enkel strek ved INTERVJUER." },
+    "ER_ANSVARLIG_FOR|EMNE": { fra: ["En inertvjuer kan være ansvarlig for maksimalt ett emne", "hvert emne nøyaktig én ansvarlig intervjuer"], grunn: "Derfor 1 ved EMNE. «nøyaktig én» betyr også minst én, så EMNE har dobbel strek." }
+  };
+
   var SV_MOD_GENERELT = "<p><b>Generelt</b></p><ul>" +
     "<li>-0.5 for feil plassering av total deltakelse eller riktig kardinalitet, men feil plassering</li>" +
     "<li>-1 for feil kardinalitet eller manglende total deltakelse</li>" +

@@ -179,6 +179,63 @@
     merknad: "BRUKER og PRODUKT er tegnet med bare nøklene fra oppgave 1 og 2. ANBEFALER er ternær med to roller for BRUKER (den som anbefaler og den som mottar)."
   };
 
+  /* Oppgavetips til figurene (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til modellering 1, 2 og 3 */
+  ER_M1_SVAR.tipsFra = "H2020-M1";
+  ER_M1_SVAR.tips = {
+    "BRUKER": { fra: "brukernavnet er unikt blant brukere", grunn: "Egen nøkkel, så BRUKER er en vanlig entitet." },
+    "BRUKER.Brukernavn": { fra: "brukernavnet er unikt blant brukere", grunn: "Derfor er Brukernavn nøkkel." },
+    "BRUKER.Email": { fra: "email-adressen er også unik blant brukere", grunn: "Unik alene, så den blir nøkkel nummer to. Den understrekes for seg, ikke sammen med Brukernavn." },
+    "KREDITTKORT": { fra: "informasjon om kredittkort som brukerne kan benytte for kjøp i nettbutikken", grunn: "Kortet har egne opplysninger, så det blir en egen entitet." },
+    "KREDITTKORT.Kortnummer": { fra: "Videre skal kredittkortnummeret og utløpsdatoen for kortet lagres", grunn: "Vi antar at kortnummeret er unikt, så det er nøkkel." },
+    "BENYTTER": { fra: "en bruker kan ha ingen eller ett kredittkort og et kredittkort kan bli brukt av ingen eller én bruker", grunn: "Høyst én på hver side gir en 1-1-relasjon." },
+    "BENYTTER|BRUKER": { fra: "et kredittkort kan bli brukt av ingen eller én bruker", grunn: "«én» gir 1 ved BRUKER. «ingen» gir enkel strek ved BRUKER." },
+    "BENYTTER|KREDITTKORT": { fra: "en bruker kan ha ingen eller ett kredittkort", grunn: "«ett» gir 1 ved KREDITTKORT. «ingen» gir enkel strek ved KREDITTKORT." },
+    "BENYTTER.Registrert_dato": { fra: "Databasen skal lagre datoen brukeren registrerte kredittkortet i nettbutikken", grunn: "Datoen hører til koblingen mellom bruker og kort. Derfor står den på romben." }
+  };
+  ER_M2_SVAR.tipsFra = "H2020-M2";
+  ER_M2_SVAR.tips = {
+    "BESTILLING": { fra: "For hver bestilling skal følgende informasjon lagres: bestillingsnummeret (unikt)", grunn: "Egen nøkkel, så BESTILLING er en vanlig entitet." },
+    "BESTILLING.Bestillingsnummer": { fra: "bestillingsnummeret (unikt)", grunn: "Derfor er Bestillingsnummer nøkkel." },
+    "BESTILLING.Leveringsadresse": { fra: "inneholder land, by, postkode, og gateadresse som igjen består av gatenavn og nummer", grunn: "Sammensatt, og delen Gateadresse er igjen sammensatt." },
+    "BESTILLINGSLINJE": { fra: "Hver bestillingslinje har et nummer som er unikt innen samme bestilling", grunn: "Nummeret er unikt bare innenfor bestillingen. Da er BESTILLINGSLINJE svak, med BESTILLING som identifiserende entitet." },
+    "BESTILLINGSLINJE.Linjenummer": { fra: "et nummer som er unikt innen samme bestilling", grunn: "Derfor svak nøkkel med stiplet understrek." },
+    "PRODUKT": { fra: "en unik identifikator til produktet (f.eks. p1283)", grunn: "Egen nøkkel, så PRODUKT er en vanlig entitet." },
+    "PRODUKT.ProduktID": { fra: "en unik identifikator til produktet", grunn: "Derfor er ProduktID nøkkel." },
+    "LEVERANDØR": { fra: "For hver leverandør skal databasen lagre en unik ID", grunn: "Egen nøkkel, så LEVERANDØR er en vanlig entitet." },
+    "LEVERANDØR.Epost": { fra: "en mengde epost-adresser som skal brukes for kontakt med leverandøren", grunn: "En mengde verdier for én leverandør gir dobbel oval." },
+    "PLASSERT": { fra: "Brukere kjøper produkter ved å legge inn bestillinger i nettbutikken", grunn: "Kobler bestillingen til brukeren som la den inn." },
+    "PLASSERT|BRUKER": { fra: "En bestilling kan derimot kun bli lagt inn av én bruker", grunn: "Derfor 1 ved BRUKER. En bruker trenger ingen bestilling, så BRUKER har enkel strek." },
+    "PLASSERT|BESTILLING": { fra: ["En bruker kan legge inn flere bestillinger", "Ingen bestillinger skal kunne lagres i databasen uten å ha blitt plassert av en bruker"], grunn: "Derfor N og dobbel strek ved BESTILLING." },
+    "INNEHOLDER": { fra: "består en bestilling av en eller fler bestillingslinjer", grunn: "Gir linjen resten av nøkkelen, så relasjonen er identifiserende (dobbel rombe)." },
+    "INNEHOLDER|BESTILLING": { fra: "består en bestilling av en eller fler bestillingslinjer", grunn: "En linje hører til én bestilling, så 1 ved BESTILLING. Hver bestilling har minst én linje, så BESTILLING har dobbel strek." },
+    "INNEHOLDER|BESTILLINGSLINJE": { fra: "en eller fler bestillingslinjer", grunn: "Derfor N ved BESTILLINGSLINJE. En svak entitet har alltid total deltakelse i den identifiserende relasjonen." },
+    "HAR_PRODUKT": { fra: "Hver bestillingslinje inneholder nøyaktig ett produkt", grunn: "Kobler linjen til produktet som er bestilt." },
+    "HAR_PRODUKT|PRODUKT": { fra: "Hver bestillingslinje inneholder nøyaktig ett produkt", grunn: "Derfor 1 ved PRODUKT. Et produkt trenger ikke være bestilt, så PRODUKT har enkel strek." },
+    "HAR_PRODUKT|BESTILLINGSLINJE": { fra: "nøyaktig ett produkt", grunn: "«nøyaktig» betyr også minst ett, så BESTILLINGSLINJE har dobbel strek. Et produkt kan stå på mange linjer, så N." },
+    "HAR_LEVERANDØR": { fra: "nøyaktig én leverandør (leverandøren som selger produktet)", grunn: "Kobler linjen til leverandøren som selger varen." },
+    "HAR_LEVERANDØR|LEVERANDØR": { fra: "nøyaktig én leverandør", grunn: "Derfor 1 ved LEVERANDØR. En leverandør trenger ingen linjer, så LEVERANDØR har enkel strek." },
+    "HAR_LEVERANDØR|BESTILLINGSLINJE": { fra: "nøyaktig én leverandør", grunn: "«nøyaktig» betyr også minst én, så BESTILLINGSLINJE har dobbel strek. En leverandør kan stå på mange linjer, så N." },
+    "SELGER": { fra: "en leverandør kan selge mange produkter, og samme produkt kan bli solgt av ulike leverandører", grunn: "Mange på begge sider gir M:N." }
+  };
+  ER_M3_SVAR.tipsFra = "H2020-M3";
+  ER_M3_SVAR.tips = {
+    "ØNSKELISTE": { fra: "Hver ønskeliste skal ha et navn som er unikt blant brukerens ønskelister", grunn: "Navnet er unikt bare for én bruker. Da er ØNSKELISTE svak, med BRUKER som identifiserende entitet." },
+    "ØNSKELISTE.Navn": { fra: "et navn som er unikt blant brukerens ønskelister", grunn: "Derfor svak nøkkel med stiplet understrek." },
+    "ØNSKELISTE.Dato_laget": { fra: "det lagres datoen brukeren laget ønskelisten", grunn: "En vanlig egenskap ved listen." },
+    "LAGER": { fra: "En bruker skal kunne lage mange ønskelister, men en ønskeliste kan kun tilhøre én bruker", grunn: "Gir ønskelisten resten av nøkkelen, så relasjonen er identifiserende (dobbel rombe)." },
+    "LAGER|BRUKER": { fra: "en ønskeliste kan kun tilhøre én bruker", grunn: "Derfor 1 ved BRUKER. En bruker trenger ingen ønskeliste, så BRUKER har enkel strek." },
+    "LAGER|ØNSKELISTE": { fra: "En bruker skal kunne lage mange ønskelister", grunn: "Derfor N ved ØNSKELISTE. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." },
+    "INNEHOLDER_PRODUKT": { fra: ["En ønskeliste kan inneholde mange produkter", "skal andre brukere kunne lage ønskelister som inneholder de samme produktene"], grunn: "Mange på begge sider gir M:N." },
+    "ANMELDER": { fra: "En bruker kan anmelde flere produkter og det samme produktet kan bli anmeldt av mange brukere", grunn: "Mange på begge sider gir M:N." },
+    "ANMELDER.Stjerner": { fra: "antall stjerner brukeren ga det anmeldte produktet", grunn: "Beskriver én anmeldelse, altså koblingen. Derfor står den på romben." },
+    "ANMELDER.Beskrivelse": { fra: "sammen med en tekstuell beskrivelse", grunn: "Hører til anmeldelsen, så den står på romben." },
+    "ANBEFALER": { fra: "hint: bruk en ternær relasjon", grunn: "Hver anbefaling har tre deltakere: den som anbefaler, mottakeren og produktet. BRUKER er med to ganger, med en rolle på hver strek." },
+    "ANBEFALER|BRUKER|anbefaler": { fra: "et produkt kan anbefales av mange brukere til samme bruker", grunn: "Gitt mottaker og produkt kan mange anbefale, så K." },
+    "ANBEFALER|BRUKER|mottaker": { fra: "En bruker skal kunne anbefale produkter til andre brukere", grunn: "Teksten sier ikke rett ut hvor mange mottakere det kan være. Vi antar at samme produkt kan anbefales til mange, så N." },
+    "ANBEFALER|PRODUKT": { fra: "En bruker kan anbefale mange produkter til samme bruker", grunn: "Gitt den som anbefaler og mottakeren kan det være mange produkter, så M." },
+    "ANBEFALER.Dato": { fra: "Datoen for anbefalingen skal også lagres", grunn: "Hører til selve anbefalingen, så den står på romben." }
+  };
+
   /* ---------- Felles tekst ---------- */
   var MOD_INTRO = "<p><b>Modellering (40%)</b></p><p>Lag en ER- (eller ORM2-) modell for en database for en nettbutikk.</p><ul>" +
     "<li>Du må gjerne dele modellen opp i deler (f.eks. over flere sider), men sørg for at det fremkommer tydelig hvilke deler av modellen som besvarer hvilke oppgaver.</li>" +

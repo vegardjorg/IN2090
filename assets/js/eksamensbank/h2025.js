@@ -192,6 +192,47 @@
       "(en båt har høyst 1 kunde, derfor 1 ved KUNDE i ANSVARLIG). Dobbel strek = total deltakelse."
   };
 
+  /* Oppgavetips til figuren (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til 1.1.
+     Brukes også av stegene i data-h2025-er.js og figurene i fig/h2025-er.js. */
+  ER_SVAR.tipsFra = "H2025-1.1";
+  ER_SVAR.tips = {
+    "KUNDE": { fra: "En kunde identifiseres med kundenummer", grunn: "Kunden har sin egen nøkkel og blir en vanlig entitet." },
+    "KUNDE.Kundenr": { fra: "En kunde identifiseres med kundenummer", grunn: "Derfor er Kundenr understreket." },
+    "KUNDE.Telefonnr": { fra: "Kunden skal ha et unikt telefonnummer som kunden kan nås på", grunn: "Unikt alene, så det blir en nøkkel nummer to. Den understrekes for seg, ikke sammen med Kundenr." },
+    "KUNDE.Porttelefon": { fra: ["kan kunden ha registrert en eller flere andre telefonnummer", "de ekstra telefonnumrene er knyttet til kunden, ikke til båten"], grunn: "Flere verdier for én kunde gir dobbel oval, og den henger på KUNDE." },
+    "KUNDE.Postadresse": { fra: "Begge disse adressene er satt sammen av gatenavn, gatenummer, og postnummer", grunn: "Et sammensatt attributt med tre deler." },
+    "KUNDE.Fakturaadresse": { fra: "Begge disse adressene er satt sammen av gatenavn, gatenummer, og postnummer", grunn: "Samme deler som postadressen, men en egen oval, fordi kunden har to adresser." },
+    "BÅTTYPE": { fra: "En båttype er identifisert ved et kortnavn", grunn: "Egen nøkkel, så BÅTTYPE er en vanlig entitet." },
+    "BÅTTYPE.Kortnavn": { fra: "En båttype er identifisert ved et kortnavn", grunn: "Derfor er Kortnavn nøkkel." },
+    "BÅT": { fra: "En båt identifiseres med båttype og eksemplar", grunn: "Båten trenger båttypen for å bli unik. Da er BÅT en svak entitet, og BÅTTYPE er den identifiserende entiteten." },
+    "BÅT.Eksemplar": { fra: "eksemplar skiller ulike forekomster av samme båttype", grunn: "Eksemplar er bare unik innenfor én båttype (BE6-1 og BE6-2). Derfor er den svak nøkkel med stiplet understrek." },
+    "BÅS": { fra: "Båsen identifiseres med et nummer og har tilknyttet informasjon om bredde og dybde", grunn: "Egen nøkkel, så BÅS er en vanlig entitet." },
+    "BÅS.Nummer": { fra: "Båsen identifiseres med et nummer", grunn: "Derfor er Nummer nøkkel." },
+    "ARBEIDSORDRE": { fra: "opprettes en unik arbeidsordre, identifisert med et ordrenummer, med tilhørende arbeidsbeskrivelse", grunn: "Egen nøkkel, så ARBEIDSORDRE er en vanlig entitet." },
+    "ARBEIDSORDRE.Ordrenr": { fra: "identifisert med et ordrenummer", grunn: "Derfor er Ordrenr nøkkel." },
+    "FAKTURA": { fra: "opprettes en faktura med unikt fakturanummer og fakturabeløp", grunn: "Egen nøkkel, så FAKTURA er en vanlig entitet." },
+    "FAKTURA.Fakturanr": { fra: "unikt fakturanummer", grunn: "Derfor er Fakturanr nøkkel." },
+    "ANSVARLIG": { fra: "må den ha en unik kunde som står som ansvarlig for båten", grunn: "Kobler hver båt til kunden som er ansvarlig for den." },
+    "ANSVARLIG|KUNDE": { fra: ["må den ha en unik kunde", "En kunde uten en båt kan være registrert i systemet"], grunn: "Én kunde per båt gir 1 ved KUNDE. Kunder uten båt er lov, så KUNDE har enkel strek." },
+    "ANSVARLIG|BÅT": { fra: "dersom en båt er registrert, må den ha en unik kunde", grunn: "Hver båt må ha en ansvarlig, så BÅT har dobbel strek. En kunde kan ha mange båter, så N står ved BÅT." },
+    "TYPE": { fra: "Den må også være registrert med én (og bare én) båttype", grunn: "Det er denne relasjonen som gir BÅT resten av nøkkelen. Derfor er den identifiserende (dobbel rombe)." },
+    "TYPE|BÅTTYPE": { fra: ["én (og bare én) båttype", "det vil alltid være mange flere båttyper i databasen enn båter"], grunn: "1 ved BÅTTYPE. Mange båttyper har ingen båt, så BÅTTYPE har enkel strek." },
+    "TYPE|BÅT": { fra: "Flere båter kan ha samme båttype", grunn: "Derfor N ved BÅT. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så BÅT har dobbel strek." },
+    "LIGGER_I": { fra: "Hvis båten ligger i firmaets havn, skal det registreres hvilken bås båten ligger i", grunn: "Kobler en båt til båsen den ligger i." },
+    "LIGGER_I|BÅT": { fra: ["En bås kan være tom eller ha én båt, men ikke flere båter på samme tid", "Hvis båten ligger i firmaets havn"], grunn: "Høyst én båt per bås gir 1 ved BÅT. En båt trenger ikke ligge i havna, så BÅT har enkel strek." },
+    "LIGGER_I|BÅS": { fra: ["hvilken bås båten ligger i", "En bås kan være tom"], grunn: "En båt ligger i høyst én bås, så 1 ved BÅS. En tom bås er lov, så BÅS har enkel strek." },
+    "VEDLIKEHOLD": { fra: "Når firmaet avtaler å gjøre vedlikehold på en båt, opprettes en unik arbeidsordre", grunn: "Kobler arbeidsordren til båten den gjelder." },
+    "VEDLIKEHOLD|BÅT": { fra: "En arbdisordre gjelder bare for én båt", grunn: "Derfor 1 ved BÅT (skrivefeilen står i originalen). En båt trenger ingen arbeidsordre, så BÅT har enkel strek." },
+    "VEDLIKEHOLD|ARBEIDSORDRE": { fra: "vedlikehold på en båt, opprettes en unik arbeidsordre", grunn: "Hver arbeidsordre gjelder en båt, så ARBEIDSORDRE har dobbel strek. En båt kan få mange ordrer, så N." },
+    "FOR": { fra: "Hver arbeidsordre gir opphav til nøyaktig én faktura, og hver faktura hører til nøyaktig én arbeidsordre", grunn: "Én faktura per ordre og én ordre per faktura gir en 1-1-relasjon." },
+    "FOR|ARBEIDSORDRE": { fra: "hver faktura hører til nøyaktig én arbeidsordre", grunn: "Derfor 1 ved ARBEIDSORDRE. Ordren finnes før fakturaen, som først lages når arbeidet er ferdig. Derfor enkel strek ved ARBEIDSORDRE, slik sensors figur også har." },
+    "FOR|FAKTURA": { fra: ["Hver arbeidsordre gir opphav til nøyaktig én faktura", "hver faktura hører til nøyaktig én arbeidsordre"], grunn: "1 ved FAKTURA. Hver faktura må høre til en ordre, så FAKTURA har dobbel strek." },
+    "SENDT_TIL": { fra: "sendes til kunden som skal betale fakturaen (det trenger ikke være båtens eier)", grunn: "Betaleren kan være en annen enn eieren. Derfor kobles FAKTURA direkte til KUNDE, ikke via BÅT." },
+    "SENDT_TIL|KUNDE": { fra: "kunden som skal betale fakturaen", grunn: "Én betalende kunde per faktura gir 1 ved KUNDE. Ikke alle kunder får faktura, så KUNDE har enkel strek." },
+    "SENDT_TIL|FAKTURA": { fra: "Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden", grunn: "En kunde kan få mange fakturaer, så N ved FAKTURA. En ny faktura er kanskje ikke sendt ennå, så vi tegner enkel strek." },
+    "SENDT_TIL.Dato": { fra: "Det registreres så dato for når faktura og tilhørende arbeidsordre sendes til kunden", grunn: "Datoen hører til selve utsendingen, så den henger på romben SENDT_TIL." }
+  };
+
   /* ER-figuren («Figure 1: ER-modell») fra sensorveiledningsfila, gjengitt som data med figurens egne navn. */
   var ER_SENSOR = {
     entiteter: [

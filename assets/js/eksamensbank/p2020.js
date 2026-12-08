@@ -152,6 +152,56 @@
       "UTFØRER er ternær, og FIL har total deltakelse fordi opprettelsen av hver fil er en operasjonsutførelse."
   };
 
+  /* Oppgavetips til figurene (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til oppgave 1, 2 og 3 */
+  ER_1_SVAR.tipsFra = "P2020-1";
+  ER_1_SVAR.tips = {
+    "BRUKER": { fra: "identifiserer FileShare sine brukere internt med unike IDer", grunn: "Egen nøkkel, så BRUKER er en vanlig entitet." },
+    "BRUKER.ID": { fra: "identifiserer FileShare sine brukere internt med unike IDer", grunn: "Derfor er ID nøkkel." },
+    "BRUKER.Epost": { fra: ["FileShare tillater ikke brukere å registrere mer enn én e-postadresse", "den samme adressen kan ikke benyttes av flere brukere"], grunn: "Én per bruker og unik, så den blir nøkkel nummer to. Den understrekes for seg." },
+    "BRUKER.Navn": { fra: "navn (bestående av for- og etternavn)", grunn: "Et sammensatt attributt med to deler." },
+    "BRUKER.Telefonnr": { fra: "potensielt fler nummere per bruker", grunn: "Flere verdier for én bruker gir dobbel oval." },
+    "ORGANISASJON": { fra: "Organisasjoner har et unikt navn", grunn: "Egen nøkkel, så ORGANISASJON er en vanlig entitet." },
+    "ORGANISASJON.Navn": { fra: "Organisasjoner har et unikt navn", grunn: "Derfor er Navn nøkkel." },
+    "TILKNYTTET": { fra: "Hver bruker er tilknyttet én eller fler organisasjoner, og en organisasjon kan ha mange brukere", grunn: "Mange på begge sider gir M:N. Brukergruppen er brukerne som er tilknyttet en organisasjon, så den trenger ingen egen entitet." },
+    "TILKNYTTET|BRUKER": { fra: ["Hver bruker er tilknyttet én eller fler organisasjoner", "en organisasjon kan ha mange brukere"], grunn: "«én eller fler» gir dobbel strek ved BRUKER. Mange brukere per organisasjon gir N." },
+    "TILKNYTTET|ORGANISASJON": { fra: "tilknyttet én eller fler organisasjoner", grunn: "Derfor M ved ORGANISASJON. Teksten krever ikke at en organisasjon har brukere, så ORGANISASJON har enkel strek." }
+  };
+  ER_2_SVAR.tipsFra = "P2020-2";
+  ER_2_SVAR.tips = {
+    "MAPPE": { fra: "Hver mappe har en unik sti", grunn: "Egen nøkkel, så MAPPE er en vanlig entitet." },
+    "MAPPE.Sti": { fra: "Hver mappe har en unik sti", grunn: "Derfor er Sti nøkkel." },
+    "FIL": { fra: "Filene identifiseres internt av en unik kombinasjon av mappen der filen er lagret i filsystemet og filens navn", grunn: "Filen trenger mappen for å bli unik. Da er FIL svak, med MAPPE som identifiserende entitet." },
+    "FIL.Filnavn": { fra: "filens navn", grunn: "Unikt bare innenfor mappen, så det er svak nøkkel med stiplet understrek." },
+    "OPPRETTET": { fra: "Hver bruker kan opprette én eller fler mapper, men en mappe er opprettet av nøyaktig én bruker", grunn: "Kobler mappen til brukeren som opprettet den." },
+    "OPPRETTET|BRUKER": { fra: ["en mappe er opprettet av nøyaktig én bruker", "Hver bruker kan opprette én eller fler mapper"], grunn: "Derfor 1 ved BRUKER. «én eller fler» gir dobbel strek ved BRUKER." },
+    "OPPRETTET|MAPPE": { fra: "en mappe er opprettet av nøyaktig én bruker", grunn: "«nøyaktig én» gir dobbel strek ved MAPPE. En bruker kan ha mange mapper, så N." },
+    "INNEHOLDER": { fra: "En mappe kan så inneholde potensielt mange filer", grunn: "Mappen gir filen resten av nøkkelen, så relasjonen er identifiserende (dobbel rombe)." },
+    "INNEHOLDER|MAPPE": { fra: "En mappe kan så inneholde potensielt mange filer", grunn: "En fil ligger i én mappe, så 1 ved MAPPE. En mappe kan være tom, så MAPPE har enkel strek." },
+    "INNEHOLDER|FIL": { fra: "potensielt mange filer", grunn: "Derfor N ved FIL. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så dobbel strek." },
+    "LASTET_OPP": { fra: "FileShare vil lagre informasjon om hvilke brukere som lastet opp hvilke filer", grunn: "Kobler filen til brukeren som lastet den opp." },
+    "LASTET_OPP|BRUKER": { fra: "En fil kan bli lastet opp av nøyaktig én bruker", grunn: "Derfor 1 ved BRUKER. En bruker trenger ikke ha lastet opp noe, så BRUKER har enkel strek." },
+    "LASTET_OPP|FIL": { fra: ["en bruker kan laste opp mange filer", "En fil kan bli lastet opp av nøyaktig én bruker"], grunn: "Derfor N ved FIL. «nøyaktig én» gir dobbel strek ved FIL." },
+    "LASTET_OPP.Tidspunkt": { fra: "når hver fil ble lastet opp til FileShare", grunn: "Står på romben. Hver fil lastes opp én gang, så det kunne også stått på FIL." },
+    "ENDRET": { fra: "Hver bruker kan endre mange filer, og hver fil kan endres av mange brukere", grunn: "Mange på begge sider gir M:N." },
+    "ENDRET.Tidspunkt": { fra: "kun ett tidspunkt per kombinasjon av bruker og fil", grunn: "Én verdi per par av bruker og fil, altså per kobling. Derfor står det på romben." }
+  };
+  ER_3_SVAR.tipsFra = "P2020-3";
+  ER_3_SVAR.tips = {
+    "RETTIGHET": { fra: "Rettigheter er identifisert med en kode", grunn: "Egen nøkkel, så RETTIGHET er en vanlig entitet." },
+    "RETTIGHET.Kode": { fra: "Rettigheter er identifisert med en kode", grunn: "Derfor er Kode nøkkel." },
+    "RETTIGHET.Navn": { fra: "kan ha en eller fler navn", grunn: "Flere verdier for én rettighet gir dobbel oval." },
+    "OPERASJON": { fra: "En operasjon har et unikt navn", grunn: "Egen nøkkel, så OPERASJON er en vanlig entitet." },
+    "OPERASJON.Navn": { fra: "En operasjon har et unikt navn", grunn: "Derfor er Navn nøkkel." },
+    "KREVER": { fra: "FileShare laget nøyaktig én rettighet per operasjon", grunn: "Nøyaktig én på hver side gir en 1-1-relasjon med total deltakelse på begge sider." },
+    "KREVER|RETTIGHET": { fra: ["krever hver operasjon næyaktig én rettigheter", "en rettighet er påkrevd for nøyaktig én operasjon"], grunn: "Derfor 1 ved RETTIGHET. «nøyaktig én» gir dobbel strek ved RETTIGHET." },
+    "KREVER|OPERASJON": { fra: ["en rettighet er påkrevd for nøyaktig én operasjon", "krever hver operasjon næyaktig én rettigheter"], grunn: "Derfor 1 ved OPERASJON. «næyaktig én» gir dobbel strek ved OPERASJON." },
+    "ER_GITT": { fra: "Brukere kan ha ingen eller fler rettigheter, og hver rettighet kan naturligvis være gitt til mange brukere", grunn: "Mange på begge sider gir M:N. «ingen» gir enkel strek." },
+    "UTFØRER": { fra: "Brukere kan utføre operasjoner på filer", grunn: "Hver utførelse har tre deltakere: bruker, operasjon og fil. Derfor én rombe med tre streker." },
+    "UTFØRER|OPERASJON": { fra: "En bruker kan utføre mange operasjoner på samme fil", grunn: "Gitt bruker og fil kan det være mange operasjoner, så M." },
+    "UTFØRER|FIL": { fra: ["en operasjon kan utføres på mange filer av en bruker", "vil alle filer være del av minst én operasjonsutførelse"], grunn: "Gitt operasjon og bruker kan det være mange filer, så P. Alle filer er med minst én gang, så FIL har dobbel strek." },
+    "UTFØRER|BRUKER": { fra: "en operasjon kan utføres av mange brukere på samme fil", grunn: "Gitt operasjon og fil kan det være mange brukere, så N." }
+  };
+
   /* ---------- Felles tekst ---------- */
   var PROVE_AVVIK = "Dette er prøveeksamen høsten 2020, ikke en ordinær eksamen. Det finnes ingen sensorveiledning, så poengene per del er ukjente utover totalen på arket.";
   var PROVE_INTRO = "<p><b>Prøveeksamen:</b> det finnes ingen sensorveiledning for denne oppgaven. Svaret under er vårt eget, sjekket mot " +

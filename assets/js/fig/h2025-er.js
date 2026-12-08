@@ -11,6 +11,16 @@
   var IN = (window.IN = window.IN || {});
   IN.fig = IN.fig || {};
 
+  /* Oppgavetipsene (viz-er.js, fig.tips) til utsnittene under er de samme som til hele svaret i eksamensbanken.
+     Banken lastes senere, så tipsene hentes først når figuren tegnes (getter). */
+  function medTips(er) {
+    Object.defineProperty(er, "tips", { enumerable: true, configurable: true, get: function () {
+      var p = IN.PERFEKT && IN.PERFEKT["H2025-1.1"], svar = p && p.svar && p.svar[0] && p.svar[0].er;
+      return (svar && svar.tips) || null;
+    } });
+    return er;
+  }
+
   /* ---------- KUNDE med alle attributtene ---------- */
   var KUNDE_ER = {
     entiteter: [
@@ -25,6 +35,7 @@
     ],
     relasjoner: []
   };
+  medTips(KUNDE_ER);
 
   IN.fig["h25-er-kunde"] = {
     tittel: "ER-figur: KUNDE med to nøkler, to sammensatte adresser og flerverdiattributtet Porttelefon",
@@ -36,7 +47,7 @@
   /* ---------- Lese kardinalitet: ANSVARLIG ---------- */
   IN.fig["h25-er-ansvarlig"] = {
     tittel: "ER-figur: KUNDE 1, ANSVARLIG, N BÅT, med dobbel strek ved BÅT",
-    er: {
+    er: medTips({
       entiteter: [
         { id: "KUNDE", navn: "KUNDE", pos: [0, 0], attr: [] },
         { id: "BAT", navn: "BÅT", svak: true, pos: [2, 0], attr: [] }
@@ -45,7 +56,7 @@
         { id: "ANSVARLIG", navn: "ANSVARLIG", pos: [1, 0],
           ledd: [{ entitet: "KUNDE", kard: "1", total: false }, { entitet: "BAT", kard: "N", total: true }] }
       ]
-    },
+    }),
     erOpts: { cell: [190, 80] },
     merknad: "Velg én båt og spør: hvor mange ansvarlige kunder kan den ha? Én. Derfor står 1 ved KUNDE. Velg én kunde: hun kan ha mange båter, så N står ved BÅT. Dobbel strek ved BÅT fordi hver båt må ha en ansvarlig. Enkel strek ved KUNDE fordi kunder uten båt er lov."
   };
@@ -62,6 +73,7 @@
         ledd: [{ entitet: "BATTYPE", kard: "1", total: false }, { entitet: "BAT", kard: "N", total: true }] }
     ]
   };
+  medTips(SVAK_ER);
 
   IN.fig["h25-er-svak-tabell"] = {
     tittel: "Svak entitet: BÅT identifiseres av båttype og eksemplar, vist som ER-figur og som eksempelrader",

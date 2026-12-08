@@ -16,7 +16,22 @@
    største ledige vinkelen rundt noden. attr.ang (grader, 0 = høyre, 90 = ned) overstyrer.
    opts: { cell: [bredde, høyde] (standard [230, 160]), title: "tilgjengelig navn",
            bounds: [x, y, b, h] (fast viewBox, f.eks. fra IN.vizEr.bounds(ferdigFigur)),
-           fit: true (skaleres til bredden av forelderen, men ikke under fitMin, standard 0.7; da ruller figuren) }
+           fit: true (skaleres til bredden av forelderen, men ikke under fitMin, standard 0.7; da ruller figuren),
+           tips: false (ingen forklaringer, der figuren selv er oppgaven) }
+   Forklaringer: hver form, strek og hvert tall får en generell forklaring (data-tip, vist av IN.tips).
+   Oppgavetips: fig.tips legger en forklaring fra en bestemt oppgave etter den generelle. Bare ren tekst.
+     fig.tips = {
+       "KUNDE":                  entitet eller relasjon (navn, ev. id),
+       "BÅT.Eksemplar":          attributt (Eier.Attributt; eier = entitet eller relasjon),
+       "KUNDE.Postadresse.Postnr": del av et sammensatt attributt (Eier.Helhet.Del, ellers Eier.Del),
+       "TYPE|BÅT":               strek og tall mellom relasjonen og entiteten,
+       "NABO|LAND|nabo":         samme, med rolle når entiteten står i begge ender
+     }
+     Verdien er en tekst, eller { fra: "ordrett fra oppgaveteksten" | ["…", "…"], grunn: "kort begrunnelse" },
+     som vises som «Fra oppgaven: «…». Begrunnelse.» Sitatene skal være eksakte delstrenger av oppgaveteksten
+     (fig.tipsFra = oppgavenøkkel, f.eks. "H2025-1.1"; sjekkes av plan/verktoy/sjekk-er-tips.js).
+     Uten treff i fig.tips står den generelle forklaringen alene.
+     fig.tips = false slår av alle forklaringer for figuren overalt (som opts.tips: false), for figurer som selv er oppgaven.
    Farger fra temaet (viz.css: .er-*). Klassisk script, lastes etter core.js.
    ============================================================ */
 (function () {
@@ -60,6 +75,28 @@
     else if (!a.nokkel && !a.delvisNokkel) t += " Oval koblet til " + eier + ".";
     return t;
   }
+  /* Oppgavetips fra fig.tips (se toppkommentaren): første nøkkel som finnes, vinner */
+  function spesTekst(v) {
+    if (v == null || v === "") return "";
+    if (typeof v === "string") return v;
+    var fra = [].concat(v.fra || []).filter(Boolean), t = "";
+    if (fra.length) t = "Fra oppgaven: " + fra.map(function (q) { return "«" + q + "»"; }).join(" og ") + ".";
+    if (v.grunn) t += (t ? " " : "") + v.grunn;
+    return t;
+  }
+  function med(gen, keys) {
+    var T = FIG && FIG.tips;
+    if (T) for (var i = 0; i < keys.length; i++) {
+      if (keys[i] && Object.prototype.hasOwnProperty.call(T, keys[i])) { var x = spesTekst(T[keys[i]]); return x ? gen + " " + x : gen; }
+    }
+    return gen;
+  }
+  function leddNokler(r, l) {
+    var E = navn(FIG, l.entitet), k = [];
+    if (l.rolle) k.push(r.navn + "|" + E + "|" + l.rolle, r.id + "|" + l.entitet + "|" + l.rolle);
+    k.push(r.navn + "|" + E, r.id + "|" + l.entitet);
+    return k;
+  }
   function leddTip(r, l) {
     var E = navn(FIG, l.entitet), andre = (r.ledd || []).filter(function (x) { return x !== l; }).map(function (x) { return navn(FIG, x.entitet); });
     var t = "";
@@ -89,7 +126,7 @@
 
     /* Forklaringer (opts.tips !== false): et usynlig lag øverst med data-tip per form og strek,
        vist av IN.tips (hover, fokus, trykk på mobil). Slås av der figuren er en oppgave (puggekort, mock, bank). */
-    var TIPS = opts.tips !== false && !!host, gHit = s("g", { class: "er-hits" }), hits = [];
+    var TIPS = opts.tips !== false && fig.tips !== false && !!host, gHit = s("g", { class: "er-hits" }), hits = [];
     function hit(n, tip, fok) { if (!TIPS) return; n.setAttribute("class", "er-hit"); n.setAttribute("data-tip", tip); if (!fok) n.setAttribute("tabindex", "-1"); hits.push(n); }
     var nodes = {};
     function center(pos) { return [pos[0] * cw + cw / 2, pos[1] * ch + ch / 2]; }
@@ -137,7 +174,7 @@
         }
         var pq = line(source, target, "er-line", !!l.total);
         if (TIPS) {
-          var tip = leddTip(r, l);
+          var tip = med(leddTip(r, l), leddNokler(r, l));
           hit(s("line", { x1: pq[0][0], y1: pq[0][1], x2: pq[1][0], y2: pq[1][1] }), tip);
         }
         rn.dirs.push(ang(rn, target)); en.dirs.push(ang(en, rn));
@@ -146,7 +183,7 @@
         if (l.kard) {
           var t = Math.min(22, L2 * 0.35), kx = p[0] + dx2 / L2 * t + nx * 10, ky = p[1] + dy2 / L2 * t + ny * 10;
           gLabels.appendChild(s("text", { x: kx, y: ky + 4, class: "er-kard", "text-anchor": "middle" }, l.kard));
-          if (TIPS) hit(s("circle", { cx: kx, cy: ky, r: 10 }), leddTip(r, l));
+          if (TIPS) hit(s("circle", { cx: kx, cy: ky, r: 10 }), med(leddTip(r, l), leddNokler(r, l)));
         }
         if (l.rolle) {
           var mx = (p[0] + q[0]) / 2 - nx * 11, my = (p[1] + q[1]) / 2 - ny * 11;
@@ -210,7 +247,8 @@
         gLabels.appendChild(s("line", { x1: x - tw / 2, y1: y + 7, x2: x + tw / 2, y2: y + 7, class: "er-pkey-u" }));
       }
       grow(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
-      if (TIPS) hit(s("ellipse", { cx: x, cy: y, rx: w / 2, ry: h / 2 }), attrTip(a, eier, helhet));
+      if (TIPS) hit(s("ellipse", { cx: x, cy: y, rx: w / 2, ry: h / 2 }),
+        med(attrTip(a, eier, helhet), helhet ? [eier + "." + helhet + "." + a.navn, eier + "." + a.navn] : [eier + "." + a.navn]));
       return an;
     }
     function placeAttrs(n, attrs) {
@@ -249,13 +287,13 @@
         gShapes.appendChild(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, class: "er-ent" }));
         if (d.svak) gShapes.appendChild(s("rect", { x: n.x - n.w / 2 + 4, y: n.y - n.h / 2 + 4, width: n.w - 8, height: n.h - 8, class: "er-ent er-inner" }));
         gLabels.appendChild(s("text", { x: n.x, y: n.y + 5, class: "er-ent-t", "text-anchor": "middle" }, d.navn));
-        if (TIPS) hit(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h }), entTip(d), true);
+        if (TIPS) hit(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h }), med(entTip(d), [d.navn, d.id]), true);
       } else {
         var pts = function (k) { return [[n.x, n.y - n.h / 2 + k], [n.x + n.w / 2 - k * 1.8, n.y], [n.x, n.y + n.h / 2 - k], [n.x - n.w / 2 + k * 1.8, n.y]].map(function (p) { return p.join(","); }).join(" "); };
         gShapes.appendChild(s("polygon", { points: pts(0), class: "er-rel" }));
         if (d.identifiserende) gShapes.appendChild(s("polygon", { points: pts(5), class: "er-rel er-inner" }));
         gLabels.appendChild(s("text", { x: n.x, y: n.y + 4, class: "er-rel-t", "text-anchor": "middle" }, d.navn));
-        if (TIPS) hit(s("polygon", { points: pts(0) }), relTip(d), true);
+        if (TIPS) hit(s("polygon", { points: pts(0) }), med(relTip(d), [d.navn, d.id]), true);
       }
       grow(n.x - n.w / 2, n.y - n.h / 2, n.x + n.w / 2, n.y + n.h / 2);
     });

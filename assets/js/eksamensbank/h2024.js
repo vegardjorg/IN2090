@@ -177,6 +177,40 @@
     merknad: "Antakelser: «året eller dødsfallet» i punkt 1 tolkes som dødsåret (kan være NULL). Navnet til medlemmet er en sammensatt nøkkel med fornavn og etternavn som enkle strenger. EKSEMPLAR er en vanlig entitet fordi biblioteksnummeret er unikt alene. Navnet NavnOgFødt på den sammensatte nøkkelen er hentet fra figuren i sensorveiledningen. TittelUtgave er vårt eget navn (sensorfiguren kaller den svake nøkkelen Forside)."
   };
 
+  /* Oppgavetips til figuren (viz-er.js, fig.tips): sitatene er ordrett fra oppgaveteksten til 1.1 */
+  ER_BIBLIOTEK_SVAR.tipsFra = "H2024-1.1";
+  ER_BIBLIOTEK_SVAR.tips = {
+    "FORFATTER": { fra: "En forfatter identifiseres ved navn og fødselsår", grunn: "Egen nøkkel, så FORFATTER er en vanlig entitet." },
+    "FORFATTER.NavnOgFødt": { fra: "En forfatter identifiseres ved navn og fødselsår", grunn: "Navn og fødselsår er unike bare sammen. Derfor én understreket oval med to deler. To understrekede ovaler ville betydd to nøkler." },
+    "FORFATTER.Dødsår": { fra: "har også året eller dødsfallet (som muligens er NULL)", grunn: "Vi leser det som dødsåret. Det mangler for forfattere som lever." },
+    "BOK": { fra: "den identifiseres av tittelen, utgaven (som er et nummer) og forfatteren", grunn: "Boka trenger forfatteren for å bli unik. Da er BOK en svak entitet, og FORFATTER er den identifiserende entiteten." },
+    "BOK.TittelUtgave": { fra: "Dermed kan ulike bøker ha samme tittel og utgave", grunn: "Tittel og utgave er unike bare sammen med forfatteren. Derfor er de svak nøkkel med stiplet understrek." },
+    "BOKHYLLE": { fra: "Hver bokhylle identifiseres ved sin plassering", grunn: "Egen nøkkel, så BOKHYLLE er en vanlig entitet." },
+    "BOKHYLLE.Plassering": { fra: "plassering, som består av romnavnet i biblioteket, veggnummeret og høyden", grunn: "En nøkkel satt sammen av tre deler." },
+    "EKSEMPLAR": { fra: "med et unikt biblioteksnummer", grunn: "Biblioteksnummeret er unikt alene. Derfor er EKSEMPLAR en vanlig entitet og ikke svak." },
+    "EKSEMPLAR.Biblioteksnummer": { fra: "med et unikt biblioteksnummer", grunn: "Derfor er Biblioteksnummer nøkkel." },
+    "MEDLEM": { fra: "Et biblioteksmedlem identifiseres med et navn, som består av for- og etternavnet", grunn: "Egen nøkkel, så MEDLEM er en vanlig entitet." },
+    "MEDLEM.Navn": { fra: ["som består av for- og etternavnet", "fordi hver av de to er bare en streng"], grunn: "En sammensatt nøkkel med to deler. Delene deles ikke videre." },
+    "MEDLEM.Telefonnr": { fra: "flere (dvs. et hvilket som helst antall) telefonnumre", grunn: "Flere verdier for ett medlem gir dobbel oval." },
+    "SKREVET_AV": { fra: "En bok er skrevet av én forfatter", grunn: "Det er forfatteren som gjør boka unik, så relasjonen er identifiserende (dobbel rombe)." },
+    "SKREVET_AV|FORFATTER": { fra: ["hver bok har én og kun én forfatter", "det ikke er noen forfattere i databasen uten bøkene deres"], grunn: "Derfor 1 ved FORFATTER. Alle forfattere har minst én bok, så FORFATTER har dobbel strek." },
+    "SKREVET_AV|BOK": { fra: "hver forfatter ha en eller flere bøker skrevet av seg", grunn: "Derfor N ved BOK. En svak entitet har alltid total deltakelse i den identifiserende relasjonen, så BOK har dobbel strek." },
+    "DEDIKERT_TIL": { fra: "Hver bok (ikke bokeksemplar) har også dedikerte en eller flere hyller", grunn: "Gjelder boka, ikke eksemplaret. Derfor går romben til BOK." },
+    "DEDIKERT_TIL|BOK": { fra: ["har også dedikerte en eller flere hyller", "kan være dedikert til et hvilket som helst antall bøker"], grunn: "En hylle kan ha mange bøker, så M ved BOK. Hver bok har minst én hylle, så BOK har dobbel strek." },
+    "DEDIKERT_TIL|BOKHYLLE": { fra: ["en eller flere hyller", "inkludert ingen"], grunn: "En bok kan ha mange hyller, så N ved BOKHYLLE. En hylle trenger ingen bøker, så BOKHYLLE har enkel strek." },
+    "STÅR_I": { fra: "Hvert bokeksemplar kan stå i en bokhylle", grunn: "Kobler eksemplaret til hylla det står i." },
+    "STÅR_I|BOKHYLLE": { fra: "Det kan ikke være på flere hyller", grunn: "Derfor 1 ved BOKHYLLE. Teksten krever ikke at en hylle har eksemplarer, så BOKHYLLE har enkel strek." },
+    "STÅR_I|EKSEMPLAR": { fra: "men det trenger ikke stå på noen hylle", grunn: "Derfor enkel strek ved EKSEMPLAR. En hylle kan ha mange eksemplarer, så N." },
+    "EKSEMPLAR_AV": { fra: "ett eller flere eksemplarer (dvs. forekomster) av hver bok", grunn: "Kobler hvert eksemplar til boka det er et eksemplar av." },
+    "EKSEMPLAR_AV|BOK": { fra: "det ikke finnes bøker uten bokeksemplarer", grunn: "Et eksemplar er av én bok, så 1 ved BOK. Alle bøker har eksemplar, så BOK har dobbel strek." },
+    "EKSEMPLAR_AV|EKSEMPLAR": { fra: "ett eller flere eksemplarer", grunn: "En bok kan ha mange eksemplarer, så N. Et eksemplar hører alltid til en bok, så EKSEMPLAR har dobbel strek." },
+    "BEHOLDER": { fra: "Hvert biblioteksmedlem kan beholde maksimalt ett bokeksemplar", grunn: "Høyst én på hver side gir en 1-1-relasjon." },
+    "BEHOLDER|EKSEMPLAR": { fra: "Hvert biblioteksmedlem kan beholde maksimalt ett bokeksemplar", grunn: "Derfor 1 ved EKSEMPLAR. Et eksemplar kan stå på hylla i stedet, så EKSEMPLAR har enkel strek." },
+    "BEHOLDER|MEDLEM": { fra: "kan hvert bokeksemplar beholdes av maksimalt ett medlem", grunn: "Derfor 1 ved MEDLEM. Et medlem trenger ikke ha noe lånt, så MEDLEM har enkel strek." },
+    "BEHOLDER.FraDato": { fra: "Dessuten tilskrives beholde-forholdet fra datoen", grunn: "Datoen beskriver selve lånet, ikke medlemmet eller eksemplaret. Derfor henger den på romben." },
+    "LÅNT_FØR": { fra: "relatert til et hvilket som helst antall bokeksemplarer etter lånet-før relasjon", grunn: "Mange på begge sider gir M:N. «et hvilket som helst antall» tillater null, så enkel strek på begge sider." }
+  };
+
   /* ================================================================ oppgaver */
   var OPPGAVER = [];
 

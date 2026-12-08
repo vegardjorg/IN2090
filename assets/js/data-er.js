@@ -196,6 +196,7 @@
   };
 
   var FIG_KRYPTO = {
+    tips: false,   // lese-øvingen (JA/NEI under): forklaringene i viz-er.js ville gitt svarene
     entiteter: [
       { id: "GLIM", navn: "GLIM", svak: false, pos: [0, 0],
         attr: [ { navn: "Zap", nokkel: true }, { navn: "Wox", flerverdi: true } ] },

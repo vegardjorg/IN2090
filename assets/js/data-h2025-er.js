@@ -44,7 +44,21 @@
       return { id: r.id, navn: r.navn, identifiserende: r.identifiserende, pos: r.pos, attr: r.attr,
         ledd: r.ledd.map(function (l) { return { entitet: l.entitet, kard: m === "bare" ? undefined : l.kard, total: m === "full" ? l.total : false }; }) };
     });
-    return { entiteter: ent, relasjoner: rel };
+    /* Oppgavetipsene (viz-er.js, fig.tips) følger med. Tips til en strek («REL|ENTITET») tas bare med når
+       tall og strektype er tegnet (r: "full"), ellers ville tipset forklare noe som ikke står i figuren ennå. */
+    var tips = null;
+    if (f.tips) {
+      tips = {};
+      Object.keys(f.tips).forEach(function (k) {
+        var del = k.split("|");
+        if (del.length > 1) {
+          var r = f.relasjoner.filter(function (x) { return x.navn === del[0] || x.id === del[0]; })[0];
+          if (!r || !spec.r || spec.r[r.id] !== "full") return;
+        }
+        tips[k] = f.tips[k];
+      });
+    }
+    return { entiteter: ent, relasjoner: rel, tips: tips };
   }
   var ALLE_E = { KUNDE: "*", BATTYPE: "*", BAT: "*", BAS: "*", ARBEIDSORDRE: "*", FAKTURA: "*" };
   function rel(a, b, c, d, e, g) { return { TYPE: a, ANSVARLIG: b, LIGGER_I: c, VEDLIKEHOLD: d, FOR: e, SENDT_TIL: g }; }
