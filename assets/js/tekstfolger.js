@@ -163,6 +163,23 @@
       rull();
     }
 
+    // Når bredden endres (fullskjerm inn/ut, rotasjon, vindusstørrelse) brytes linjene på nytt, og den gamle
+    // rulleposisjonen peker et annet sted i teksten. Rull da rett til den uthevede setningen igjen.
+    if (window.ResizeObserver) {
+      var sistB = 0, roT = 0, roT2 = 0;
+      new ResizeObserver(function (e) {
+        var b = Math.round(e[0].contentRect.width);
+        if (!b || b === sistB) return;
+        sistB = b;
+        clearTimeout(roT);
+        clearTimeout(roT2);
+        roT = setTimeout(function () { rull(true); }, 60);
+        // Én gang til når oppsettet har satt seg (stegspilleren tegner på nytt etter fullskjerm inn/ut)
+        roT2 = setTimeout(function () { rull(true); }, 450);
+      }).observe(vindu);
+    }
+    window.addEventListener("fullscreenchange", function () { setTimeout(function () { rull(true); }, 120); });
+
     return {
       el: root, vis: vis, rull: function () { rull(true); }, aapne: aapne,
       get aapen() { return aapen; }, get mangler() { return mangler.slice(); }
