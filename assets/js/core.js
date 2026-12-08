@@ -2103,10 +2103,10 @@
   /* ---------- Ny versjon av guiden? ----------
      IN.VERSION er versjonen denne kopien av skriptene ble lagd med (samme som ?v= i HTML-en og
      version.json; alle tre settes av plan/bump-versjon.py). Siden sjekker version.json uten
-     mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
+     mellomlager ved oppstart, når fanen blir synlig igjen og hvert femte minutt. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261208f";
+  IN.VERSION = "20261208g";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;
@@ -2143,7 +2143,7 @@
     }
     setTimeout(check, 3000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
-    setInterval(function () { if (document.visibilityState === "visible") check(); }, 30 * 60000);
+    setInterval(function () { if (document.visibilityState === "visible") check(); }, 5 * 60000);
   }
 
   /* ---------- O-trapp (F5) ----------
