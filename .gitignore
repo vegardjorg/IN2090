@@ -47,3 +47,4 @@ node_modules/
 # Unntak: eierens egne eksamensnotater (ikke UiO-materiale), lenket fra forsiden
 !/assets/eksamensnotater.pdf
 !/assets/h2025-losning-og-ra.pdf
+!/assets/oppslag-sta-du-fast.pdf
