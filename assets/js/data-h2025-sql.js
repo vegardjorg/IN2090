@@ -1065,4 +1065,153 @@
     "Ikke to ytre join-er i samme FROM som ganger radene",
     "Gruppert på aid, ikke bare navn"
   ];
+
+  /* ---------- 5-åringsversjoner (nivået «Som for en 5-åring» øverst på siden) ----------
+     kort → kortEli5, lf → lfEli5, losning[i].html → losning[i].eli5, demoer[i].tekst → demoer[i].tekstEli5.
+     Listene følger rekkefølgen i oppgaven over. null = demoen har ingen tekst. Feil lengde gir console.error. */
+  function leggEli5(nr, x) {
+    var o = H.oppg[nr];
+    if (!o) return;
+    if (x.kort) o.kortEli5 = x.kort;
+    if (x.lf) o.lfEli5 = x.lf;
+    var L = o.losning || [], D = o.demoer || [];
+    if ((x.losning || []).length !== L.length) console.error("eli5 " + nr + ": losning har " + L.length + " steg, eli5 har " + (x.losning || []).length);
+    if ((x.demoer || []).length !== D.length) console.error("eli5 " + nr + ": demoer har " + D.length + ", eli5 har " + (x.demoer || []).length);
+    (x.losning || []).forEach(function (t, i) { if (t && L[i]) L[i].eli5 = t; });
+    (x.demoer || []).forEach(function (t, i) {
+      if (!D[i]) return;
+      if (t) D[i].tekstEli5 = t;
+      else if (D[i].tekst) console.error("eli5 " + nr + ": demo " + i + " har tekst, men ingen tekstEli5");
+    });
+  }
+  var TESTDB5 = "<p>Her bruker vi testdatabasen: eksempeldataene med noen få ekstra rader som avslører fellene.</p>";
+
+  leggEli5("2-1", {
+    kort: "<p>Her skal du ikke skrive SQL, bare lese. Du får fem små spørsmål til databasen og skal si hvor mange rader (linjer) svaret får. Hvert spørsmål har en liten felle gjemt i seg. Riktig tall gir 2 poeng, galt tall koster 0,5, og blankt gir 0.</p>",
+    losning: [
+      "<p>Spørringen leter etter navn med en liten i et sted inni. Kari, Nasir og Berit har det, Ole og Bo har det ikke. Det blir 3 rader.</p>",
+      "<p>Prosjektlista settes sammen med seg selv, og to rader passer bare når alt på dem er likt. Da finner hvert prosjekt bare seg selv, som en sokk som bare passer med tvillingen sin. 5 prosjekter gir 5 rader, ikke 25.</p>",
+      "<p>Spørringen spør: «Er navnet ditt ulikt navnet ditt?» Det er det aldri, så ingen blir med. Et tomt navnefelt (NULL) ville gitt «vet ikke», og heller ikke det slipper gjennom. 0 rader.</p>",
+      "<p>Det finnes 5 prosjekter. OFFSET 5 hopper over alle fem, og da er det ingenting igjen for LIMIT å ta. 0 rader.</p>",
+      "<p>For hver ansatt spør vi: «Er du sjef for et prosjekt?» Ole, Nasir og Berit er sjefer. Kari og Bo svarer nei, og NOT EXISTS beholder akkurat dem. 2 rader.</p>",
+      fig("h25-sql-radantall-svar") + "<p>Svarene er 3, 5, 0, 0 og 2. Skriv dem tydelig nummerert. Er du usikker, svar bare hvis du har strøket ned til fire eller færre mulige tall.</p>"
+    ],
+    lf: "<p>Løsningsforslaget gir bare de fem tallene, uten å si hvorfor. Tre ting er greit å vite i tillegg. Setter du oppgavelista sammen med seg selv, passer ikke radene med tomme felt, så den ville gitt 2 rader, ikke 8. Spørring 3 gir 0 selv om et navn skulle være tomt. Og uten sortering vet du ikke <i>hvilken</i> rad LIMIT gir, bare hvor mange.</p>",
+    demoer: [
+      "<p>Vi går gjennom de ansatte én og én og spør: har navnet en liten i? Tre svarer ja. <b>3 rader.</b></p>",
+      "<p>Kolonnene heter det samme i begge kopiene, så hver rad finner bare tvillingen sin. <b>5 rader</b>, ikke 25.</p>",
+      "<p>Ingenting er ulikt seg selv. Alle fem får nei og blir kastet. <b>0 rader.</b></p>",
+      "<p>Fem prosjekter, og vi hopper over fem. Ingenting igjen. <b>0 rader.</b></p>",
+      "<p>For hver ansatt ser vi etter et prosjekt der hen er sjef. Bare Kari og Bo finner ingen. <b>2 rader.</b></p>",
+      "<p>Nå leter vi etter en stor I. Ingen navn har det, så svaret er 0.</p>",
+      "<p>Hopper vi over fire av fem, er det én igjen. Hvilken vet vi ikke uten sortering, men det er alltid 1.</p>",
+      "<p>Nå beholder vi dem som <i>er</i> sjefer: Ole, Nasir og Berit. 3 rader. Ole og Nasir er sjef for to prosjekter hver, men står bare én gang, fordi vi bare plukker fra lista over ansatte.</p>",
+      "<p>Oppgavelista har tomme felt (NULL). To tomme felt regnes ikke som like, for vi vet jo ikke hva som skulle stått der. Bare de 2 oppgavene uten tomme felt finner tvillingen sin. 2 rader av 8.</p>"
+    ]
+  });
+
+  leggEli5("2-2", {
+    kort: "<p>Finn alle oppgaver som har frist i dag, og skriv opp hva oppgaven heter og hvem som har ansvaret. Oppgaven står i én liste og navnet i en annen, så du må koble listene. Tenk også på oppgaver som ikke har noen ansvarlig.</p>",
+    losning: [
+      "<p>Beskrivelsen og fristen står i oppgavelista. Navnet står i ansattlista. Vi trenger begge.</p>",
+      "<p>På hver oppgave står nummeret til den ansvarlige. Vi slår opp nummeret i ansattlista: " + m("o.ansvarlig = a.aid") + ".</p>",
+      "<p>Noen oppgaver har ingen ansvarlig. En vanlig join kaster dem, fordi de ikke har noen å kobles med. LEFT JOIN beholder alle oppgavene og lar navnet stå tomt. Begge gir full pott, men skriv hva du valgte i en kommentar.</p>",
+      "<p>Behold bare oppgaver der fristen er dagens dato: " + m("o.frist = current_date") + ". Filteret ser bare på oppgavelista, så oppgavene uten ansvarlig blir ikke kastet likevel.</p>",
+      fig("h25-sql-2-2-los") + "<p>På testdatabasen får vi «Lag overordnet struktur» med Kari, og «Velg farger» med tomt navn (NULL).</p>"
+    ],
+    lf: "<p>Løsningsforslaget bruker en vanlig join. Den kaster oppgaver uten ansvarlig, selv om teksten sier «alle oppgaver». Du ser det ikke på eksempeldataene, fordi den ene oppgaven med frist i dag har en ansvarlig. Begge variantene gir full pott.</p>",
+    demoer: [
+      TESTDB5 + "<p>To oppgaver har frist i dag. «Velg farger» har ingen ansvarlig, men LEFT JOIN beholder den med tomt navn.</p>",
+      "<p>Med vanlig join forsvinner «Velg farger», fordi den ikke har noen å kobles med. Den er borte allerede når listene kobles, før vi ser på datoen.</p>",
+      "<p>I eksempeldataene har bare én oppgave frist 13. desember, og den har en ansvarlig. Da gir begge join-typene samme svar. Derfor er fellen lett å overse.</p>"
+    ]
+  });
+
+  leggEli5("2-3", {
+    kort: "<p>Lag en ny liste, emneord, der hver rad er et ord som hører til en oppgave. Oppgavenummeret må finnes, og ordet må ha minst 3 tegn. Legg inn tre ord. Alt skal skje i én pakke (en transaksjon): går noe galt, skal ingenting bli igjen.</p>",
+    losning: [
+      "<p>" + m("BEGIN;") + " åpner pakken. Alt som kommer etterpå, lykkes eller feiler sammen.</p>",
+      "<p>Kolonnen oppgave er et nummer som må finnes i oppgavelista. Det sier REFERENCES. NOT NULL betyr at feltet aldri får stå tomt.</p>",
+      "<p>Kolonnen ord er tekst. CHECK sier at ordet må ha 3 eller flere tegn, altså " + m(">= 3") + ". NOT NULL trengs også, for CHECK slipper inn et tomt felt.</p>",
+      "<p>En nøkkel på (oppgave, ord) hindrer at samme ord står to ganger på samme oppgave. Det er ikke krav, men et fint tillegg.</p>",
+      "<p>Legg inn de tre ordene med én INSERT, og lukk pakken med " + m("COMMIT;") + ". Oppgave 1 og 2 finnes, og ordene har 8, 6 og 3 tegn, så alt er lov.</p>" + fig("h25-sql-2-3-los")
+    ],
+    lf: "<p>Løsningsforslaget har riktige kommandoer, men sier ikke at CHECK slipper inn et tomt felt. Derfor legger vi til NOT NULL. Det sier heller ikke hvorfor BEGIN og COMMIT holder: feiler innleggingen, blir også den nye tabellen angret, og ingenting er igjen.</p>",
+    demoer: [
+      null,
+      null,
+      "<p>Uten NOT NULL kunne noen lagt inn oppgave 3 med et tomt ord, og CHECK ville sluppet det inn.</p>"
+    ]
+  });
+
+  leggEli5("2-4", {
+    kort: "<p>Noen oppgaver har ingen ansvarlig, feltet er tomt (NULL). De skal få sjefen for prosjektet sitt som ansvarlig. Du skal skrive én UPDATE, en kommando som endrer rader som allerede finnes.</p>",
+    losning: [
+      "<p>Vi skal bare endre oppgaver med tomt ansvarlig-felt. Det spør vi om med " + m("IS NULL") + ". Skriver du = NULL, svarer databasen «vet ikke» for hver rad, og ingenting endres.</p>",
+      "<p>Den nye ansvarlige er sjefen for prosjektet. Oppgaven vet hvilket prosjekt den hører til, og prosjektlista vet hvem som er sjef.</p>",
+      "<p>En liten spørring inni den store slår opp prosjektet til akkurat denne oppgaven og henter sjefen. Hvert prosjekt har sitt eget nummer og én sjef, så vi får alltid ett svar.</p>",
+      fig("h25-sql-2-4-los") + "<p>Oppgave 2 får Ole (2), og oppgave 6 får Nasir (3).</p>",
+      "<p>Skriptet som lager tabellene, har glemt kolonnen prosjekt i oppgave, men dataene har den, så vi bruker den. Å finne prosjektet via den ansvarlige går ikke her: de radene har jo ingen ansvarlig.</p>"
+    ],
+    lf: "<p>Løsningsforslaget skriver bare «prosjekt» inni den lille spørringen. Det virker, men det er lett å lese feil. Vi bruker korte kallenavn (o og p), så det er klart at det er oppgavens prosjekt. Det sier heller ikke at = NULL ikke ville endret noe.</p>",
+    demoer: [
+      "<p>Databasen her kan bare lese, ikke endre. Det er greit: vi ser først hvilke rader som ville blitt endret, og hva de ville fått. Det er nøyaktig to.</p>",
+      null,
+      "<p>Spør du om ansvarlig = NULL, svarer databasen «vet ikke» hver gang, og ingen rader blir med. En UPDATE med den betingelsen ville endret 0 rader uten å si fra.</p>"
+    ]
+  });
+
+  leggEli5("2-5", {
+    kort: "<p>Et prosjekt er stort når det har flere enn 3 medlemmer. Lengden er antall dager fra første til siste frist. Finn lengden til de store prosjektene. Fellen er å telle medlemmer og oppgaver i samme bunke, for da ganges de med hverandre.</p>",
+    losning: [
+      "<p>Sorter medlemslista i bunker, én per prosjekt. HAVING plukker bunkene med flere enn 3 lapper.</p>" + pre("SELECT m.prosjekt\nFROM medlem AS m\nGROUP BY m.prosjekt\nHAVING count(*) > 3") + "<p>Samme person kan ikke stå to ganger i samme prosjekt, så antall lapper er antall medlemmer.</p>",
+      "<p>Legg oppgavene i bunker etter prosjekt. I hver bunke trekker vi tidligste frist fra seneste: " + m("max(o.frist) - min(o.frist)") + ".</p>",
+      "<p>Bruk lista over store prosjekter som et filter: " + m("p.pid IN (…)") + ". Da havner medlemmer og oppgaver aldri i samme bunke, og ingenting ganges.</p>",
+      fig("h25-sql-2-5-los") + "<p>Det kan også skrives med WITH, som gir hjelpelista et navn først:</p>" + pre(S["2-5-with"] || ""),
+      "<p>På eksempeldataene er svaret tomt, og det er riktig: ingen prosjekter har mer enn 2 medlemmer. Et prosjekt uten oppgaver har ingen frister og faller bort. Skriv gjerne en kommentar om det.</p>"
+    ],
+    lf: "<p>Løsningsforslaget teller medlemmene for seg og regner lengden etterpå, men sier ikke hvorfor. Kobler du medlemmer og oppgaver i samme bunke, står hvert medlem én gang per oppgave, og tre prosjekter med bare 2 medlemmer ser store ut. Det sier heller ikke at svaret på eksempeldataene er tomt.</p>",
+    demoer: [
+      "<p>Én bunke per prosjekt, og vi teller lappene. Ingen bunke har mer enn 2, så riktig svar på 2.5 er tomt.</p>",
+      "<p>Jobbportal har 2 medlemmer og 2 oppgaver. Kobles de sammen, får hvert medlem en rad med hver oppgave: 2 · 2 = 4 rader. Tellingen sier 4, og tre prosjekter ser store ut selv om ingen er det.</p>",
+      TESTDB5 + "<p>Jobbportal har 4 medlemmer og er det eneste store prosjektet, med lengde 2 dager. Billettsystem har 3 medlemmer, og 3 er ikke flere enn 3.</p>",
+      "<p>Uten filteret ser vi lengden til alle prosjektene: 0, 2, 0, 8 og 1 dager. Fint for å sjekke at regnestykket virker.</p>"
+    ]
+  });
+
+  leggEli5("2-6", {
+    kort: "<p>Lag et VIEW, en lagret spørring med navn, som viser hvert prosjekt og hvor mange prosent av oppgavene som er ferdige. Kolonnen skal hete prosent_ferdig, og høyeste prosent skal stå først.</p>",
+    losning: [
+      "<p>Koble prosjekt og oppgave, og legg oppgavene i én bunke per prosjekt.</p>",
+      "<p>I hver bunke teller vi to ting. " + m("count(o.ferdig)") + " teller bare oppgaver med ferdigdato, altså de ferdige (F). " + m("count(*)") + " teller alle (T).</p>",
+      "<p>Prosent er 100 · F / T. Men datamaskinen deler hele tall uten desimaler, så 1/2 blir 0. " + m("::float") + " gjør tallet om til et desimaltall først, og da blir det 0,5.</p>",
+      fig("h25-sql-2-6-los") + "<p>Eksempeldataene gir 100, 100, 0, 0, 0. Blir oppgave 7 ferdig, får Sikre internett 50.</p>"
+    ],
+    lf: "<p>Løsningsforslaget gjør om til desimaltall før det deler, men sier ikke hvorfor. Uten det blir alt under 100 % til 0. Du ser det ikke på eksempeldataene, fordi alle prosjektene der er 0 % eller 100 %. Det sier heller ikke at count(ferdig) bare teller oppgaver med ferdigdato.</p>",
+    demoer: [
+      null,
+      TESTDB5 + "<p>Prosjekt 1 og 4 har 1 ferdig av 2. Deler vi hele tall, blir det 0. Med desimaltall blir det 0,5.</p>",
+      "<p>Her deles F på T før vi ganger med 100, og med hele tall blir 1/2 til 0. Ny nettside og Sikre internett får 0 i stedet for 50. På eksempeldataene ville du ikke sett feilen.</p>",
+      "<p>Dette er spørringen inni viewet. Nå får de to prosjektene 50, og de havner mellom 100 og 0.</p>"
+    ]
+  });
+
+  leggEli5("2-7", {
+    kort: "<p>En ansatt jobber 7 timer for hver oppgave hen har ansvar for, og 2 timer for hver oppgave i prosjekter hen er sjef for. Finn hvor mange timer hver ansatt jobber. Alle skal med, også de som ikke har noen timer.</p>",
+    losning: [
+      "<p>Lag en timeliste med én lapp per arbeidsbit: (ansvarlig, 7) for hver oppgave, og (sjef, 2) for hver oppgave i et prosjekt vedkommende leder.</p>",
+      "<p>Legg de to bunkene sammen med UNION ALL. Like lapper er ekte arbeid: Kari har to oppgaver og får to like lapper. UNION ville kastet kopiene og gitt Kari 7, Ole 9 og Nasir 9. UNION ALL gir Kari 14, Ole 13 og Nasir 15.</p>",
+      "<p>Start med lista over alle ansatte, og bruk LEFT JOIN mot timelista. Den som ikke har timer, står der likevel, med tomt felt (NULL). Vil du heller ha 0, bruk " + m("coalesce(sum(ar.timer), 0)") + ".</p>",
+      "<p>Sorter timelappene i én bunke per ansatt, og legg sammen timene i hver bunke. Bunk etter nummer (aid), for to ansatte kan hete det samme.</p>" + fig("h25-sql-2-7-los") + "<p>Eksempeldataene gir Kari 14, Ole 13, Nasir 15, Bo 7 og Berit 9.</p>",
+      pre(S["2-7-del"] || "") + "<p>Her telles hver timekilde for seg for hver ansatt, så ingenting ganges. Tallene blir de samme, og den som ikke har timer, får 0.</p>"
+    ],
+    lf: "<p>Løsningsforslaget bruker UNION ALL, men sier ikke hvorfor. Det er hele fellen: med UNION blir like lapper kastet, og Kari får 7, Ole 9 og Nasir 9 i stedet for 14, 13 og 15. Lapper fra oppgaver uten ansvarlig har tomt nummer og blir bare borte i LEFT JOIN, uten å gjøre skade.</p>",
+    demoer: [
+      "<p>Én lapp per arbeidsbit. Kari (1) har to like lapper med 7 timer. To lapper har tomt nummer, fra oppgavene uten ansvarlig. De blir borte når vi kobler med ansattlista senere.</p>",
+      "<p>Med UNION blir kopiene kastet, og det er bare 9 lapper igjen. Karis to like lapper er blitt én, og det samme skjer med lederlappene til Ole og Nasir. Timer forsvinner.</p>",
+      TESTDB5 + "<p>Ida og den andre Kari har ingen timer og får tomt felt (NULL). De to Kari-ene står hver for seg, fordi vi bunker etter nummer og ikke navn.</p>",
+      "<p>Her hentes Oles egne oppgaver og Oles prosjektoppgaver i samme kobling. Da står hver egen oppgave én gang per prosjektoppgave, og timene ganges opp. Ole får 27 og Nasir 36, men riktig er 13 og 15.</p>",
+      "<p>Her telles hver timekilde for seg for hver ansatt, så ingenting ganges. Den som ikke har timer, får 0, fordi å telle ingenting gir 0.</p>"
+    ]
+  });
 })();

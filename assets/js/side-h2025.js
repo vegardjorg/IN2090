@@ -3,20 +3,20 @@
    Oppgavetekst, skjema og sensorveiledning hentes fra eksamensbanken
    (IN_EXAM_BANK.H2025 og IN.PERFEKT), så de ligger ett sted.
    Nytt innhold per oppgave ligger i IN.H25.oppg["1-1"] … (data-h2025-*.js):
-     kort       html: hva oppgaven spør om, med enkle ord
+     kort       html: hva oppgaven spør om, med enkle ord  (kortEli5?: egen 5-åringsversjon)
      kunnskap   [{tittel, merke?, eli5?, normal, teknisk?, lenke?:{href, tekst}}]  all grunnkunnskap
      oppskrift  [html]  fremgangsmåten i rekkefølge
      demoer     [demo]  «Se det skje»
      provSelv   [demo]  interaktive øvinger
-     losning    [{tittel, html}]  bedre løsning steg for steg
-     lf         html: hva løsningsforslaget hopper over eller sier uklart
+     losning    [{tittel, html, eli5?}]  bedre løsning steg for steg
+     lf         html: hva løsningsforslaget hopper over eller sier uklart  (lfEli5?)
      feil       [html]  vanlige feil (fra sensorveiledningen og egne)
      relatert   [{href, tekst}]
      sjekk      [html]  ekstra sjekkpunkter i «Skriv svaret ditt» (i tillegg til poengpunktene i IN.PERFEKT)
      dittSvar   false = ingen skrivefelt (settes automatisk av når oppgaven har del1)
-   demo = {type, tittel?, tekst?, …}:
+   demo = {type, tittel?, tekst?, tekstEli5?, …}:  (alle xxxEli5-felt følger nivået øverst; normal/teknisk viser vanlig tekst)
      fig {id} · html {html} · er {fig, opts?}
-     erSteg {steg:[{tag?, tekst, fig, tekstRef?}], oppgavetekst?, fullskjerm?}  ER-figuren bygget steg for steg
+     erSteg {steg:[{tag?, tekst, eli5?, fig, tekstRef?}], oppgavetekst?, fullskjerm?}  ER-figuren bygget steg for steg
        Over scenen står en tekstfølger (IN.tekstFolger, tekstfolger.js) med hele oppgaveteksten fra banken.
        oppgavetekst  html som erstatter bankteksten, eller false = ingen tekstfølger
        tekstRef      {setninger:[eksakte utdrag av oppgaveteksten], nokkel:[ord som styrer valget]}: grønn setning,
@@ -90,11 +90,52 @@
   function vert(host, d) {
     var box = el("div", { class: "h25-demo card" });
     if (d.tittel) box.appendChild(el("h4", { class: "h25-demo-t", html: d.tittel }));
-    if (d.tekst) box.appendChild(el("div", { class: "h25-demo-tekst", html: d.tekst }));
+    if (d.tekst) { var dt = el("div", { class: "h25-demo-tekst" }); box.appendChild(dt); nv(dt, d.tekst, d.tekstEli5); }
     var inn = el("div", { class: "h25-demo-inn" });
     box.appendChild(inn);
     host.appendChild(box);
     return inn;
+  }
+  /* ER-steg: markNy farger bare tekst og former. Her farges også relasjonsstreker som er nye eller har blitt
+     doble (total deltakelse), så «Farget = nytt» stemmer i deltakelsesstegene. Strekene finnes på geometrien:
+     én ende i romben, den andre i entitetens rektangel. */
+  function nyeStreker(svg, fig, forrige) {
+    if (!svg || !fig) return;
+    var gml = {};
+    (forrige && forrige.relasjoner || []).forEach(function (r) { (r.ledd || []).forEach(function (l) { gml[r.id + "|" + l.entitet] = !!l.total; }); });
+    function num(n, a) { return parseFloat(n.getAttribute(a)) || 0; }
+    function boks(sh) {
+      if (sh.tagName.toLowerCase() === "rect") return [num(sh, "x"), num(sh, "y"), num(sh, "x") + num(sh, "width"), num(sh, "y") + num(sh, "height")];
+      var p = (sh.getAttribute("points") || "").trim().split(/\s+/).map(function (q) { return q.split(",").map(Number); });
+      var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+      return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+    }
+    function inni(b, x, y, m) { return x >= b[0] - m && x <= b[2] + m && y >= b[1] - m && y <= b[3] + m; }
+    function form(sel, navn, tsel) {   // formen som har teksten navn i seg
+      var t = Array.prototype.filter.call(svg.querySelectorAll(tsel), function (x) { return x.textContent === navn; })[0];
+      if (!t) return null;
+      var x = num(t, "x"), y = num(t, "y") - 4, hit = null;
+      Array.prototype.forEach.call(svg.querySelectorAll(sel), function (sh) { var b = boks(sh); if (!hit && inni(b, x, y, 0)) hit = b; });
+      return hit;
+    }
+    var navnAv = {};
+    (fig.entiteter || []).forEach(function (e) { navnAv[e.id] = e.navn; });
+    var linjer = svg.querySelectorAll("line.er-line");
+    (fig.relasjoner || []).forEach(function (r) {
+      (r.ledd || []).forEach(function (l) {
+        var k = r.id + "|" + l.entitet;
+        if (k in gml && !(l.total && !gml[k])) return;   // ikke ny, og ikke blitt dobbel
+        var rb = form("polygon.er-rel", r.navn, "text.er-rel-t"), eb = form("rect.er-ent", navnAv[l.entitet], "text.er-ent-t");
+        if (!rb || !eb) return;
+        Array.prototype.forEach.call(linjer, function (ln) {
+          var a = [num(ln, "x1"), num(ln, "y1")], b = [num(ln, "x2"), num(ln, "y2")];
+          if ((inni(rb, a[0], a[1], 4) && inni(eb, b[0], b[1], 4)) || (inni(rb, b[0], b[1], 4) && inni(eb, a[0], a[1], 4))) {
+            ln.classList.add("er-ny-linje");
+            ln.style.stroke = "var(--color-primary)"; ln.style.strokeWidth = "2";
+          }
+        });
+      });
+    });
   }
   var TYPER = {
     fig: function (h, d) { h.appendChild(el("div", { "data-fig": d.id })); },
@@ -115,18 +156,29 @@
         initial: [1], customInput: false,
         ekstraTopp: tf ? tf.el : null,
         fullskjerm: d.fullskjerm !== false,
-        generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.tekst, fig: s.fig, ref: s.tekstRef || null, i: i }; }); },
+        generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.eli5 ? { eli5: s.eli5, normal: s.tekst, teknisk: s.tekst } : s.tekst, fig: s.fig, ref: s.tekstRef || null, i: i }; }); },
         render: function (s, ctx) {
           if (tf && !ctx.maaler) tf.vis(s.ref);   // stripa står utenfor scenen og påvirker ikke målingen
           var st = ctx.stage; IN.clear(st);
           /* Teksten står i spillerens bildetekst. Hvert steg tegnes i sin egen størrelse (ramme fra
              siste steg gjorde de første stegene bittesmå), så figuren vokser etter hvert. */
-          st.appendChild(el("p", { class: "small muted", text: s.i > 0 ? "Farget = nytt i dette steget." : "Første steg." }));
+          var harTall = (s.fig.relasjoner || []).some(function (r) { return (r.ledd || []).some(function (l) { return l.kard; }); });
+          st.appendChild(el("p", { class: "small muted", text: (s.i > 0 ? "Farget = nytt i dette steget." : "Første steg.") +
+            (harTall ? " Tallet på en strek teller entiteten streken går til. Dobbel strek = må være med." : "") }));
           var f = el("div", { class: "h25-er sp-fyll" }); st.appendChild(f);
           var svg = IN.vizEr(f, s.fig, { fit: true, fitMin: 0.55 });
+          if (!(svg && svg.nodeType)) svg = f.querySelector("svg");
           if (IN.vizEr.markNy && s.i > 0) trygt("markNy", function () {
             var forrige = IN.vizEr.markNy(IN.vizEr(null, d.steg[s.i - 1].fig), null);
-            IN.vizEr.markNy(svg && svg.nodeType ? svg : f.querySelector("svg"), forrige);
+            IN.vizEr.markNy(svg, forrige);
+            nyeStreker(svg, s.fig, d.steg[s.i - 1].fig);
+          });
+          /* Smal skjerm: figuren ruller sideveis. Rull så det nye i steget er midt i synet. */
+          var rull = svg && svg.parentNode;   // .er-wrap ruller sideveis når figuren ikke får plass
+          if (!ctx.maaler && rull && rull.scrollWidth > rull.clientWidth + 4) trygt("rullNy", function () {
+            var ny = svg.querySelectorAll(".er-ny-t, .er-ny-linje"), x0 = Infinity, x1 = -Infinity, sr = rull.getBoundingClientRect();
+            Array.prototype.forEach.call(ny, function (n) { var b = n.getBoundingClientRect(); x0 = Math.min(x0, b.left); x1 = Math.max(x1, b.right); });
+            if (x0 < Infinity) rull.scrollLeft = Math.max(0, rull.scrollLeft + (x0 + x1) / 2 - sr.left - rull.clientWidth / 2);
           });
         }
       });
@@ -220,6 +272,13 @@
   }
 
   /* ---------- Én fane ---------- */
+  /* Nivåstyrt tekst: har feltet en egen 5-åringsversjon (xxxEli5 / eli5), følger den nivået øverst på siden.
+     Normal og teknisk viser den vanlige teksten. Uten eli5 settes teksten rett inn som før. */
+  function nv(host, html, eli5) {
+    if (eli5 && IN.explain) IN.explain(host, { eli5: eli5, normal: html, teknisk: html });
+    else host.innerHTML = html;
+  }
+
   function seksjon(host, tittel, cls) {
     var s = el("section", { class: "h25-sek " + (cls || "") });
     s.appendChild(el("h3", { html: tittel }));
@@ -240,7 +299,7 @@
     var sOpp = seksjon(host, "Oppgaven", "h25-oppgave");
     sOpp.appendChild(oppgaveNode(nr, o));
 
-    if (x.kort) { var sK = seksjon(host, "Kort fortalt", "h25-kort"); sK.appendChild(el("div", { class: "callout", html: x.kort })); }
+    if (x.kort) { var sK = seksjon(host, "Kort fortalt", "h25-kort"); var kb = el("div", { class: "callout" }); sK.appendChild(kb); nv(kb, x.kort, x.kortEli5); }
 
     if (x.kunnskap && x.kunnskap.length) {
       var sKu = seksjon(host, "Dette må du kunne", "h25-kunnskap");
@@ -276,7 +335,7 @@
       x.losning.forEach(function (s, i) {
         var st = el("div", { class: "h25-ls" });
         st.appendChild(el("h4", { class: "h25-ls-t", html: "Steg " + (i + 1) + ": " + s.tittel }));
-        var b = el("div"); b.innerHTML = s.html; st.appendChild(b);
+        var b = el("div"); st.appendChild(b); nv(b, s.html, s.eli5);
         det.appendChild(st);
       });
       sL.appendChild(det);
@@ -287,7 +346,7 @@
       x.provSelv.forEach(function (d) { demo(sP, d, { nr: nr, o: o }); });
     }
 
-    if (x.lf) { var sLf = seksjon(host, "Det løsningsforslaget ikke sier", "h25-lf"); sLf.appendChild(el("div", { class: "callout info", html: x.lf })); }
+    if (x.lf) { var sLf = seksjon(host, "Det løsningsforslaget ikke sier", "h25-lf"); var lb = el("div", { class: "callout info" }); sLf.appendChild(lb); nv(lb, x.lf, x.lfEli5); }
 
     if (x.feil && x.feil.length) {
       var sF = seksjon(host, "Vanlige feil", "h25-feil");

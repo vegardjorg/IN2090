@@ -2789,6 +2789,10 @@ html.sp-fs-aapen { overflow: hidden; }
   .stepplayer.sp-fs > .sp-explain { max-height: 24vh; }
 }
 @media print { .sp-fs-knapp { display: none; } }
-/* ER-steg: «Farget = nytt»-linja står over figuren, ikke ved siden av (scenen er ellers en flex-rad). */
-.sp-stage:has(> .h25-er) { flex-direction: column; align-items: stretch; }
+/* ER-steg: «Farget = nytt»-linja står over figuren, ikke ved siden av (scenen er ellers en flex-rad).
+   Scenen vokser med figuren (fast 300 px klippet bort nedre halvdel av H2025-figuren); spilleren måler
+   høyeste steg og holder den høyden. Forklaringen har faste linjer: Teksten sier / Det betyr / I figuren. */
+.sp-stage:has(> .h25-er) { flex-direction: column; align-items: stretch; height: auto; min-height: 300px; }
 .sp-stage:has(> .h25-er) > p { margin: 0 0 .3rem; }
+.sp-explain .ers { display: block; margin-top: .3rem; }
+.sp-explain .ers:first-child { margin-top: 0; }
