@@ -2796,3 +2796,15 @@ html.sp-fs-aapen { overflow: hidden; }
 .sp-stage:has(> .h25-er) > p { margin: 0 0 .3rem; }
 .sp-explain .ers { display: block; margin-top: .3rem; }
 .sp-explain .ers:first-child { margin-top: 0; }
+/* ER-steg, fokus: det nye i steget pulserer svakt, gamle deler dempes til 20 %, konteksten (streken og
+   entiteten et nytt attributt henger på) til 50 %. Settes av side-h2025.js (fokus) på svg.er-fokus. */
+svg.er-fokus :is(rect, polygon, ellipse, line, path, polyline, text) { opacity: .2; transition: opacity .35s ease; }
+svg.er-fokus :is(.er-kontekst) { opacity: .5; }
+svg.er-fokus :is(.er-ny, .er-ny-t, .er-ny-linje, .er-ny-del) { opacity: 1; }
+svg.er-fokus :is(.er-ny, .er-ny-linje) { animation: er-puls 1.8s ease-in-out infinite; }
+@keyframes er-puls {
+  0%, 100% { stroke-width: 2px; filter: none; }
+  50% { stroke-width: 3.2px; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-primary) 55%, transparent)); }
+}
+@media (prefers-reduced-motion: reduce) { svg.er-fokus :is(.er-ny, .er-ny-linje) { animation: none; } }
+@media print { svg.er-fokus :is(rect, polygon, ellipse, line, path, polyline, text) { opacity: 1; } }

@@ -107,6 +107,98 @@
   /* ER-steg: markNy farger bare tekst og former. Her farges også relasjonsstreker som er nye eller har blitt
      doble (total deltakelse), så «Farget = nytt» stemmer i deltakelsesstegene. Strekene finnes på geometrien:
      én ende i romben, den andre i entitetens rektangel. */
+  /* Fokusvisning i ER-steg: .er-ny (former), .er-ny-t (tekst) og .er-ny-linje (streker) er det nye i steget.
+     Streker med en ende i en ny form (f.eks. et nytt attributt) og formene i den andre enden (entiteten
+     attributtet hører til) får .er-kontekst: de dempes mindre, så man ser hvor det nye henger fast. */
+  function fokus(svg, fig, forrige) {
+    function num(n, a) { return parseFloat(n.getAttribute(a)) || 0; }
+    /* Tall-og-strek-steg: relasjonen der et ledd har fått tall eller ny strektype er det steget handler om.
+       Romben, entitetene den kobler og strekene mellom dem vises fullt (uten puls); tallene og nye streker pulserer. */
+    var endret = {};
+    if (fig && forrige) {
+      var gml = {};
+      (forrige.relasjoner || []).forEach(function (r) { (r.ledd || []).forEach(function (l) { gml[r.id + "|" + l.entitet] = (l.kard || "") + "/" + !!l.total; }); });
+      (fig.relasjoner || []).forEach(function (r) {
+        var k = r.id + "|";
+        if (!(r.ledd || []).length || !(k + r.ledd[0].entitet in gml)) return;     // ny relasjon: markNy tar den
+        if ((r.ledd || []).some(function (l) { return gml[k + l.entitet] !== (l.kard || "") + "/" + !!l.total; })) endret[r.id] = r;
+      });
+    }
+    var navnAv = {};
+    ((fig && fig.entiteter) || []).forEach(function (e) { navnAv[e.id] = e.navn; });
+    function formMedTekst(sel, tsel, navn) {
+      var t = Array.prototype.filter.call(svg.querySelectorAll(tsel), function (x) { return x.textContent === navn; })[0];
+      if (!t) return [];
+      var x = num(t, "x"), y = num(t, "y") - 4, hit = [t];
+      Array.prototype.forEach.call(svg.querySelectorAll(sel), function (sh) { var b = boks(sh); if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) hit.push(sh); });
+      return hit;
+    }
+    Object.keys(endret).forEach(function (id) {
+      var r = endret[id];
+      var rel = formMedTekst("polygon.er-rel, polygon", "text.er-rel-t", r.navn);
+      rel.forEach(function (n) { n.classList.add("er-ny-del"); });
+      var rb = rel[1] ? boks(rel[1]) : null;
+      (r.ledd || []).forEach(function (l) {
+        var ent = formMedTekst("rect.er-ent, rect", "text.er-ent-t", navnAv[l.entitet]);
+        ent.forEach(function (n) { n.classList.add("er-ny-del"); });
+        var eb = ent[1] ? boks(ent[1]) : null;
+        if (!rb || !eb) return;
+        Array.prototype.forEach.call(svg.querySelectorAll("line.er-line"), function (ln) {
+          var a = [num(ln, "x1"), num(ln, "y1")], b = [num(ln, "x2"), num(ln, "y2")];
+          if ((inni(rb, a[0], a[1]) && inni(eb, b[0], b[1])) || (inni(rb, b[0], b[1]) && inni(eb, a[0], a[1]))) ln.classList.add("er-ny-del");
+        });
+      });
+    });
+    // Tallene ved strekene som er i fokus, hører også med
+    var fokLinjer = Array.prototype.map.call(svg.querySelectorAll("line.er-ny-del, line.er-ny-linje"), function (ln) {
+      return [Math.min(num(ln, "x1"), num(ln, "x2")), Math.min(num(ln, "y1"), num(ln, "y2")), Math.max(num(ln, "x1"), num(ln, "x2")), Math.max(num(ln, "y1"), num(ln, "y2"))];
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll("text.er-kard"), function (t) {
+      var x = num(t, "x"), y = num(t, "y") - 4;
+      if (fokLinjer.some(function (b) { return x >= b[0] - 16 && x <= b[2] + 16 && y >= b[1] - 16 && y <= b[3] + 16; })) t.classList.add("er-ny-del");
+    });
+    if (!svg.querySelector(".er-ny, .er-ny-t, .er-ny-linje, .er-ny-del")) return;
+    function boks(sh) {
+      var t = sh.tagName.toLowerCase();
+      if (t === "rect") return [num(sh, "x"), num(sh, "y"), num(sh, "x") + num(sh, "width"), num(sh, "y") + num(sh, "height")];
+      if (t === "ellipse") return [num(sh, "cx") - num(sh, "rx"), num(sh, "cy") - num(sh, "ry"), num(sh, "cx") + num(sh, "rx"), num(sh, "cy") + num(sh, "ry")];
+      var p = (sh.getAttribute("points") || "").trim().split(/\s+/).map(function (q) { return q.split(",").map(Number); });
+      var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+      return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+    }
+    function inni(b, x, y) { return x >= b[0] - 4 && x <= b[2] + 4 && y >= b[1] - 4 && y <= b[3] + 4; }
+    var alle = Array.prototype.slice.call(svg.querySelectorAll("rect.er-ent, polygon.er-rel, ellipse.er-attr"));
+    var nye = alle.filter(function (sh) { return sh.classList.contains("er-ny"); }).map(boks);
+    var gamle = alle.filter(function (sh) { return !sh.classList.contains("er-ny"); });
+    var tekster = Array.prototype.slice.call(svg.querySelectorAll("text"));
+    Array.prototype.forEach.call(svg.querySelectorAll("line.er-line"), function (ln) {
+      var a = [num(ln, "x1"), num(ln, "y1")], b = [num(ln, "x2"), num(ln, "y2")];
+      var iNy = function (q) { return nye.some(function (bx) { return inni(bx, q[0], q[1]); }); };
+      if (ln.classList.contains("er-ny-linje")) return;
+      if (!(iNy(a) || iNy(b))) return;
+      ln.classList.add("er-kontekst");
+      // formen i den andre enden (og teksten i den) er konteksten
+      [a, b].forEach(function (q) {
+        if (iNy(q)) return;
+        gamle.forEach(function (sh) {
+          var bx = boks(sh);
+          if (!inni(bx, q[0], q[1])) return;
+          sh.classList.add("er-kontekst");
+          tekster.forEach(function (t) { if (inni(bx, num(t, "x"), num(t, "y") - 4)) t.classList.add("er-kontekst"); });
+        });
+      });
+    });
+    // Doble rammer (indre rektangel/rombe), understreker og annet pynt inni en ny form hører til det nye
+    Array.prototype.forEach.call(svg.querySelectorAll("rect, polygon, ellipse, line, path, polyline"), function (n) {
+      if (n.classList.contains("er-ny") || n.classList.contains("er-ny-linje") || n.classList.contains("er-kontekst")) return;
+      if (n.classList.contains("er-line")) return;
+      var bb; try { bb = n.getBBox(); } catch (e) { return; }
+      var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+      if (nye.some(function (bx) { return inni(bx, cx, cy); })) n.classList.add("er-ny-del");
+    });
+    svg.classList.add("er-fokus");
+  }
+
   function nyeStreker(svg, fig, forrige) {
     if (!svg || !fig) return;
     var gml = {};
@@ -181,6 +273,9 @@
             IN.vizEr.markNy(svg, forrige);
             nyeStreker(svg, s.fig, d.steg[s.i - 1].fig);
           });
+          /* Fokus: det nye i steget pulserer svakt, resten dempes til 20 %, så man ser hva steget handler om.
+             Ikke i første steg og ikke i steg merket helhet:true (hele modellen vises da som den er). */
+          if (svg && svg.nodeType && s.i > 0 && !d.steg[s.i].helhet && d.fokus !== false) trygt("fokus", function () { fokus(svg, s.fig, d.steg[s.i - 1].fig); });
           /* Smal skjerm: figuren ruller sideveis. Rull så det nye i steget er midt i synet. */
           var rull = svg && svg.parentNode;   // .er-wrap ruller sideveis når figuren ikke får plass
           if (!ctx.maaler && rull && rull.scrollWidth > rull.clientWidth + 4) trygt("rullNy", function () {
@@ -200,9 +295,12 @@
           tittel: "Oppgaveteksten" + (o ? " (" + o.oppgave_nr.replace("Oppgave ", "H2025 ") + ")" : ""),
           kilde: "Kilde: oppgaveteksten, UiO IN2090 H2025" + (o ? ", " + o.oppgave_nr.toLowerCase() : "") + "." });
       });
-      function linjer(k) { return IN.sql && IN.sql.algo ? IN.sql.algo(k || "").lines.map(function (l) { return l.code.trim(); }) : String(k || "").split("\n"); }
+      function linjer(k) {
+        var a = IN.sql && IN.sql.algo ? IN.sql.algo(k || "").lines.map(function (l) { return l.code; }) : String(k || "").split("\n");
+        return a.map(function (l) { return l.trim().replace(/\s*;$/, ""); });
+      }
       /* Linjenumre (fra 1) som er nye eller endret siden forrige steg. Forrige steg brukes som en pose av linjer,
-         så en linje som bare har flyttet seg eller fått nytt innrykk, regnes ikke som ny. */
+         så en linje som bare har flyttet seg, fått nytt innrykk eller fått ; på slutten, regnes ikke som ny. */
       function nye(i) {
         var s = d.steg[i];
         if (s.ny) return s.ny;
@@ -218,10 +316,10 @@
         generate: function () { return d.steg.map(function (s, i) { return { tag: s.tag || ("Steg " + (i + 1)), text: s.eli5 ? { eli5: s.eli5, normal: s.tekst, teknisk: s.tekst } : s.tekst, ref: s.tekstRef || null, i: i }; }); },
         render: function (s, ctx) {
           if (tf && !ctx.maaler) tf.vis(s.ref);
-          var st = ctx.stage, steg = d.steg[s.i]; IN.clear(st);
-          var boks = el("div", { class: "tsteg" });
+          var steg = d.steg[s.i], st = el("div", { class: "tsteg-hus" }), boks = el("div", { class: "tsteg" });
+          IN.clear(ctx.stage); ctx.stage.appendChild(st);   // legende og kode under hverandre (scenen er ellers en flex-rad)
           if (html) {
-            st.appendChild(el("p", { class: "small muted", text: "Uthevet = nytt i dette steget." }));
+            st.appendChild(el("p", { class: "small muted tsteg-forkl", text: "Uthevet = nytt i dette steget." }));
             boks.innerHTML = steg.html || ""; st.appendChild(boks); return;
           }
           var ny = nye(s.i);
