@@ -7,11 +7,12 @@
   <title>Blokk 1 · ER-modellering · IN2090</title>
   <meta name="description" content="ER-modellering i IN2090: kursets Chen-notasjon, attributter, kardinalitet og deltakelse, svake entiteter, ternære relasjoner, fra kravtekst til diagram, JA/NEI-lesing og EER – med figurer, øving og eksamensoppgavene.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261208o">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261208o">
-  <link rel="stylesheet" href="assets/css/viz.css?v=20261208o">
-<link rel="stylesheet" href="assets/css/dra.css?v=20261208o">
-  <link rel="stylesheet" href="assets/css/blokk-er.css?v=20261208o">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261208p">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261208p">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261208p">
+<link rel="stylesheet" href="assets/css/dra.css?v=20261208p">
+  <link rel="stylesheet" href="assets/css/blokk-er.css?v=20261208p">
+  <link rel="stylesheet" href="assets/css/blyantark.css?v=20261208p">
 </head>
 <body data-page="er">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -29,6 +30,7 @@
       <button data-tab="svake">Svake entiteter</button>
       <button data-tab="ternaere">Ternære</button>
       <button data-tab="tekst-til-diagram">Fra tekst til diagram</button>
+      <button data-tab="blyant">Fra tekst til ER med blyant</button>
       <button data-tab="lese">Lese et diagram</button>
       <button data-tab="eer">EER <span class="nytt-mark">nytt i H2026</span></button>
       <button data-tab="dra">Øv: dra og sorter</button>
@@ -404,6 +406,19 @@
       <div id="quiz-tekst-til-diagram"></div>
     </section>
 
+    <!-- ===================== 6b · MED BLYANT PÅ PAPIR ===================== -->
+    <section data-panel="blyant">
+      <h3>Fra tekst til ER med blyant</h3>
+      <p>På eksamen har du oppgaveteksten på papir og en blyant i hånda. Her ser du hvordan du kan jobbe deg gjennom en hel ER-oppgave på arket, før og mens du tegner. Teksten er H2025 oppgave 1.1 om båthavna, ordrett.</p>
+      <p>Blyanten leser først og ringer inn tingene. Så tar den én del om gangen: streker under nøkler og attributter, ringer inn koblinger og skriver korte notater i margen. Når en setning er tegnet inn i diagrammet, får den en hake. Til slutt ser du at ingenting er glemt. Rekkefølgen er den samme som i <a href="eksamen-h2025.html#fane=o1-1">gjennomgangen av H2025 1.1</a>.</p>
+
+      <h4>Båthavna på papir <span class="tag">eksamensbasert</span></h4>
+      <div id="blyant-h2025"></div>
+
+      <div class="callout snarvei"><span class="lbl">Gjør det selv</span>
+        Bruk gjerne tre farger eller tre strektyper: boks rundt ting, strek under egenskaper og ring rundt koblinger. Skriv «1», «N», «total» eller «partiell» i margen med en gang du ser ordene som avgjør det. Kryss av hver setning når den er tegnet, så ser du lett hva som gjenstår.</div>
+    </section>
+
     <!-- ===================== 7 · LESE ET DIAGRAM ===================== -->
     <section data-panel="lese">
       <h3>Lese et diagram (JA/NEI)</h3>
@@ -508,30 +523,32 @@
 
   <footer class="footer">IN2090-guide · Blokk 1 · ER-modellering · <a href="02-realisering.html">Neste: blokk 2, realisering</a></footer>
 
-  <script src="assets/js/core.js?v=20261208o"></script>
-  <script src="assets/js/helhet.js?v=20261208o"></script>
-  <script src="assets/js/symboler.js?v=20261208o"></script>
-  <script src="assets/js/data-ordliste.js?v=20261208o"></script>
-  <script src="assets/js/begrep-tips.js?v=20261208o"></script>
-  <script src="assets/js/sql-lang.js?v=20261208o"></script>
-  <script src="assets/js/pseudocode.js?v=20261208o"></script>
-  <script src="assets/js/stepplayer.js?v=20261208o"></script>
-  <script src="assets/js/varline.js?v=20261208o"></script>
-  <script src="assets/js/viz-relation.js?v=20261208o"></script>
-  <script src="assets/js/viz-er.js?v=20261208o"></script>
-  <script src="assets/js/fig/01-er.js?v=20261208o"></script>
-  <script src="assets/js/data-er.js?v=20261208o"></script>
-<script src="assets/js/dra.js?v=20261208o"></script>
-<script src="assets/js/data-dra.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/h2019.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/h2020.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/h2023.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/h2024.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/h2025.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/p2020.js?v=20261208o"></script>
-  <script src="assets/js/eksamensbank/p2019.js?v=20261208o"></script>
-  <script src="assets/js/bank.js?v=20261208o"></script>
-  <script src="assets/js/blokkvekt.js?v=20261208o"></script>
+  <script src="assets/js/core.js?v=20261208p"></script>
+  <script src="assets/js/helhet.js?v=20261208p"></script>
+  <script src="assets/js/symboler.js?v=20261208p"></script>
+  <script src="assets/js/data-ordliste.js?v=20261208p"></script>
+  <script src="assets/js/begrep-tips.js?v=20261208p"></script>
+  <script src="assets/js/sql-lang.js?v=20261208p"></script>
+  <script src="assets/js/pseudocode.js?v=20261208p"></script>
+  <script src="assets/js/stepplayer.js?v=20261208p"></script>
+  <script src="assets/js/varline.js?v=20261208p"></script>
+  <script src="assets/js/viz-relation.js?v=20261208p"></script>
+  <script src="assets/js/viz-er.js?v=20261208p"></script>
+  <script src="assets/js/fig/01-er.js?v=20261208p"></script>
+  <script src="assets/js/data-er.js?v=20261208p"></script>
+<script src="assets/js/dra.js?v=20261208p"></script>
+<script src="assets/js/data-dra.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/h2019.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/h2020.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/h2023.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/h2024.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/h2025.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/p2020.js?v=20261208p"></script>
+  <script src="assets/js/eksamensbank/p2019.js?v=20261208p"></script>
+  <script src="assets/js/bank.js?v=20261208p"></script>
+  <script src="assets/js/blokkvekt.js?v=20261208p"></script>
+  <script src="assets/js/blyantark.js?v=20261208p"></script>
+  <script src="assets/js/data-blyant-h2025.js?v=20261208p"></script>
   <script>
   (function () {
     "use strict";
@@ -630,6 +647,9 @@
         }
       });
     });
+
+    /* ---------- Blyantarket: H2025 1.1 på papir ---------- */
+    safe("blyant-h2025", function () { if (IN.blyantArk && IN.BLYANT) IN.blyantArk("#blyant-h2025", IN.BLYANT.h2025er); });
 
     /* ---------- Flervalg per fane ---------- */
     Object.keys(D.quiz).forEach(function (fane) {

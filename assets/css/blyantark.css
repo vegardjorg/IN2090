@@ -1,0 +1,150 @@
+/* ============================================================
+   IN2090 guide · blyantark.css  (motoren: assets/js/blyantark.js)
+   Et A4-ark med svake linjer og rød marg. Blyantstrekene ligger i et SVG-lag over teksten,
+   notatene i et eget lag i margen. Lyst og mørkt tema har hver sine papir- og blyantfarger.
+   ============================================================ */
+.ba-root {
+  --ba-bord: var(--color-surface-container);
+  --ba-papir: #fdfbf4;
+  --ba-linje: rgba(70, 110, 170, .16);
+  --ba-marg: rgba(205, 70, 70, .45);
+  --ba-trykk: #23211d;
+  --ba-blyant: #4a4740;
+  --ba-entitet: #1f5fbf;
+  --ba-attributt: #4a4740;
+  --ba-nokkel: #c2261c;
+  --ba-relasjon: #1d7a33;
+  --ba-kard: #b85c00;
+  --ba-hake: #1d7a33;
+  --ba-skygge: 0 1px 2px rgba(0, 0, 0, .12), 0 6px 18px rgba(0, 0, 0, .10);
+  --ba-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive;
+  --ba-lh: 28px;
+  margin: .4rem 0 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ba-root {
+    --ba-bord: #121417; --ba-papir: #2a2824; --ba-linje: rgba(150, 180, 230, .10); --ba-marg: rgba(240, 120, 120, .35);
+    --ba-trykk: #e6e1d6; --ba-blyant: #cfc9bc; --ba-entitet: #8fb8ff; --ba-attributt: #cfc9bc; --ba-nokkel: #ff8a7a;
+    --ba-relasjon: #7fd890; --ba-kard: #ffb45c; --ba-hake: #7fd890; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 22px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] .ba-root {
+  --ba-bord: #121417; --ba-papir: #2a2824; --ba-linje: rgba(150, 180, 230, .10); --ba-marg: rgba(240, 120, 120, .35);
+  --ba-trykk: #e6e1d6; --ba-blyant: #cfc9bc; --ba-entitet: #8fb8ff; --ba-attributt: #cfc9bc; --ba-nokkel: #ff8a7a;
+  --ba-relasjon: #7fd890; --ba-kard: #ffb45c; --ba-hake: #7fd890; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 22px rgba(0, 0, 0, .45);
+}
+
+.ba-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* Tegnforklaring og «Åpne stort» */
+.ba-verktoy { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: 0 0 .3rem; }
+.ba-forkl { display: flex; flex-wrap: wrap; gap: .2rem .9rem; list-style: none; margin: 0; padding: 0; color: var(--color-on-surface-variant); }
+.ba-forkl li { display: inline-flex; align-items: center; gap: .3rem; margin: 0; }
+.ba-forkl-svg { flex: none; overflow: visible; }
+.ba-stor { margin-left: auto; }
+
+/* Scenen: ark over figur, eller side om side når det er god plass */
+.ba-root .sp-stage.ba-stage { height: auto; display: block; padding: .5rem; overflow: visible; background: var(--ba-bord); }
+.ba-scene { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+.ba-bred .ba-scene { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+.ba-vindu {
+  height: clamp(15rem, 50vh, 27rem); overflow: auto; overscroll-behavior: contain; border-radius: 6px;
+  padding: .55rem .6rem .9rem; background: var(--ba-bord);
+}
+.ba-vindu:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.ba-bred .ba-vindu { height: clamp(20rem, 66vh, 44rem); }
+
+/* Selve arket */
+.ba-side {
+  position: relative; max-width: 46rem; margin: 0 auto; box-sizing: border-box;
+  padding: var(--ba-lh) 7.6rem calc(var(--ba-lh) * 1.5) 3.4rem;
+  background-color: var(--ba-papir);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ba-lh) - 1px), var(--ba-linje) calc(var(--ba-lh) - 1px), var(--ba-linje) var(--ba-lh));
+  background-origin: content-box; background-clip: padding-box;
+  box-shadow: var(--ba-skygge); border-radius: 2px;
+  color: var(--ba-trykk);
+}
+.ba-side::before {   /* rød marglinje */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 2.75rem; width: 1px; background: var(--ba-marg);
+}
+.ba-tekst { font-family: Georgia, "Times New Roman", Times, serif; font-size: 15.5px; line-height: var(--ba-lh); position: relative; z-index: 0; }
+.ba-tekst p { margin: 0 0 var(--ba-lh); max-width: none; }
+.ba-tekst p:last-child { margin-bottom: 0; }
+.ba-kilde { margin: var(--ba-lh) 0 0; font-size: 12px; line-height: 1.4; color: var(--ba-blyant); opacity: .8; font-family: var(--font); }
+.ba-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+.ba-notater { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+/* Blyantstrekene */
+.ba-m { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; opacity: .92; }
+.ba-entitet { stroke: var(--ba-entitet); stroke-width: 1.8; }
+.ba-attributt { stroke: var(--ba-attributt); stroke-width: 1.5; }
+.ba-nokkel { stroke: var(--ba-nokkel); stroke-width: 2.6; }
+.ba-svaknokkel { stroke: var(--ba-nokkel); stroke-width: 2.2; }
+.ba-relasjon { stroke: var(--ba-relasjon); stroke-width: 1.7; }
+.ba-kard { stroke: var(--ba-kard); stroke-width: 1.7; }
+.ba-huske { stroke: var(--ba-blyant); stroke-width: 1.1; opacity: .7; }
+.ba-stryk { stroke: var(--ba-blyant); stroke-width: 1.1; opacity: .38; }
+.ba-hake, .ba-kryss { stroke: var(--ba-hake); stroke-width: 2.4; }
+.ba-m.ba-gml { opacity: .5; }
+.ba-stryk.ba-gml { opacity: .28; }
+.ba-hake.ba-gml { opacity: .75; }
+
+/* Notatene i margen (håndskrift) */
+.ba-notat {
+  position: absolute; font-family: var(--ba-hand); font-size: 13px; line-height: 1.15; font-weight: 600;
+  color: var(--ba-blyant); transform: rotate(-2.5deg); transform-origin: left center; white-space: normal; overflow-wrap: break-word;
+}
+.ba-notat.ba-gml { opacity: .62; }
+.ba-n-entitet, .ba-n-svak { color: var(--ba-entitet); }
+.ba-n-nokkel, .ba-n-svaknokkel { color: var(--ba-nokkel); }
+.ba-n-relasjon { color: var(--ba-relasjon); }
+.ba-n-kard { color: var(--ba-kard); }
+.ba-n-attributt, .ba-n-huske, .ba-n-notat { color: var(--ba-blyant); }
+
+@keyframes ba-tegn { to { stroke-dashoffset: 0; } }
+@keyframes ba-skriv { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ba-m, .ba-notat { animation: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; clip-path: none !important; }
+}
+
+/* Figuren */
+.ba-figkol { min-width: 0; background: var(--color-surface); border-radius: 6px; padding: .3rem .5rem .4rem; }
+.ba-figtit { margin: 0 0 .1rem; color: var(--color-on-surface-variant); font-weight: 600; }
+.ba-tom { margin: .6rem 0; }
+
+/* Smal skjerm: smalere marger og mindre skrift */
+@media (max-width: 620px) {
+  .ba-root { --ba-lh: 25px; }
+  .ba-side { padding: var(--ba-lh) 5.1rem calc(var(--ba-lh) * 1.5) 2.1rem; }
+  .ba-side::before { left: 1.55rem; }
+  .ba-tekst { font-size: 14px; }
+  .ba-notat { font-size: 10.5px; letter-spacing: -.01em; }
+  .ba-vindu { padding: .4rem .3rem .7rem; height: clamp(14rem, 48vh, 24rem); }
+  .ba-root .sp-stage.ba-stage { padding: .3rem; }
+  .ba-stor { margin-left: 0; }
+}
+
+/* Eget vindu (IN.blyantArk.popup) */
+html.ba-modal-aapen { overflow: hidden; }
+.ba-modal {
+  position: fixed; inset: 0; z-index: 130; background: rgba(10, 14, 20, .55);
+  display: flex; align-items: stretch; justify-content: center;
+  padding: max(1.2vh, env(safe-area-inset-top, 0px)) max(1.2vw, env(safe-area-inset-right, 0px)) max(1.2vh, env(safe-area-inset-bottom, 0px)) max(1.2vw, env(safe-area-inset-left, 0px));
+}
+.ba-modal-boks {
+  flex: 1 1 auto; max-width: 1500px; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low); color: var(--color-on-surface);
+  border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); overflow: hidden;
+}
+.ba-modal-hode { display: flex; align-items: center; gap: .6rem; padding: .5rem .8rem; border-bottom: 1px solid var(--color-outline-variant); }
+.ba-modal-tittel { margin: 0; font-size: 1.05rem; flex: 1 1 auto; }
+.ba-modal-kropp { flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; padding: .3rem .9rem .8rem; }
+.ba-pop { margin: 0; }
+.ba-pop .ba-vindu { height: clamp(14rem, 44vh, 30rem); }
+.ba-pop.ba-bred .ba-vindu { height: clamp(20rem, 68vh, 48rem); }
+@media (max-width: 620px) {
+  .ba-modal { padding: 0; }
+  .ba-modal-boks { border-radius: 0; }
+  .ba-modal-kropp { padding: .2rem .4rem .6rem; }
+  .ba-lukk-tx { display: none; }
+}
