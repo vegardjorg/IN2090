@@ -89,6 +89,9 @@
     kort:
       "<p>Du får fire små tabeller (instanser) av R(A, B, C, D) og to regler: A → B og B → C. For hver tabell skal du svare JA eller NEI på om den bryter en av reglene. " +
       "Riktig svar gir 1 poeng, galt svar gir −1, blankt gir 0. Fullt hus er NEI på I og JA på II, III og IV.</p>",
+    kortEli5:
+      "<p>Tenk på reglene som løfter. A → B betyr «samme A gir alltid samme B», og B → C betyr «samme B gir alltid samme C». " +
+      "Du får fire små tabeller og skal si JA eller NEI på om hver av dem bryter et løfte. Riktig gir et poeng, feil tar et poeng, og tomt gir null. Svaret er NEI på I og JA på II, III og IV.</p>",
     kunnskap: [
       {
         tittel: "Hva en FD sier", merke: "kommer ofte",
@@ -140,25 +143,31 @@
     ],
     demoer: [
       { type: "fd", demo: "instans", preset: "H2025 3.1", tittel: "Sjekk FD-ene i hver instans",
-        tekst: "<p>Spilleren tar én instans og én FD om gangen og markerer radparet som bryter. Legg merke til at B → C holder i III, og at NULL i IV regnes som brudd.</p>" },
+        tekst: "<p>Spilleren tar én instans og én FD om gangen og markerer radparet som bryter. Legg merke til at B → C holder i III, og at NULL i IV regnes som brudd.</p>",
+        tekstEli5: "<p>Spilleren ser på én tabell og ett løfte om gangen og lyser opp de to radene som bryter løftet. Se etter at B → C holder i III, og at «vet ikke» (NULL) i IV teller som brudd.</p>" },
       { type: "fig", id: "h25-fd-31-radpar", tittel: "Alle fire instansene på én gang" }
     ],
     losning: [
       { tittel: "Instans I: NEI",
         html: "<p><b>A → B:</b> radene med A = 1 har begge B = x. A = 2 står alene. Holder.</p>" +
           "<p><b>B → C:</b> radene med B = x har begge C = y. B = w står alene. Holder.</p>" +
-          "<p>D er 9 og 8 i de to første radene, men D står ikke i noen FD. Instans I bryter ingenting.</p>" },
+          "<p>D er 9 og 8 i de to første radene, men D står ikke i noen FD. Instans I bryter ingenting.</p>",
+        eli5: "<p>Begge radene med A = 1 har samme B, og begge radene med B = x har samme C. Alle løftene holder. At D er forskjellig, gjør ingenting, for ingen regel handler om D. Svaret er NEI.</p>" },
       { tittel: "Instans II: JA (B → C)",
         html: "<p>Rad 1 og 2 har B = x, men C = y og C = z. Det radparet bryter B → C.</p>" +
-          "<p>A → B holder (begge radene med A = 1 har B = x), men det hjelper ikke: ett brudd er nok.</p>" },
+          "<p>A → B holder (begge radene med A = 1 har B = x), men det hjelper ikke: ett brudd er nok.</p>",
+        eli5: "<p>Rad 1 og 2 har samme B (x), men forskjellig C (y og z). Da er løftet «samme B gir samme C» brutt. Ett brutt løfte er nok, så svaret er JA.</p>" },
       { tittel: "Instans III: JA (A → B)",
         html: "<p>Rad 1 og 2 har A = 1, men B = x og B = w. Det radparet bryter A → B.</p>" +
-          "<p>B → C holder: C er y overalt, også for de to radene med B = w.</p>" },
+          "<p>B → C holder: C er y overalt, også for de to radene med B = w.</p>",
+        eli5: "<p>Rad 1 og 2 har samme A (1), men forskjellig B (x og w). Løftet «samme A gir samme B» er brutt, så svaret er JA, selv om B → C holder.</p>" },
       { tittel: "Instans IV: JA (A → B, med NULL-konvensjonen)",
         html: "<p>Rad 1 og 2 har A = 1, men B = x og B = NULL. Sensor tolker NULL som en ukjent verdi. Vi kan ikke vite at den er x, så A → B regnes som brutt.</p>" +
-          "<p>Skriv gjerne én setning om antakelsen, for eksempel: «Jeg tolker NULL som ukjent, så A = 1 gir ikke en entydig B.» Regelen kommer fra sensorveiledningen, ikke fra lysarkene.</p>" },
+          "<p>Skriv gjerne én setning om antakelsen, for eksempel: «Jeg tolker NULL som ukjent, så A = 1 gir ikke en entydig B.» Regelen kommer fra sensorveiledningen, ikke fra lysarkene.</p>",
+        eli5: "<p>Rad 1 og 2 har A = 1, men den ene har B = x og den andre har NULL, som betyr «vet ikke». Sensor sier at vi da ikke kan stole på løftet, så det teller som brudd, og svaret er JA. Dette er en regel fra akkurat denne eksamenen, så skriv gjerne at du antar det.</p>" },
       { tittel: "Svaret samlet",
-        html: "<p>I: NEI. II: JA. III: JA. IV: JA. Bare instans I bryter ingen av FD-ene.</p>" + fig("h25-fd-31-radpar") }
+        html: "<p>I: NEI. II: JA. III: JA. IV: JA. Bare instans I bryter ingen av FD-ene.</p>" + fig("h25-fd-31-radpar"),
+        eli5: "<p>Bare tabell I holder alle løftene. Svaret er I: NEI, II: JA, III: JA og IV: JA.</p>" }
     ],
     provSelv: [
       { type: "bucket", tittel: "Hva bryter radparet?",
@@ -188,6 +197,9 @@
       "<li><b>NULL:</b> at NULL gir brudd, er en konvensjon for denne eksamenen og står ikke i lysarkene. Vi merker IV slik og anbefaler å skrive antakelsen.</li>" +
       "<li><b>Mer enn LF:</b> vi peker på det konkrete radparet for hvert brudd, viser at B → C holder i III, og forklarer hvorfor ulik D i I ikke betyr noe.</li>" +
       "</ul>",
+    lfEli5:
+      "<p>Sensorveiledningen sier 5 poeng, men oppgavearket sier 4, og 4 er det som stemmer. Når veiledningen sier «bare instans I er riktig», mener den at I er den eneste tabellen som <i>ikke</i> bryter et løfte. " +
+      "At NULL teller som brudd, er en vane fra denne eksamenen og ikke noe fra lysarkene, og vi viser i tillegg nøyaktig hvilke to rader som bryter løftet i hver tabell.</p>",
     feil: [
       "Å svare JA på I fordi D er ulik i radene med A = 1. D er ikke med i noen FD.",
       "Å tro at ulik A med lik B bryter A → B. FD-en sier bare noe om rader med <i>lik</i> A.",
@@ -210,6 +222,9 @@
     kort:
       "<p>a) Finn alle kandidatnøkler (KN) i R(A, B, C, D) med A → B og B → C. b) Finn den høyeste normalformen R er på, og begrunn. " +
       "Fullt hus: {A, D} er eneste KN, med tillukningen som bevis, og R er bare på 1NF fordi A → B er en partiell avhengighet.</p>",
+    kortEli5:
+      "<p>a) En kandidatnøkkel (KN) er det minste settet kolonner som er nok til å finne ut alt annet i en rad. Finn alle slike. " +
+      "b) Gi tabellen en karakter, en normalform, og si hvorfor. Svaret er at {A, D} er eneste KN, og at R bare får 1NF, fordi B henger på A alene, og A er bare en bit av nøkkelen.</p>",
     kunnskap: [
       {
         tittel: "Tillukning X⁺", merke: "kommer ofte",
@@ -271,28 +286,37 @@
     ],
     demoer: [
       { type: "fd", demo: "kn", preset: "H2025 3.2a", tittel: "a) Finn alle KN-er",
-        tekst: "<p>Spilleren deler attributtene i grupper, tester «alltid med» = {A, D} og stopper der, fordi den allerede er SN.</p>" },
+        tekst: "<p>Spilleren deler attributtene i grupper, tester «alltid med» = {A, D} og stopper der, fordi den allerede er SN.</p>",
+        tekstEli5: "<p>Spilleren sorterer kolonnene etter om en regel kan gi deg dem. A og D må være med fra start, og sammen er de nok til å finne alt, så spilleren stopper der.</p>" },
       { type: "fd", demo: "nf", preset: "H2025 3.2b", tittel: "b) Normalform per FD",
-        tekst: "<p>Hver FD går gjennom de tre spørsmålene. A → B ender på 1NF, B → C på 2NF.</p>" },
+        tekst: "<p>Hver FD går gjennom de tre spørsmålene. A → B ender på 1NF, B → C på 2NF.</p>",
+        tekstEli5: "<p>Hver regel svarer på tre ja/nei-spørsmål og får en karakter. A → B får 1NF, og B → C får 2NF.</p>" },
       { type: "fig", id: "h25-fd-32-partiell", tittel: "Hvorfor A → B er et problem" }
     ],
     losning: [
       { tittel: "Grupper attributtene",
         html: "<p>Høyresider: B og C. Venstresider: A og B.</p><ul><li><b>Alltid med:</b> A og D (står aldri til høyre).</li>" +
           "<li><b>Aldri med:</b> C (står bare til høyre).</li><li><b>Mulig med:</b> B (står begge steder).</li></ul>" +
-          "<p>Både A og D må altså være med i hver KN. Det holder ikke å nevne bare D.</p>" },
+          "<p>Både A og D må altså være med i hver KN. Det holder ikke å nevne bare D.</p>",
+        eli5: "<p>Se hvilke kolonner reglene kan gi deg. Ingen regel gir deg A eller D, så dem må du ha med fra start. C får du alltid gratis, så den trengs aldri i en nøkkel, og B kan både gis og gi.</p>" },
       { tittel: "Test {A, D}",
         html: "<p>{A, D}⁺: start {A, D}. A → B gir {A, B, D}. B → C gir {A, B, C, D} = R. Altså er {A, D} en SN.</p>" +
-          "<p>Minimal: A⁺ = {A, B, C} og D⁺ = {D}. Ingen av dem er R.</p>" },
+          "<p>Minimal: A⁺ = {A, B, C} og D⁺ = {D}. Ingen av dem er R.</p>",
+        eli5: "<p>Start med A og D. Fra A får du B, og fra B får du C. Alt du kan finne ut fra {A, D}, kalles {A, D}⁺, og her er det hele R, så {A, D} er nok. " +
+          "A alene gir bare A, B og C, og D alene gir bare D, så ingen av dem klarer seg uten den andre.</p>" },
       { tittel: "a) {A, D} er eneste KN",
         html: "<p>Hver KN må inneholde A og D. {A, D} er selv en KN, så enhver annen SN inneholder {A, D} og er ikke minimal. <b>Svar a): eneste KN er {A, D}.</b></p>" +
-          "<p>Nøkkelattributter: A og D. Ikke-nøkkelattributter: B og C.</p>" },
+          "<p>Nøkkelattributter: A og D. Ikke-nøkkelattributter: B og C.</p>",
+        eli5: "<p>Hver nøkkel må ha både A og D, og {A, D} er allerede nok. Alt større har med kolonner som ikke trengs. Svar a): eneste KN er {A, D}, og A og D kalles nøkkelattributter fordi de er med i en KN.</p>" },
       { tittel: "Sjekk A → B",
-        html: "<p>A⁺ = {A, B, C}, så A er ikke SN: BCNF brytes. B er ikke nøkkelattributt: 3NF brytes. A er en ekte del av KN-en {A, D}: 2NF brytes. A → B gir <b>1NF</b>.</p>" },
+        html: "<p>A⁺ = {A, B, C}, så A er ikke SN: BCNF brytes. B er ikke nøkkelattributt: 3NF brytes. A er en ekte del av KN-en {A, D}: 2NF brytes. A → B gir <b>1NF</b>.</p>",
+        eli5: "<p>A alene finner aldri D, så A er ikke en supernøkkel (SN), altså noe som er nok til å finne alt. B er ikke med i nøkkelen, og A er bare en bit av nøkkelen {A, D}. Det er den verste kombinasjonen, så A → B får 1NF.</p>" },
       { tittel: "Sjekk B → C",
-        html: "<p>B⁺ = {B, C}, så B er ikke SN: BCNF brytes. C er ikke nøkkelattributt: 3NF brytes. B er ikke en del av noen KN, så 2NF holder. B → C gir <b>2NF</b>.</p>" },
+        html: "<p>B⁺ = {B, C}, så B er ikke SN: BCNF brytes. C er ikke nøkkelattributt: 3NF brytes. B er ikke en del av noen KN, så 2NF holder. B → C gir <b>2NF</b>.</p>",
+        eli5: "<p>B gir bare B og C, så B er heller ikke nok til å finne alt, og C er ikke med i nøkkelen. Men B er ingen bit av nøkkelen {A, D}, så regelen slipper unna den verste feilen og får 2NF.</p>" },
       { tittel: "b) R er på 1NF",
-        html: "<p>Den laveste av 1NF og 2NF er 1NF. <b>Svar b): R er bare på 1NF</b>, fordi A → B er en partiell avhengighet: B avhenger av A, som er en ekte del av KN-en {A, D}, og B er ikke et nøkkelattributt.</p>" }
+        html: "<p>Den laveste av 1NF og 2NF er 1NF. <b>Svar b): R er bare på 1NF</b>, fordi A → B er en partiell avhengighet: B avhenger av A, som er en ekte del av KN-en {A, D}, og B er ikke et nøkkelattributt.</p>",
+        eli5: "<p>Tabellen får karakteren til den dårligste regelen, og det er A → B med 1NF. B hører til A alene, men A er bare halve nøkkelen. Svar b): R er bare på 1NF.</p>" }
     ],
     provSelv: [
       { type: "bucket", tittel: "Alltid med, aldri med eller mulig med?",
@@ -345,6 +369,9 @@
       "<li><b>B → C</b> nevnes ikke. Den bryter 3NF (B er ikke SN, C er ikke nøkkelattributt). Det endrer ikke svaret, men prosedyren er å sjekke alle FD-er og ta den laveste.</li>" +
       "<li><b>Notasjon:</b> vi skriver tillukning som X⁺ og bruker KN/SN som i kurset.</li>" +
       "</ul>",
+    lfEli5:
+      "<p>LF sier bare at D aldri kommer fra en regel, men det gjelder A også, og det er derfor begge må være med i nøkkelen. " +
+      "LF sjekker heller ikke B → C. Svaret blir det samme, men du skal alltid se på alle reglene og ta den dårligste karakteren.</p>",
     feil: [
       "Å bare oppgi KN-en uten tillukningen. Vis {A, D}⁺ = R som begrunnelse.",
       "Å glemme A i KN-en og svare {D} eller {B, D}. A står aldri til høyre og må være med.",
@@ -375,6 +402,9 @@
     kort:
       "<p>a) Pek ut én FD som bryter BCNF. b) Bruk den til å dele R i to relasjoner R1 og R2 etter BCNF-algoritmen. c) Si om delingen er tapsfri og hvorfor. " +
       "Fullt hus: A → B (A er ikke SN), R1(A, B, C) og R2(A, D) med A⁺ = {A, B, C} (sensorveiledningen oppgir i stedet R1(A, B), R2(A, C, D)), og tapsfri etter Fagins teorem fordi A bestemmer hele R1.</p>",
+    kortEli5:
+      "<p>BCNF betyr at hver regel starter fra en nøkkel, altså fra noe som er nok til å finne ut alt. a) Finn en regel som ikke gjør det. b) Del tabellen i to etter oppskriften. c) Si om bitene kan settes sammen igjen uten at det dukker opp falske rader. " +
+      "Svaret er A → B, bitene R1(A, B, C) og R2(A, D), og ja, det er tapsfritt fordi A er nok til å finne resten av R1. Sensorveiledningen deler litt annerledes, i R1(A, B) og R2(A, C, D).</p>",
     kunnskap: [
       {
         tittel: "Hva som bryter BCNF", merke: "kommer ofte",
@@ -428,29 +458,39 @@
     ],
     demoer: [
       { type: "fd", demo: "bcnf", preset: "H2025 3.3 (videre til BCNF)", tittel: "Algoritmen hele veien til BCNF",
-        tekst: "<p>Første steg deler på A → B med A⁺ = {A, B, C}: R1(A, B, C) og R2(A, D). Spilleren går videre og deler R1 på B → C. Sluttresultatet er (B, C), (A, B) og (A, D).</p>" },
+        tekst: "<p>Første steg deler på A → B med A⁺ = {A, B, C}: R1(A, B, C) og R2(A, D). Spilleren går videre og deler R1 på B → C. Sluttresultatet er (B, C), (A, B) og (A, D).</p>",
+        tekstEli5: "<p>Først deler spilleren på A → B og får R1(A, B, C) og R2(A, D). Så deler den R1 en gang til på B → C. Til slutt står du igjen med tre små tabeller: (B, C), (A, B) og (A, D).</p>" },
       { type: "fig", id: "h25-fd-33-to-spor", tittel: "Algoritmen mot sensors variant",
-        tekst: "<p>Begge er tapsfrie. Men bare den ene tar med A⁺, og ingen av dem er ferdig på BCNF etter første steg.</p>" },
+        tekst: "<p>Begge er tapsfrie. Men bare den ene tar med A⁺, og ingen av dem er ferdig på BCNF etter første steg.</p>",
+        tekstEli5: "<p>Begge måtene å dele på kan settes sammen igjen uten tap. Bare den ene tar med alt A gir deg, og begge må deles mer før de er ferdige.</p>" },
       { type: "fig", id: "h25-fd-33-tapsfri", tittel: "Tapsfri i praksis: join gir originalen" }
     ],
     losning: [
       { tittel: "a) A → B bryter BCNF",
         html: "<p>KN er {A, D} (fra 3.2). A⁺ = {A, B, C} ≠ R, så A er ikke SN, og A → B bryter BCNF.</p>" +
-          "<p>B → C kunne også vært valgt (B⁺ = {B, C}). Da blir første steg R1(B, C) og R2(A, B, D). Vi følger A → B, som LF og sensorveiledningen gjør.</p>" },
+          "<p>B → C kunne også vært valgt (B⁺ = {B, C}). Da blir første steg R1(B, C) og R2(A, B, D). Vi følger A → B, som LF og sensorveiledningen gjør.</p>",
+        eli5: "<p>Fra A finner du B og C, men aldri D. A er altså ikke nok til å finne alt, så A → B starter ikke fra en nøkkel og bryter BCNF. B → C hadde også gått, men vi bruker A → B, slik LF og sensor gjør.</p>" },
       { tittel: "b) Regn A⁺",
-        html: "<p>Start {A}. A → B gir {A, B}. B → C gir {A, B, C}. Ingen FD gir mer. A⁺ = {A, B, C}.</p>" },
+        html: "<p>Start {A}. A → B gir {A, B}. B → C gir {A, B, C}. Ingen FD gir mer. A⁺ = {A, B, C}.</p>",
+        eli5: "<p>Samle alt A gir deg: A gir B, og B gir C. Mer kommer ikke. Alt du kan finne ut fra A, kalles A⁺, og her er A⁺ = {A, B, C}.</p>" },
       { tittel: "b) Del R",
         html: "<p>S₁ = A⁺ = <b>R1(A, B, C)</b>. S₂ = {A} ∪ (R − A⁺) = {A} ∪ {D} = <b>R2(A, D)</b>.</p>" +
-          "<p>R1 har FD-ene A → B og B → C og KN {A}. R2 har ingen ikke-trivielle FD-er og KN {A, D}.</p>" },
+          "<p>R1 har FD-ene A → B og B → C og KN {A}. R2 har ingen ikke-trivielle FD-er og KN {A, D}.</p>",
+        eli5: "<p>Den ene biten får alt A gir deg: R1(A, B, C). Den andre biten får det som er igjen (D), pluss A som lim: R2(A, D). " +
+          "I R1 gjelder A → B og B → C, og A alene er nøkkelen. I R2 finnes ingen regler, så der trengs både A og D som nøkkel.</p>" },
       { tittel: "Sensors variant: R1(A, B), R2(A, C, D)",
         html: "<p>Sensorveiledningen gir R1(A, B) og R2(A, C, D). Det er varianten der man tar ut bare A og B, ikke hele A⁺. Sensorveiledningen gir denne varianten, LF gir R1(A, B, C), R2(A, D).</p>" +
           "<p>Men R2(A, C, D) er <b>ikke</b> på BCNF: A → C følger av A → B og B → C, og alle tre attributtene er i R2, så A → C gjelder fortsatt der. KN i R2 er {A, D}, og A er ikke SN. Man må altså dele R2 igjen. " +
-          "Med algoritmen er det R1(A, B, C) som må deles videre (B → C). Ingen av variantene er ferdig etter ett steg, men vi følger algoritmen med A⁺, fordi oppgaven sier «standardalgoritmen».</p>" + fig("h25-fd-33-to-spor") },
+          "Med algoritmen er det R1(A, B, C) som må deles videre (B → C). Ingen av variantene er ferdig etter ett steg, men vi følger algoritmen med A⁺, fordi oppgaven sier «standardalgoritmen».</p>" + fig("h25-fd-33-to-spor"),
+        eli5: "<p>Sensor tar bare ut A og B: R1(A, B) og R2(A, C, D). Men i R2 gjelder fortsatt «samme A gir samme C», fordi A gir B og B gir C, og A er ikke nok til å finne D. " +
+          "Så R2 bryter BCNF og må deles igjen. Oppskriften med A⁺ gir R1(A, B, C), som også må deles én gang til, så ingen av måtene er ferdige etter ett steg.</p>" },
       { tittel: "c) Tapsfri etter Fagins teorem",
         html: "<p>Snittet R1 ∩ R2 = {A}. A⁺ = {A, B, C}, så A → BC, og A bestemmer hele R1. Fagins teorem: en deling av R(X, Y, Z) i (X, Y) og (X, Z) er tapsfri hvis X → Y eller X → Z. Her er X = A, Y = BC og Z = D, og A → BC. <b>Dekomposisjonen er tapsfri.</b></p>" +
-          "<p>Det samme argumentet gjelder sensors variant: snittet er A, og A → B bestemmer hele R1(A, B).</p>" },
+          "<p>Det samme argumentet gjelder sensors variant: snittet er A, og A → B bestemmer hele R1(A, B).</p>",
+        eli5: "<p>Limet mellom bitene er A, og A er nok til å finne alt i R1 (B og C). Da kan bitene alltid settes sammen igjen uten falske rader, og det er det Fagins teorem sier. Delingen er tapsfri, og det samme gjelder sensors variant.</p>" },
       { tittel: "Hvor det ender (ikke spurt om)",
-        html: "<p>R1(A, B, C) bryter BCNF med B → C. Neste steg: B⁺ = {B, C} gir (B, C) og (A, B). Sluttresultatet er R ⟶ {(B, C), (A, B), (A, D)}, alle på BCNF. Spilleren over viser stegene.</p>" }
+        html: "<p>R1(A, B, C) bryter BCNF med B → C. Neste steg: B⁺ = {B, C} gir (B, C) og (A, B). Sluttresultatet er R ⟶ {(B, C), (A, B), (A, D)}, alle på BCNF. Spilleren over viser stegene.</p>",
+        eli5: "<p>R1(A, B, C) har fortsatt regelen B → C, og B er ikke nok til å finne A. Del den i (B, C) og (A, B). Da har du tre små tabeller, (B, C), (A, B) og (A, D), og alle er på BCNF.</p>" }
     ],
     provSelv: [
       { type: "bucket", tittel: "BCNF eller ikke?",
@@ -529,6 +569,9 @@
       "<li><b>Tapsfriheten</b> begrunnes med «A er nøkkel i R1». Vi skriver det som Fagins teorem: snittet er {A}, og A bestemmer resten av R1.</li>" +
       "<li><b>FD-bevaring</b> er ikke pensum. Vi nevner den ikke som krav.</li>" +
       "</ul>",
+    lfEli5:
+      "<p>LF og sensor deler på hver sin måte: LF tar med alt A gir deg og får R1(A, B, C) og R2(A, D), mens sensor tar bare A og B og får R1(A, B) og R2(A, C, D). " +
+      "Ingen av dem sier at begge svarene må deles mer, for eksempel at A → C fortsatt gjelder i sensors R2. Vi følger oppskriften med A⁺ og begrunner tapsfriheten med Fagins teorem.</p>",
     feil: [
       "Å ta R1 = (A, B) og tro at R2(A, C, D) er ferdig. A → C gjelder i R2 og bryter BCNF.",
       "Å glemme A i R2 og skrive R2(D) eller R2(C, D). Da er det ingen felles attributter, og joinen blir et kryssprodukt.",
@@ -558,6 +601,9 @@
     kort:
       "<p>Du skal ikke dele R, men finne nye FD-er som gjør at R(A, B, C, D) blir på BCNF når de legges til A → B og B → C. Så skal du vise at det virker. " +
       "Fullt hus: et konkret sett (for eksempel B → AD) og en begrunnelse som viser at alle ikke-trivielle FD-er nå har SN på venstresiden.</p>",
+    kortEli5:
+      "<p>Nå skal du ikke dele tabellen. I stedet skal du finne på nye regler, slik at hver regel starter fra noe som er nok til å finne ut alt (det er BCNF). " +
+      "A → B og B → C skal bli stående. Et godt svar er B → AD: da finner du alt både fra A og fra B, og du viser at det stemmer.</p>",
     kunnskap: [
       {
         tittel: "BCNF: hver venstreside er en SN", merke: "kommer ofte",
@@ -604,23 +650,30 @@
     ],
     demoer: [
       { type: "fd", demo: "nf", preset: "H2025 3.2b", tittel: "Utgangspunktet: to FD-er bryter BCNF",
-        tekst: "<p>Både A → B og B → C har en venstreside som ikke er SN. Begge må fikses, ikke bare den ene.</p>" },
+        tekst: "<p>Både A → B og B → C har en venstreside som ikke er SN. Begge må fikses, ikke bare den ene.</p>",
+        tekstEli5: "<p>Her ser du startpunktet: verken A eller B er nok til å finne alt. Derfor må begge reglene fikses, ikke bare den ene.</p>" },
       { type: "fig", id: "h25-fd-34-tillukning", tittel: "Etter B → AD: alle tillukningene" }
     ],
     losning: [
       { tittel: "Hva som må fikses",
-        html: "<p>I dag er A⁺ = {A, B, C} og B⁺ = {B, C}. Ingen av dem er SN, så både A → B og B → C bryter BCNF. Vi skal beholde dem, så både A og B må bli SN-er.</p>" },
+        html: "<p>I dag er A⁺ = {A, B, C} og B⁺ = {B, C}. Ingen av dem er SN, så både A → B og B → C bryter BCNF. Vi skal beholde dem, så både A og B må bli SN-er.</p>",
+        eli5: "<p>I dag finner du bare A, B og C fra A, og bare B og C fra B. Ingen av dem er nok til å finne alt, så begge reglene bryter BCNF. Reglene skal bli stående, så vi må gjøre både A og B til supernøkler (SN), altså nok til å finne alt.</p>" },
       { tittel: "Forslag: legg til B → AD",
-        html: "<p>Nye FD-er: <b>B → A og B → D</b> (skrevet sammen: B → AD).</p>" },
+        html: "<p>Nye FD-er: <b>B → A og B → D</b> (skrevet sammen: B → AD).</p>",
+        eli5: "<p>Legg til én ny regel: B → AD, altså «samme B gir alltid samme A og samme D».</p>" },
       { tittel: "B og A er nå SN",
         html: "<p>B⁺: start {B}. B → AD gir {A, B, D}. B → C gir {A, B, C, D} = R.</p>" +
-          "<p>A⁺: start {A}. A → B gir {A, B}. B → C gir {A, B, C}. B → AD gir {A, B, C, D} = R.</p>" },
+          "<p>A⁺: start {A}. A → B gir {A, B}. B → C gir {A, B, C}. B → AD gir {A, B, C, D} = R.</p>",
+        eli5: "<p>Fra B får du nå A og D, og så C. Det er alt. Fra A får du B, og fra B får du resten, så både A og B er nå nok til å finne alt.</p>" },
       { tittel: "Alle ikke-trivielle FD-er har SN til venstre",
         html: "<p>Alle mengder som inneholder A eller B, er SN. Mengdene uten A og B er C, D og CD. C⁺ = {C}, D⁺ = {D} og CD⁺ = {C, D}, så de gir bare trivielle FD-er.</p>" +
-          "<p>Altså har hver ikke-triviell FD (A → B, B → C, B → A, B → D og alle som følger av dem) en SN på venstresiden. <b>R er på BCNF.</b> KN-ene er nå {A} og {B}.</p>" + fig("h25-fd-34-tillukning") },
+          "<p>Altså har hver ikke-triviell FD (A → B, B → C, B → A, B → D og alle som følger av dem) en SN på venstresiden. <b>R er på BCNF.</b> KN-ene er nå {A} og {B}.</p>" + fig("h25-fd-34-tillukning"),
+        eli5: "<p>Alt som inneholder A eller B, er nå nok til å finne alt. C, D og CD gir ingenting nytt, bare seg selv, og «kjenner du C, vet du C» bryter aldri noe. " +
+          "Altså starter hver ekte regel fra noe som er nok: R er på BCNF, og nøklene (KN) er nå {A} og {B}.</p>" },
       { tittel: "Hvorfor ikke bare A → D?",
         html: "<p>Med bare A → D blir A⁺ = R, men B⁺ = {B, C}. B → C bryter da fortsatt BCNF, og R er bare på 2NF. Det er den vanligste halve løsningen.</p>" +
-          "<p>LF sitt forslag, B → A og A → D, virker også: B⁺ = {B, A, C, D} og A⁺ = {A, B, C, D}. LF skriver tillukningene som «A∗» og «B∗». Det er en trykkfeil for A⁺ og B⁺.</p>" }
+          "<p>LF sitt forslag, B → A og A → D, virker også: B⁺ = {B, A, C, D} og A⁺ = {A, B, C, D}. LF skriver tillukningene som «A∗» og «B∗». Det er en trykkfeil for A⁺ og B⁺.</p>",
+        eli5: "<p>Med bare A → D blir A nok til alt, men B gir fortsatt bare B og C. Da bryter B → C fortsatt, og R får bare 2NF. LF sitt forslag, B → A og A → D, virker også, og «A∗» i LF er en trykkfeil for A⁺.</p>" }
     ],
     provSelv: [
       { type: "html", tittel: "Lekeplass: legg til FD-er og se normalformen", html: lekHtml(),
@@ -651,6 +704,9 @@
       "<li><b>Begrunnelsen sensor krever</b> er at <i>alle</i> ikke-trivielle FD-er har SN til venstre. LF viser bare A⁺ og B⁺. Vi viser i tillegg at C, D og CD bare bestemmer seg selv, så ingen andre FD-er kan bryte.</li>" +
       "<li><b>Den halve løsningen</b> A → D nevnes ikke. Den gir bare 2NF, fordi B → C fortsatt bryter.</li>" +
       "</ul>",
+    lfEli5:
+      "<p>LF skriver «A∗» og «B∗», men det skal være A⁺ og B⁺. LF bruker to nye regler, mens én (B → AD) holder. " +
+      "LF viser bare at A og B blir nok til å finne alt, mens vi også viser at C og D ikke kan lage trøbbel, og at A → D alene bare gir 2NF.</p>",
     feil: [
       "Å legge til bare A → D. A blir SN, men B → C bryter fortsatt BCNF.",
       "Å legge til B → A og tro at det holder. D kommer da aldri med i noen tillukning, og R er bare 1NF.",
