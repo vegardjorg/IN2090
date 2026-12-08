@@ -131,7 +131,7 @@
         // Mobil: figuren krymper alltid til kortbredden (ingen sideveis rulling som forstyrrer sveipet),
         // og tettere rutenett på smal skjerm gir større tekst.
         var smal = window.matchMedia && window.matchMedia("(max-width: 619.98px)").matches;
-        if (typeof IN.vizEr === "function") { try { IN.vizEr(fh, s.er, { fit: true, fitMin: 0, cell: smal ? [180, 160] : null, title: "ER-figur på puggekortet" }); } catch (e) { if (window.console) console.error(e); } }
+        if (typeof IN.vizEr === "function") { try { IN.vizEr(fh, s.er, { tips: false, fit: true, fitMin: 0, cell: smal ? [180, 160] : null, title: "ER-figur på puggekortet" }); } catch (e) { if (window.console) console.error(e); } }
       }
       if (s.pre) n.appendChild(el("pre", { class: "pg-pre", text: s.pre }));
       if (s.etter) n.appendChild(el("div", { class: "pg-tekst pg-etter", html: s.etter }));

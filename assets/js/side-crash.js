@@ -74,7 +74,7 @@
       f.appendChild(h);
       f.appendChild(el("figcaption", { class: "small muted", text: "ER-diagrammet fra eksamensarket, tegnet på nytt." }));
       wrap.appendChild(f);
-      if (typeof IN.vizEr === "function") { try { IN.vizEr(h, fig); } catch (e2) { if (window.console) console.error(e2); } }
+      if (typeof IN.vizEr === "function") { try { IN.vizEr(h, fig, { tips: false }); } catch (e2) { if (window.console) console.error(e2); } }
     }
     if (o.del1 && IN.del1) {
       var d = el("div", { class: "bank-del1" });

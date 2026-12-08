@@ -70,7 +70,7 @@
       var h = IN.el("div");
       d.appendChild(h);
       node.appendChild(d);
-      try { IN.vizEr(h, IN.dataReal.fig.festival, { title: "Festivalen" }); } catch (e) { node.removeChild(d); }
+      try { IN.vizEr(h, IN.dataReal.fig.festival, { title: "Festivalen", tips: false }); } catch (e) { node.removeChild(d); }
     },
     zones: [
       { id: "plateselskap", label: "Plateselskap" },

@@ -254,7 +254,7 @@
       fig.appendChild(fh);
       if (o.figur.cap || o.figur.er.merknad) fig.appendChild(el("figcaption", { html: (o.figur.cap ? o.figur.cap + " " : "") + (o.figur.er.merknad || "") }));
       node.appendChild(fig);
-      try { IN.vizEr(fh, o.figur.er, { fit: true, title: "ER-diagram til oppgave " + o.nr }); } catch (e) { if (window.console) console.error(e); }
+      try { IN.vizEr(fh, o.figur.er, { tips: false, fit: true, title: "ER-diagram til oppgave " + o.nr }); } catch (e) { if (window.console) console.error(e); }
     }
     var svar = el("div", { class: "mock-svarfelt" });
     node.appendChild(svar);

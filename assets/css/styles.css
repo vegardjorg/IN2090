@@ -2808,3 +2808,10 @@ svg.er-fokus :is(.er-ny, .er-ny-linje) { animation: er-puls 1.8s ease-in-out inf
 }
 @media (prefers-reduced-motion: reduce) { svg.er-fokus :is(.er-ny, .er-ny-linje) { animation: none; } }
 @media print { svg.er-fokus :is(rect, polygon, ellipse, line, path, polyline, text) { opacity: 1; } }
+/* ER-forklaringer (viz-er.js, opts.tips): usynlig treff-lag over formene, strekene og tallene */
+.er-hits .er-hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: help; outline: none; }
+.er-hits line.er-hit { stroke-width: 12; pointer-events: stroke; }
+.er-hits .er-hit:focus-visible { stroke: var(--color-primary); stroke-width: 2; stroke-dasharray: 4 3; }
+.er-hits line.er-hit:focus-visible { stroke-width: 4; stroke-opacity: .5; }
+.er-hits .er-hit:hover { fill: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.er-hits line.er-hit:hover { stroke: color-mix(in srgb, var(--color-primary) 22%, transparent); fill: none; }

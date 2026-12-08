@@ -191,7 +191,7 @@
     // Doble rammer (indre rektangel/rombe), understreker og annet pynt inni en ny form hører til det nye
     Array.prototype.forEach.call(svg.querySelectorAll("rect, polygon, ellipse, line, path, polyline"), function (n) {
       if (n.classList.contains("er-ny") || n.classList.contains("er-ny-linje") || n.classList.contains("er-kontekst")) return;
-      if (n.classList.contains("er-line")) return;
+      if (n.classList.contains("er-line") || n.classList.contains("er-hit")) return;
       var bb; try { bb = n.getBBox(); } catch (e) { return; }
       var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
       if (nye.some(function (bx) { return inni(bx, cx, cy); })) n.classList.add("er-ny-del");

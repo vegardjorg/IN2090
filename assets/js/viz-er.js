@@ -32,9 +32,54 @@
   }
   function textW(t, size) { return String(t).length * (size || 13) * 0.6; }
 
+  /* ---- Forklaringstekstene (enkle, kursets ord: plan/vranglaere.md) ---- */
+  function navn(fig, id) { var e = (fig.entiteter || []).filter(function (x) { return x.id === id; })[0]; return e ? e.navn : id; }
+  function liste(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " og " + a[a.length - 1]; }
+  var FIG = null;   // figuren som tegnes nå (tekstene slår opp entitetsnavn)
+  function entTip(d) {
+    if (d.svak) return "Svak entitet: " + d.navn + ". Har ingen nøkkel alene. Den identifiseres sammen med nøkkelen til en annen entitet (den identifiserende entiteten). Tegnes som dobbelt rektangel.";
+    return "Entitet: " + d.navn + ". En type ting vi lagrer data om. Hver forekomst får sine egne verdier for attributtene. Tegnes som rektangel.";
+  }
+  function relTip(d) {
+    var ents = (d.ledd || []).map(function (l) { return navn(FIG, l.entitet); });
+    if (d.identifiserende) return "Identifiserende relasjon: " + d.navn + ". Kobler den svake entiteten til den identifiserende entiteten (" + liste(ents) + "), og gir den svake entiteten resten av nøkkelen. Tegnes som dobbel rombe.";
+    var t = "Relasjon: " + d.navn + ". Kobler " + liste(ents) + ".";
+    if (ents.length > 2) t += " Den har tre ledd, så den er en ternær relasjon.";
+    if (ents.length === 2 && ents[0] === ents[1]) t += " Samme entitet i begge ender, med en rolle på hver strek.";
+    return t + " Tegnes som rombe." + ((d.attr || []).length ? " Attributtene på romben beskriver selve koblingen." : "");
+  }
+  function attrTip(a, eier, helhet) {
+    var t;
+    if (a.nokkel) t = "Nøkkelattributt: " + a.navn + ". Understreket: verdien er unik, så den skiller forekomstene av " + eier + " fra hverandre.";
+    else if (a.delvisNokkel) t = "Svak nøkkel: " + a.navn + ". Stiplet understrek: unik bare sammen med nøkkelen til den identifiserende entiteten.";
+    else if (a.flerverdi) t = "Flerverdiattributt: " + a.navn + ". Dobbel oval: hver forekomst av " + eier + " kan ha flere verdier.";
+    else if (a.avledet) t = "Avledet attributt: " + a.navn + ". Stiplet oval: kan regnes ut fra andre data, så det lagres ikke nødvendigvis.";
+    else if (a.deler && a.deler.length) t = "Sammensatt attributt: " + a.navn + ". Består av delene " + liste(a.deler.map(function (x) { return x.navn; })) + ".";
+    else t = "Attributt: " + a.navn + ". En egenskap ved " + eier + ".";
+    if (helhet) t += " Del av det sammensatte attributtet " + helhet + ".";
+    else if (!a.nokkel && !a.delvisNokkel) t += " Oval koblet til " + eier + ".";
+    return t;
+  }
+  function leddTip(r, l) {
+    var E = navn(FIG, l.entitet), andre = (r.ledd || []).filter(function (x) { return x !== l; }).map(function (x) { return navn(FIG, x.entitet); });
+    var t = "";
+    if (l.kard) {
+      var fra = andre.length > 1 ? "hver kombinasjon av " + liste(andre) : "hver forekomst av " + (andre[0] || E);
+      t = l.kard === "1"
+        ? l.kard + " ved " + E + ": " + fra + " er knyttet til høyst 1 " + E + " gjennom " + r.navn + ". "
+        : l.kard + " ved " + E + ": " + fra + " kan være knyttet til mange " + E + " gjennom " + r.navn + ". ";
+    }
+    t += l.total
+      ? "Dobbel strek: total deltakelse. Alle forekomster av " + E + " må være med i " + r.navn + "."
+      : "Enkel strek: partiell deltakelse. En forekomst av " + E + " trenger ikke være med i " + r.navn + ".";
+    if (l.rolle) t += " Rollen «" + l.rolle + "» sier hva " + E + " er i koblingen.";
+    return t;
+  }
+
   IN.vizEr = function (host, fig, opts) {
     if (typeof host === "string") host = IN.qs(host);
     opts = opts || {};
+    FIG = fig;
     var cw = (opts.cell || [230, 160])[0], ch = (opts.cell || [230, 160])[1];
     var svg = s("svg", { class: "er-svg", role: "img", "aria-label": opts.title || "ER-diagram" });
     var gLines = s("g", { class: "er-lines" }), gShapes = s("g"), gLabels = s("g");
@@ -42,6 +87,10 @@
     var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     function grow(x0, y0, x1, y1) { box.x0 = Math.min(box.x0, x0); box.y0 = Math.min(box.y0, y0); box.x1 = Math.max(box.x1, x1); box.y1 = Math.max(box.y1, y1); }
 
+    /* Forklaringer (opts.tips !== false): et usynlig lag øverst med data-tip per form og strek,
+       vist av IN.tips (hover, fokus, trykk på mobil). Slås av der figuren er en oppgave (puggekort, mock, bank). */
+    var TIPS = opts.tips !== false && !!host, gHit = s("g", { class: "er-hits" }), hits = [];
+    function hit(n, tip, fok) { if (!TIPS) return; n.setAttribute("class", "er-hit"); n.setAttribute("data-tip", tip); if (!fok) n.setAttribute("tabindex", "-1"); hits.push(n); }
     var nodes = {};
     function center(pos) { return [pos[0] * cw + cw / 2, pos[1] * ch + ch / 2]; }
     (fig.entiteter || []).forEach(function (e) {
@@ -87,12 +136,17 @@
           side = off > 0 ? 1 : -1;
         }
         var pq = line(source, target, "er-line", !!l.total);
+        if (TIPS) {
+          var tip = leddTip(r, l);
+          hit(s("line", { x1: pq[0][0], y1: pq[0][1], x2: pq[1][0], y2: pq[1][1] }), tip);
+        }
         rn.dirs.push(ang(rn, target)); en.dirs.push(ang(en, rn));
         var p = pq[0], q = pq[1], dx2 = q[0] - p[0], dy2 = q[1] - p[1], L2 = Math.sqrt(dx2 * dx2 + dy2 * dy2) || 1;
         var nx = -dy2 / L2 * side, ny = dx2 / L2 * side;
         if (l.kard) {
           var t = Math.min(22, L2 * 0.35), kx = p[0] + dx2 / L2 * t + nx * 10, ky = p[1] + dy2 / L2 * t + ny * 10;
           gLabels.appendChild(s("text", { x: kx, y: ky + 4, class: "er-kard", "text-anchor": "middle" }, l.kard));
+          if (TIPS) hit(s("circle", { cx: kx, cy: ky, r: 10 }), leddTip(r, l));
         }
         if (l.rolle) {
           var mx = (p[0] + q[0]) / 2 - nx * 11, my = (p[1] + q[1]) / 2 - ny * 11;
@@ -142,7 +196,7 @@
     }
     function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
-    function drawAttr(a, x, y, parent) {
+    function drawAttr(a, x, y, parent, eier, helhet) {
       var w = Math.max(54, textW(a.navn, 12) + 22), h = 28;
       var an = { kind: "a", x: x, y: y, w: w, h: h };
       line(parent, an, "er-line", false);
@@ -156,6 +210,7 @@
         gLabels.appendChild(s("line", { x1: x - tw / 2, y1: y + 7, x2: x + tw / 2, y2: y + 7, class: "er-pkey-u" }));
       }
       grow(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+      if (TIPS) hit(s("ellipse", { cx: x, cy: y, rx: w / 2, ry: h / 2 }), attrTip(a, eier, helhet));
       return an;
     }
     function placeAttrs(n, attrs) {
@@ -168,7 +223,7 @@
         // Annenhver attributt litt lenger ut når det er mange
         if (attrs.length > 5 && idx % 2) { rx += 26; ry += 18; }
         var x = n.x + Math.cos(th) * rx, y = n.y + Math.sin(th) * ry;
-        var an = drawAttr(a, x, y, n);
+        var an = drawAttr(a, x, y, n, n.d.navn);
         if (a.deler && a.deler.length) {
           // Delene på en rad på tvers av retningen ut fra forelderen. Avstanden velges etter ovalenes
           // bredde (vannrett) og høyde (loddrett), så de ikke dekker hverandre uansett retning.
@@ -181,7 +236,7 @@
                              Math.abs(py) > 1e-3 ? (H + 10) / Math.abs(py) : Infinity);
           a.deler.forEach(function (sub, si) {
             var o = (si - (k - 1) / 2) * gap, back = Math.abs(si - (k - 1) / 2) * 6;
-            drawAttr(sub, x + ux * (dist - back) + px * o, y + uy * (dist - back) + py * o, an);
+            drawAttr(sub, x + ux * (dist - back) + px * o, y + uy * (dist - back) + py * o, an, n.d.navn, a.navn);
           });
         }
       });
@@ -194,16 +249,25 @@
         gShapes.appendChild(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, class: "er-ent" }));
         if (d.svak) gShapes.appendChild(s("rect", { x: n.x - n.w / 2 + 4, y: n.y - n.h / 2 + 4, width: n.w - 8, height: n.h - 8, class: "er-ent er-inner" }));
         gLabels.appendChild(s("text", { x: n.x, y: n.y + 5, class: "er-ent-t", "text-anchor": "middle" }, d.navn));
+        if (TIPS) hit(s("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h }), entTip(d), true);
       } else {
         var pts = function (k) { return [[n.x, n.y - n.h / 2 + k], [n.x + n.w / 2 - k * 1.8, n.y], [n.x, n.y + n.h / 2 - k], [n.x - n.w / 2 + k * 1.8, n.y]].map(function (p) { return p.join(","); }).join(" "); };
         gShapes.appendChild(s("polygon", { points: pts(0), class: "er-rel" }));
         if (d.identifiserende) gShapes.appendChild(s("polygon", { points: pts(5), class: "er-rel er-inner" }));
         gLabels.appendChild(s("text", { x: n.x, y: n.y + 4, class: "er-rel-t", "text-anchor": "middle" }, d.navn));
+        if (TIPS) hit(s("polygon", { points: pts(0) }), relTip(d), true);
       }
       grow(n.x - n.w / 2, n.y - n.h / 2, n.x + n.w / 2, n.y + n.h / 2);
     });
     Object.keys(nodes).forEach(function (id) { placeAttrs(nodes[id], nodes[id].d.attr); });
 
+    if (TIPS && hits.length) {
+      // Former under, streker og tall over, så de smale strekene kan treffes også der de møter en form
+      hits.sort(function (a, b) { var r = function (n) { return n.tagName === "line" ? 1 : n.tagName === "circle" ? 2 : 0; }; return r(a) - r(b); });
+      hits.forEach(function (n) { gHit.appendChild(n); });
+      svg.appendChild(gHit);
+      if (IN.tips) IN.tips(svg);
+    }
     if (!isFinite(box.x0)) { box = { x0: 0, y0: 0, x1: 100, y1: 40 }; }
     var pad = 12, vb = [box.x0 - pad, box.y0 - pad, box.x1 - box.x0 + pad * 2, box.y1 - box.y0 + pad * 2].map(function (v) { return Math.round(v); });
     svg._bounds = vb;
