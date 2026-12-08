@@ -46,3 +46,4 @@ node_modules/
 /assets/**/*_files/
 # Unntak: eierens egne eksamensnotater (ikke UiO-materiale), lenket fra forsiden
 !/assets/eksamensnotater.pdf
+!/assets/h2025-losning-og-ra.pdf
