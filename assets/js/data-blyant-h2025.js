@@ -247,6 +247,7 @@
     tittel: "H2025 oppgave 1.1",
     popupTittel: "Fra tekst til ER med blyant: H2025 oppgave 1.1",
     tekst: bankTekst(),
+    hode: { tittel: "Eksamen IN2090 Høsten 2025", del: "1 ER-modellering, relasjonsmodellen og relasjonsalgebra (30)", oppgave: "1.1 ER-modell (18)" },
     kilde: "Kilde: oppgaveteksten, UiO IN2090 H2025, oppgave 1.1 (ordrett). Skrivefeilen «arbdisordre» står i originalen.",
     figTittel: "ER-diagrammet for båthavna",
     steg: STEG

@@ -1,6 +1,6 @@
 /* ============================================================
    IN2090 guide · blyantark.js
-   «Blyantarket»: et A4-ark med hele oppgaveteksten, der en blyant jobber seg gjennom teksten steg for steg.
+   «Blyantarket»: et hvitt eksamensark med hele oppgaveteksten (satt som i eksamens-PDF-en), der en blyant jobber seg gjennom teksten steg for steg.
    Den ringer inn ting, streker under ord, skriver korte notater i margen og haker av det som er tegnet.
    Ved siden av (eller under) vokser ER-diagrammet i takt med arket (IN.vizEr). Stegene spilles med IN.stepPlayer.
 
@@ -17,6 +17,8 @@
      tittel?    overskrift i vinduet og navnet på arket (standard «Oppgaveteksten»)
      tekst      html (<p>…</p>, f.eks. fra eksamensbanken) eller ren tekst (blank linje = nytt avsnitt)
      kilde      kildelinje nederst på arket (eksamenstekst kan stå ordrett med kilde)
+    hode?      { tittel?, del?, oppgave? }: tittel øverst (som eksamenssettets tittel), delens og oppgavens overskrift,
+               satt som i eksamens-PDF-en. Står utenfor teksten blyanten søker i, så ref-ene påvirkes ikke.
      steg: [{
        id?      kort navn (startSteg kan være id eller indeks)
        tag      overskrift i forklaringen
@@ -222,7 +224,13 @@
     var defs = s("defs", {}); defs.appendChild(filt); svg.appendChild(defs);
     var lag = s("g", { filter: "url(#" + uid + "-grafitt)" }); svg.appendChild(lag);
     var notater = el("div", { class: "ba-notater", "aria-hidden": "true" });
-    var side = el("div", { class: "ba-side" }, [tekstEl, svg, notater,
+    var hd = data.hode || {};
+    var hode = (hd.tittel || hd.del || hd.oppgave) ? el("div", { class: "ba-hode" }, [
+      hd.tittel ? el("p", { class: "ba-h-tittel", text: hd.tittel }) : null,
+      hd.del ? el("p", { class: "ba-h-del", text: hd.del }) : null,
+      hd.oppgave ? el("p", { class: "ba-h-oppg", text: hd.oppgave }) : null
+    ]) : null;
+    var side = el("div", { class: "ba-side", lang: "nb" }, [hode, tekstEl, svg, notater,
       data.kilde ? el("p", { class: "ba-kilde", text: data.kilde }) : null]);
     var vindu = el("div", { class: "ba-vindu", tabindex: "0", role: "region", "aria-label": (data.tittel || "Oppgaveteksten") + " på arket" }, [side]);
     var figur = el("div", { class: "ba-fig" });

@@ -1,14 +1,16 @@
 /* ============================================================
    IN2090 guide · blyantark.css  (motoren: assets/js/blyantark.js)
-   Et A4-ark med svake linjer og rød marg. Blyantstrekene ligger i et SVG-lag over teksten,
-   notatene i et eget lag i margen. Lyst og mørkt tema har hver sine papir- og blyantfarger.
+   Arket ser ut som eksamens-PDF-en (LaTeX via pandoc, US Letter 612 × 792 pt): hvitt papir, serif-skrift
+   (Latin Modern / Computer Modern når den finnes, ellers Times), blokkjustert tekst med luft mellom avsnittene og
+   fete, nummererte overskrifter. Ingen logoer. Margene er litt skjeve: smal venstremarg til hakene, bred høyremarg
+   til blyantnotatene, slik en student skriver i margen. Mål i andeler av arkbredden (--ba-w), så arket skalerer
+   som en side. Blyantstrekene ligger i et SVG-lag over teksten, notatene i et eget lag i margen.
+   Arket er hvitt papir også i mørkt tema (som en utskrift); bare bordet rundt blir mørkt.
    ============================================================ */
 .ba-root {
   --ba-bord: var(--color-surface-container);
-  --ba-papir: #fdfbf4;
-  --ba-linje: rgba(70, 110, 170, .16);
-  --ba-marg: rgba(205, 70, 70, .45);
-  --ba-trykk: #23211d;
+  --ba-papir: #ffffff;
+  --ba-trykk: #111111;
   --ba-blyant: #4a4740;
   --ba-entitet: #1f5fbf;
   --ba-attributt: #4a4740;
@@ -16,23 +18,15 @@
   --ba-relasjon: #1d7a33;
   --ba-kard: #b85c00;
   --ba-hake: #1d7a33;
-  --ba-skygge: 0 1px 2px rgba(0, 0, 0, .12), 0 6px 18px rgba(0, 0, 0, .10);
+  --ba-skygge: 0 0 0 1px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .10);
   --ba-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive;
-  --ba-lh: 28px;
+  --ba-latex: "Latin Modern Roman", "LM Roman 10", "CMU Serif", "Computer Modern Serif", "Computer Modern", "Times New Roman", Times, "Liberation Serif", serif;
   margin: .4rem 0 1rem;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ba-root {
-    --ba-bord: #121417; --ba-papir: #2a2824; --ba-linje: rgba(150, 180, 230, .10); --ba-marg: rgba(240, 120, 120, .35);
-    --ba-trykk: #e6e1d6; --ba-blyant: #cfc9bc; --ba-entitet: #8fb8ff; --ba-attributt: #cfc9bc; --ba-nokkel: #ff8a7a;
-    --ba-relasjon: #7fd890; --ba-kard: #ffb45c; --ba-hake: #7fd890; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 22px rgba(0, 0, 0, .45);
-  }
+  :root:not([data-theme="light"]) .ba-root { --ba-bord: #121417; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .55); }
 }
-:root[data-theme="dark"] .ba-root {
-  --ba-bord: #121417; --ba-papir: #2a2824; --ba-linje: rgba(150, 180, 230, .10); --ba-marg: rgba(240, 120, 120, .35);
-  --ba-trykk: #e6e1d6; --ba-blyant: #cfc9bc; --ba-entitet: #8fb8ff; --ba-attributt: #cfc9bc; --ba-nokkel: #ff8a7a;
-  --ba-relasjon: #7fd890; --ba-kard: #ffb45c; --ba-hake: #7fd890; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 22px rgba(0, 0, 0, .45);
-}
+:root[data-theme="dark"] .ba-root { --ba-bord: #121417; --ba-skygge: 0 1px 2px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .55); }
 
 .ba-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
@@ -54,23 +48,34 @@
 .ba-vindu:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .ba-bred .ba-vindu { height: clamp(20rem, 66vh, 44rem); }
 
-/* Selve arket */
+/* Selve arket: en hvit side med samme form som eksamens-PDF-en (612 × 792). Teksten får plass på én side;
+   blir den lengre (smal skjerm), vokser arket nedover. */
+.ba-vindu { container-type: inline-size; }
 .ba-side {
-  position: relative; max-width: 46rem; margin: 0 auto; box-sizing: border-box;
-  padding: var(--ba-lh) 7.6rem calc(var(--ba-lh) * 1.5) 3.4rem;
-  background-color: var(--ba-papir);
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ba-lh) - 1px), var(--ba-linje) calc(var(--ba-lh) - 1px), var(--ba-linje) var(--ba-lh));
-  background-origin: content-box; background-clip: padding-box;
-  box-shadow: var(--ba-skygge); border-radius: 2px;
+  --ba-w: min(100cqw, 46rem);
+  position: relative; width: min(100%, 46rem); margin: 0 auto; box-sizing: border-box;
+  aspect-ratio: 612 / 792;
+  padding: calc(var(--ba-w) * .065) max(5.2rem, calc(var(--ba-w) * .2)) calc(var(--ba-w) * .035 + 3.3rem) max(2.2rem, calc(var(--ba-w) * .14));
+  background: var(--ba-papir);
+  box-shadow: var(--ba-skygge); border-radius: 1px;
   color: var(--ba-trykk);
+  font-family: var(--ba-latex); font-size: clamp(13px, calc(var(--ba-w) * .0184), 14px);
 }
-.ba-side::before {   /* rød marglinje */
-  content: ""; position: absolute; top: 0; bottom: 0; left: 2.75rem; width: 1px; background: var(--ba-marg);
-}
-.ba-tekst { font-family: Georgia, "Times New Roman", Times, serif; font-size: 15.5px; line-height: var(--ba-lh); position: relative; z-index: 0; }
-.ba-tekst p { margin: 0 0 var(--ba-lh); max-width: none; }
+/* Overskriftene som i PDF-en: tittel sentrert og normal vekt, del og oppgave fete med nummer */
+.ba-hode { margin: 0 0 .4em; }
+.ba-hode p { margin: 0; max-width: none; color: var(--ba-trykk); }
+.ba-h-tittel { font-size: 1.55em; line-height: 1.2; text-align: center; margin: 0 0 .85em !important; }
+.ba-h-del { font-size: 1.3em; font-weight: 700; line-height: 1.22; margin: 0 0 .5em !important; }
+.ba-h-oppg { font-size: 1.12em; font-weight: 700; line-height: 1.25; }
+.ba-tekst { font-size: 1em; line-height: 1.5; position: relative; z-index: 0; text-align: justify; }
+.ba-tekst p { margin: 0 0 .5em; max-width: none; }
 .ba-tekst p:last-child { margin-bottom: 0; }
-.ba-kilde { margin: var(--ba-lh) 0 0; font-size: 12px; line-height: 1.4; color: var(--ba-blyant); opacity: .8; font-family: var(--font); }
+/* Kildelinja står nederst på siden, der PDF-en har sidetallet */
+.ba-kilde {
+  position: absolute; left: max(2.2rem, calc(var(--ba-w) * .14)); right: max(5.2rem, calc(var(--ba-w) * .2)); bottom: calc(var(--ba-w) * .03);
+  margin: 0; padding-top: .4em; border-top: 1px solid rgba(0, 0, 0, .14);
+  font-size: 11px; line-height: 1.35; color: #555; font-family: var(--font); text-align: left; max-width: none;
+}
 .ba-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
 .ba-notater { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
@@ -91,7 +96,7 @@
 
 /* Notatene i margen (håndskrift) */
 .ba-notat {
-  position: absolute; font-family: var(--ba-hand); font-size: 13px; line-height: 1.15; font-weight: 600;
+  position: absolute; font-family: var(--ba-hand); font-size: 12px; line-height: 1.08; font-weight: 600;
   color: var(--ba-blyant); transform: rotate(-2.5deg); transform-origin: left center; white-space: normal; overflow-wrap: break-word;
 }
 .ba-notat.ba-gml { opacity: .62; }
@@ -112,13 +117,15 @@
 .ba-figtit { margin: 0 0 .1rem; color: var(--color-on-surface-variant); font-weight: 600; }
 .ba-tom { margin: .6rem 0; }
 
-/* Smal skjerm: smalere marger og mindre skrift */
+/* Smal skjerm: arket ruller nedover, notatene blir mindre */
 @media (max-width: 620px) {
-  .ba-root { --ba-lh: 25px; }
-  .ba-side { padding: var(--ba-lh) 5.1rem calc(var(--ba-lh) * 1.5) 2.1rem; }
-  .ba-side::before { left: 1.55rem; }
-  .ba-tekst { font-size: 14px; }
   .ba-notat { font-size: 10.5px; letter-spacing: -.01em; }
+  .ba-side { padding-left: 2rem; padding-right: 5.6rem; }
+  .ba-kilde { left: 2rem; right: 1rem; }
+  .ba-h-tittel { font-size: 1.3em; }
+  .ba-h-del { font-size: 1.15em; }
+  .ba-h-oppg { font-size: 1.05em; }
+  .ba-tekst { text-align: left; }
   .ba-vindu { padding: .4rem .3rem .7rem; height: clamp(14rem, 48vh, 24rem); }
   .ba-root .sp-stage.ba-stage { padding: .3rem; }
   .ba-stor { margin-left: 0; }
