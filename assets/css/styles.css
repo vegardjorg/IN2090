@@ -2792,8 +2792,10 @@ html.sp-fs-aapen { overflow: hidden; }
 /* ER-steg: «Farget = nytt»-linja står over figuren, ikke ved siden av (scenen er ellers en flex-rad).
    Scenen vokser med figuren (fast 300 px klippet bort nedre halvdel av H2025-figuren); spilleren måler
    høyeste steg og holder den høyden. Forklaringen har faste linjer: Teksten sier / Det betyr / I figuren. */
-.sp-stage:has(> .h25-er) { flex-direction: column; align-items: stretch; height: auto; min-height: 300px; }
-.sp-stage:has(> .h25-er) > p { margin: 0 0 .3rem; }
+.sp-stage:has(> .h25-er), .sp-stage:has(> .er-stegfig) { flex-direction: column; align-items: stretch; height: auto; min-height: 300px; }
+.sp-stage:has(> .h25-er) > p, .sp-stage:has(> .er-stegfig) > p { margin: 0 0 .3rem; }
+/* 02-realisering: skjemaet under figuren holder sin høyde i fullskjerm, figuren tar resten */
+.stepplayer.sp-fs .sp-stage > .rs-stage-schema { flex: none; max-height: 40%; overflow-y: auto; }
 .sp-explain .ers { display: block; margin-top: .3rem; }
 .sp-explain .ers:first-child { margin-top: 0; }
 /* ER-steg, fokus: det nye i steget pulserer svakt, gamle deler dempes til 60 %, konteksten (streken og
