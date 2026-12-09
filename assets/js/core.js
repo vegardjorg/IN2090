@@ -44,6 +44,7 @@
   IN.PAGES = [
     /* ready:false = vises nedtonet i menyen som «kommer», uten lenke. Sett true når siden er bygget. */
     { id: "index",             href: "index.html",                 label: "Forside",                  ready: true },
+    { id: "h2026",             href: "eksamen-h2026.html",         label: "Eksamen 2026 (løsningsforslag)", ready: true },
     { id: "h2025",             href: "eksamen-h2025.html",         label: "Eksamen H2025",            ready: true },
     { id: "crash",             href: "crash.html",                 label: "Crash course",             ready: true },
     { id: "sql-skolen",        href: "sql-skolen.html",            label: "SQL-skolen",               ready: true },
@@ -2107,7 +2108,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hvert femte minutt. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261208y";
+  IN.VERSION = "20261209a";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2090:ny-versjon-skjult", last = 0, shown = null;

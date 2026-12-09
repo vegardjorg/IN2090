@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Løsningsforslag til eksamen 2026 · IN2090</title>
+  <meta name="description" content="Vårt løsningsforslag til IN2090-eksamen 9. desember 2026: oppgaveteksten, svaret og en kort begrunnelse for hver oppgave, med ER-figurer, SQL med forklaring per linje og resultatene på eksempeldataene.">
+  <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261209a">
+  <link rel="stylesheet" href="assets/css/viz.css?v=20261209a">
+  <link rel="stylesheet" href="assets/css/h2025.css?v=20261209a">
+  <link rel="stylesheet" href="assets/css/h2026.css?v=20261209a">
+</head>
+<body data-page="h2026">
+  <a class="skip-link" href="#main">Hopp til innhold</a>
+  <header id="topnav"></header>
+  <main id="main" class="wrap h26">
+    <div class="pagehead">
+      <h1>Løsningsforslag til eksamen 2026</h1>
+      <p class="lead">IN2090-eksamen 9. desember 2026, oppgave for oppgave. Hver fane har oppgaveteksten ordrett, vårt svar og en kort begrunnelse. Flervalgsoppgavene har svaret bak «Vis svar», så du kan teste deg selv først.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Oppgavene i eksamen 2026">
+      <button data-tab="om">Oversikt</button>
+      <button data-tab="o1-1" class="h25-ny-del">1.1 ER</button>
+      <button data-tab="o1-2">1.2 Realisering</button>
+      <button data-tab="o2-1" class="h25-ny-del">2.1 Radantall</button>
+      <button data-tab="o2-2">2.2–2.4 SQL</button>
+      <button data-tab="o2-5">2.5–2.6 View</button>
+      <button data-tab="o2-7">2.7 Farger</button>
+      <button data-tab="o3-1" class="h25-ny-del">3.1–3.3 FD og NF</button>
+      <button data-tab="o3-4">3.4–3.5 BCNF</button>
+    </div>
+
+    <!-- ================================================================ Oversikt -->
+    <section data-panel="om">
+      <p class="callout sensor"><span class="lbl">Kilde</span>Oppgavetekstene er fra vår egen kopi av eksamen (UiO har ikke publisert oppgavesettet ennå). Svarene er <b>vårt løsningsforslag, ikke UiOs</b>. Det finnes ingen sensorveiledning ennå, så poengfordelingen innad i hver oppgave er ukjent.</p>
+      <h2>Oppgavene og poengene</h2>
+      <p>100 poeng på 4 timer. Minuttene er poengene fordelt på 240 minutter.</p>
+      <div class="table-wrap">
+        <table class="h25-oversikt">
+          <thead><tr><th>Oppgave</th><th>Tema</th><th class="num">Poeng</th><th class="num">Minutter</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#fane=o1-1" data-h26-fane="o1-1">1.1</a></td><td>ER-modell (smådyrklinikk)</td><td class="num">18</td><td class="num">43</td></tr>
+            <tr><td><a href="#fane=o1-2" data-h26-fane="o1-2">1.2</a></td><td>Realisering av ER-modell (8 flervalg)</td><td class="num">12</td><td class="num">29</td></tr>
+            <tr><td><a href="#fane=o2-1" data-h26-fane="o2-1">2.1</a></td><td>SQL flervalg: antall rader</td><td class="num">10</td><td class="num">24</td></tr>
+            <tr><td><a href="#fane=o2-2" data-h26-fane="o2-2">2.2</a></td><td>Mulige stemmer</td><td class="num">5</td><td class="num">12</td></tr>
+            <tr><td><a href="#fane=o2-2" data-h26-fane="o2-2">2.3</a></td><td>Aremark i 2021</td><td class="num">5</td><td class="num">12</td></tr>
+            <tr><td><a href="#fane=o2-2" data-h26-fane="o2-2">2.4</a></td><td>Partier som ikke har stilt</td><td class="num">5</td><td class="num">12</td></tr>
+            <tr><td><a href="#fane=o2-5" data-h26-fane="o2-5">2.5</a></td><td>Oppslutning (VIEW)</td><td class="num">10</td><td class="num">24</td></tr>
+            <tr><td><a href="#fane=o2-5" data-h26-fane="o2-5">2.6</a></td><td>Endring</td><td class="num">7</td><td class="num">17</td></tr>
+            <tr><td><a href="#fane=o2-7" data-h26-fane="o2-7">2.7</a></td><td>Partifarger (ALTER, UPDATE, transaksjon)</td><td class="num">8</td><td class="num">19</td></tr>
+            <tr><td><a href="#fane=o3-1" data-h26-fane="o3-1">3.1</a></td><td>FD-er og relasjonsinstanser</td><td class="num">2</td><td class="num">5</td></tr>
+            <tr><td><a href="#fane=o3-1" data-h26-fane="o3-1">3.2</a></td><td>Tillukning, kandidatnøkler og logisk konsekvens</td><td class="num">4</td><td class="num">10</td></tr>
+            <tr><td><a href="#fane=o3-1" data-h26-fane="o3-1">3.3</a></td><td>Normalformer</td><td class="num">6</td><td class="num">14</td></tr>
+            <tr><td><a href="#fane=o3-4" data-h26-fane="o3-4">3.4</a></td><td>Tapsfri dekomponering til BCNF</td><td class="num">6</td><td class="num">14</td></tr>
+            <tr><td><a href="#fane=o3-4" data-h26-fane="o3-4">3.5</a></td><td>FD-er etter dekomponering</td><td class="num">2</td><td class="num">5</td></tr>
+            <tr class="sum"><td>Sum</td><td></td><td class="num">100</td><td class="num">240</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Fellene i årets sett</h2>
+      <ul class="h26-feller">
+        <li><b>Store og små bokstaver (2.1 C, 2.2).</b> Tekst sammenlignes tegn for tegn. <code>fylke = 'AKERSHUS'</code> treffer ingen rader, så summen i 2.2 blir bare Oslo (570413 i stedet for 866449).</li>
+        <li><b>«Oslo og Akershus» betyr OR (2.2).</b> En rad har bare ett fylke, så <code>fylke = 'Oslo' AND fylke = 'Akershus'</code> gir ingen rader. Samme felle som 2.1 D.</li>
+        <li><b>Heltallsdivisjon (2.5).</b> I PostgreSQL gir <code>158245 / 361620</code> svaret 0. Gjør det ene tallet om til desimaltall med <code>::float</code> før du deler.</li>
+        <li><b>Riktig nevner (2.5).</b> Partiradene deles på avlagte stemmer, men ikke_stemt-raden deles på mulige stemmer.</li>
+        <li><b>NOT IN og NULL (2.4).</b> <code>NOT IN</code> gir ingen rader hvis delspørringen gir en NULL. Her er det trygt fordi <code>valg.parti</code> er del av primærnøkkelen, men <code>NOT EXISTS</code> er trygt alltid.</li>
+        <li><b>Rekkefølgen i CASE (2.7).</b> Rødt (R) er etablert 2007, men er rød uansett. Sjekk rød først, så blå.</li>
+        <li><b>III i 1.2.5.</b> En student uten studentkort bryter ikke ER-diagrammet (STUDENT har partiell deltakelse i HAR KORT), så III kan ikke være med i svaret.</li>
+        <li><b>3NF, men ikke BCNF (3.3 B).</b> C → B bryter BCNF, men B er et nøkkelattributt, så 3NF holder.</li>
+        <li><b>C → B, men ikke AB → C (3.5).</b> Etter dekomponeringen står A, B og C aldri sammen i én tabell, så AB → C kan brytes i joinen.</li>
+      </ul>
+      <p class="small muted">Alle svarene på eksempeldataene i del 2 er kjørt i SQLite og i guidens egen SQL-motor (som følger PostgreSQL), og tallene stemmer med radene oppgaveteksten selv viser i 2.5.</p>
+    </section>
+
+    <!-- ================================================================ 1.1 ER -->
+    <section data-panel="o1-1">
+      <h2 class="h25-tittel">1.1 ER (18 poeng)</h2>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>I denne oppgaven har du mulighet til å svare med digital håndtegning. Du tar bilde av håndtegningen med webkamera. Se utdelt veiledning. Rekk opp hånda hvis du trenger hjelp.</p>
+        <p>En smådyrklinikk i Norge ønsker å opprette en database for å holde oversikt over kunder, dyr og gjennomførte klinikkbesøk. Klinikken behandler hovedsakelig hunder og katter. Databasen skal bare inneholde informasjon om gjennomførte besøk, ikke om timebestillinger, avbestillinger eller pågående besøk.</p>
+        <p>Tegn et ER-diagram basert på beskrivelsen nedenfor. Diagrammet skal vise entitetstyper, attributter, nøkler, relasjonstyper, kardinaliteter, flerverdiattributter og sammensatte attributter der dette er relevant. For hver relasjonstype skal du angi kardinalitetene og om deltakelsen på hver side er total eller partiell.</p>
+        <p>Gjør kort rede for eventuelle antakelser du gjør.</p>
+        <ol>
+          <li>Hver kunde identifiseres med et unikt kundenummer. Klinikken registrerer også kundens navn, adresse og ett eller flere telefonnumre. En adresse består av gatenavn, husnummer og postnummer. Flere kunder kan ha samme telefonnummer.</li>
+          <li>Hvert dyr identifiseres med et unikt dyrenummer som tildeles av klinikken. Klinikken registrerer også dyrets navn, art (for eksempel hund eller katt) og fødselsdato. Dersom den nøyaktige fødselsdatoen er ukjent, brukes en anslått dato.</li>
+          <li>Et dyr kan være registrert med en mikrochip, men dette er ikke obligatorisk. Hver mikrochip har et unikt chipnummer. Det registreres maksimalt én mikrochip per dyr. Hver mikrochip som er registrert i databasen, er knyttet til nøyaktig ett dyr.</li>
+          <li>Hvert dyr skal ha nøyaktig én registrert kunde som primærkontakt. En kunde kan være primærkontakt for flere dyr eller for ingen dyr. Systemet skal bare registrere dyrets nåværende primærkontakt. Tidligere primærkontakter trenger ikke å registreres.</li>
+          <li>Hvert besøk gjelder nøyaktig ett dyr. Et dyr kan ha ingen, ett eller flere registrerte besøk. Klinikken tildeler hvert besøk et besøksnummer som er unikt blant besøkene til det aktuelle dyret. Forskjellige dyr kan derfor ha besøk med samme besøksnummer. For eksempel kan dyrene D104 og D208 begge ha et besøk med besøksnummer 3. Et besøk identifiseres ved kombinasjonen av dyret og besøksnummeret.</li>
+          <li>For hvert besøk registrerer klinikken også dato og klokkeslett, årsaken til besøket og et kort klinisk notat. Hvert besøk skal ha nøyaktig én ansvarlig veterinær. En veterinær kan være ansvarlig for flere besøk eller for ingen registrerte besøk. Systemet skal bare registrere den ansvarlige veterinæren for hvert besøk. Annet personale som deltar, trenger ikke å registreres.</li>
+          <li>Hver veterinær identifiseres med et ansattnummer som er unikt innenfor klinikken. Klinikken registrerer også veterinærens navn. Klinikken har en katalog over tjenestetyper, for eksempel helseundersøkelse, vaksinering, kloklipping og innsetting av mikrochip. Hver tjenestetype har en unik tjenestekode, et navn og en gjeldende veiledende pris.</li>
+          <li>Hvert besøk omfatter minst én tjenestetype og kan omfatte flere. Samme tjenestetype kan inngå i mange besøk eller kan ennå ikke ha vært benyttet ved noe besøk.</li>
+          <li>For hver tjenestetype som inngår i et besøk, registrerer klinikken den faktiske prisen for tjenesten ved dette besøket. Denne prisen kan avvike fra den gjeldende veiledende prisen og kan variere mellom besøk. En tjenestetype registreres maksimalt én gang per besøk. Dersom en tjeneste utføres flere ganger under samme besøk, trenger ikke hver utførelse å registreres separat.</li>
+          <li>For hvert besøk skal klinikken registrere nøyaktig én registrert kunde som brakte dyret til klinikken. Denne kunden kan være dyrets primærkontakt eller en annen kunde. En kunde kan bringe dyr til klinikken ved flere besøk eller kan aldri ha gjort det. En kunde kan registreres som den som brakte et dyr til klinikken, selv om kunden ikke er primærkontakt for noe dyr.</li>
+        </ol>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      </details>
+
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+        <p>Hold over (eller trykk på) en form, en strek eller et tall i figuren for å se hva det betyr og hvilken setning i teksten det kommer fra.</p>
+        <div class="h26-fig" data-h26-er="er11"></div>
+
+        <h3>Antakelser</h3>
+        <ul>
+          <li>En anslått fødselsdato lagres i det samme attributtet Fødselsdato. Teksten sier bare at en anslått dato brukes, ikke at vi må vite om den er anslått.</li>
+          <li>Dato og klokkeslett er to enkle attributter. Ett attributt Tidspunkt er like riktig.</li>
+          <li>Art er et enkelt attributt. Teksten sier ikke noe mer om arter, så en egen entitet trengs ikke.</li>
+          <li>MIKROCHIP er en egen entitet. Et dyr kan mangle chip, og en nøkkel kan ikke mangle. Teksten snakker også om «hver mikrochip som er registrert i databasen».</li>
+        </ul>
+
+        <h3>Relasjonene og hvorfor</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Relasjon</th><th>Kardinalitet</th><th>Deltakelse</th><th>Hvorfor</th></tr></thead>
+            <tbody>
+              <tr><td>HAR (DYR, MIKROCHIP)</td><td>1 : 1</td><td>DYR partiell, MIKROCHIP total</td><td>Pkt. 3: høyst én chip per dyr, og hver registrerte chip hører til nøyaktig ett dyr.</td></tr>
+              <tr><td>PRIMÆRKONTAKT (KUNDE, DYR)</td><td>1 : N</td><td>KUNDE partiell, DYR total</td><td>Pkt. 4: hvert dyr har nøyaktig én primærkontakt, en kunde kan ha mange eller ingen dyr.</td></tr>
+              <tr><td>GJELDER (DYR, BESØK), identifiserende</td><td>1 : N</td><td>DYR partiell, BESØK total</td><td>Pkt. 5: besøksnummeret er bare unikt per dyr, så BESØK er en svak entitet med DYR som identifiserende entitet.</td></tr>
+              <tr><td>ANSVARLIG (VETERINÆR, BESØK)</td><td>1 : N</td><td>VETERINÆR partiell, BESØK total</td><td>Pkt. 6: nøyaktig én ansvarlig veterinær per besøk, en veterinær kan ha null eller mange.</td></tr>
+              <tr><td>OMFATTER (BESØK, TJENESTETYPE)</td><td>M : N</td><td>BESØK total, TJENESTETYPE partiell</td><td>Pkt. 8: minst én tjenestetype per besøk, en tjenestetype kan være ubrukt. Pkt. 9: FaktiskPris hører til paret besøk og tjenestetype, så den står på romben.</td></tr>
+              <tr><td>BRAKTE (KUNDE, BESØK)</td><td>1 : N</td><td>KUNDE partiell, BESØK total</td><td>Pkt. 10: nøyaktig én kunde brakte dyret ved hvert besøk. Dette er en annen relasjon enn PRIMÆRKONTAKT, fordi kunden kan være en annen.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Verdt å merke seg</h3>
+        <ul>
+          <li><b>Telefon er flerverdi og ikke nøkkel.</b> «ett eller flere telefonnumre» gir dobbel oval, og «Flere kunder kan ha samme telefonnummer» betyr at telefonnummeret ikke skiller kundene.</li>
+          <li><b>Adresse er sammensatt</b> av Gatenavn, Husnr og Postnr.</li>
+          <li><b>FaktiskPris står på OMFATTER, ikke på TJENESTETYPE.</b> Den veiledende prisen er én per tjenestetype, men den faktiske prisen kan variere fra besøk til besøk.</li>
+          <li><b>«Maksimalt én gang per besøk»</b> er akkurat det en M:N-relasjon sier: hvert par (besøk, tjenestetype) forekommer høyst én gang. Ingen ekstra nøkkel eller teller trengs.</li>
+          <li><b>BESØK har svak nøkkel Besøksnr</b> (stiplet understrek). Det er paret dyrenummer og besøksnummer som identifiserer et besøk.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================ 1.2 Realisering -->
+    <section data-panel="o1-2">
+      <h2 class="h25-tittel">1.2 Realisering av ER-modell (12 poeng)</h2>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>Figuren viser en ER-modell for et universitet. Bruk modellen til å besvare spørsmålene nedenfor.</p>
+        <p>Bruk følgende forkortelser:</p>
+        <p>PN = primærnøkkel, KN = kandidatnøkkel, FN = fremmednøkkel.</p>
+        <p>Ta utgangspunkt i realiseringsreglene gjennomgått i undervisningen. Ikke innfør nye identifikatorer eller integritetsbetingelser utover dem som følger av ER-modellen.</p>
+        <p>Hvert spørsmål har nøyaktig ett riktig svar. Oppgavene 1.2.1-1.2.4 teller 1 poeng hver, mens oppgavene 1.2.5-1.2.8 teller 2 poeng hver.</p>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå). Figuren under er tegnet på nytt etter figuren i oppgaven.</p>
+      </details>
+      <div class="h26-fig" data-h26-er="er12"></div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.1</b> Flerverdiattributtet Epost realiseres med relasjonen StudentEpost(StudentNr, Epost). Hva er primærnøkkelen?</p>
+        <ol class="h26-alt" type="A"><li>{StudentNr}</li><li>{Epost}</li><li class="rett">{StudentNr, Epost}</li><li>Relasjonen har ingen kandidatnøkkel.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>C.</b> En student kan ha flere e-postadresser, så StudentNr alene er ikke unik. ER-modellen sier ikke at en e-postadresse hører til bare én student, så Epost alene er heller ikke nok. Regelen for flerverdiattributter: egen relasjon der alle attributtene til sammen er nøkkelen.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.2</b> Hva er primærnøkkelen i relasjonen som realiserer EMNEINSTANS?</p>
+        <ol class="h26-alt" type="A"><li>{EmneKode}</li><li>{År, Semester}</li><li>{EmneKode, År}</li><li class="rett">{EmneKode, År, Semester}</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>D.</b> EMNEINSTANS er en svak entitet. PN er nøkkelen til den identifiserende entiteten (EmneKode fra EMNE) pluss den svake nøkkelen Periode. Periode er sammensatt, og bare delene År og Semester blir kolonner.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.3</b> Hvilken fremmednøkkel realiserer den identifiserende relasjonen HAR INSTANS?</p>
+        <ol class="h26-alt" type="A"><li class="rett">Emneinstans(EmneKode) → Emne(EmneKode)</li><li>Emne(EmneKode) → Emneinstans(EmneKode)</li><li>Emneinstans(År, Semester) → Emne(EmneKode)</li><li>Ingen fremmednøkkel er nødvendig.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>A.</b> Den identifiserende relasjonen får ingen egen tabell. Den realiseres av FN-en fra den svake entiteten til den identifiserende entiteten: EmneKode i Emneinstans peker på Emne. B går feil vei, og i C peker kolonner som ikke er EmneKode, på EmneKode.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.4</b> Vi realiserer TILHØRER med følgende relasjonsskjema:</p>
+        <pre class="h26-skjema-linjer">Tilhører(StudentNr, ProgramKode)
+PN: StudentNr
+FN: StudentNr → Student(StudentNr)
+FN: ProgramKode → Program(ProgramKode)</pre>
+        <p>Anta at alle primærnøkkel- og fremmednøkkelbetingelsene er oppfylt.</p>
+        <p>Hvilken av følgende situasjoner kan likevel forekomme i en databaseinstans, selv om den bryter med en begrensning i ER-diagrammet?</p>
+        <ol class="h26-alt" type="A"><li>En student tilhører flere studieprogrammer.</li><li class="rett">En student tilhører ikke noe studieprogram.</li><li>En student tilhører et studieprogram som ikke finnes i databasen.</li><li>En rad i Tilhører refererer til en student som ikke finnes i databasen.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B.</b> Dobbel strek ved STUDENT betyr at alle studenter skal tilhøre et program. Men ingen skranke tvinger fram en rad i Tilhører for hver student. A stoppes av PN (StudentNr kan bare stå én gang), C og D stoppes av FN-ene.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.5</b> Vi realiserer HAR KORT med følgende relasjonsskjema:</p>
+        <pre class="h26-skjema-linjer">HarKort(StudentNr, KortNr)
+PN: StudentNr
+FN: StudentNr → Student(StudentNr)
+FN: KortNr → Studentkort(KortNr)</pre>
+        <p>Anta at alle primærnøkkel- og fremmednøkkelbetingelsene er oppfylt.</p>
+        <p>Betrakt følgende situasjoner:</p>
+        <p>I. En student har flere studentkort.<br>II. Flere studenter har samme studentkort.<br>III. En student har ikke noe studentkort.<br>IV. Et studentkort tilhører ikke noen student.</p>
+        <p>Hvilke av situasjonene kan forekomme i en databaseinstans til tross for at de bryter med begrensningene i ER-diagrammet?</p>
+        <ol class="h26-alt" type="A"><li>Bare I og II.</li><li class="rett">Bare II og IV.</li><li>Bare III og IV.</li><li>Bare II, III og IV.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B.</b> Ta én og én:</p>
+          <ul>
+            <li>I kan ikke skje: StudentNr er PN, så en student står høyst én gang.</li>
+            <li>II kan skje og bryter 1 ved STUDENT: KortNr er ikke nøkkel i HarKort, så samme kort kan stå på flere studenter.</li>
+            <li>III bryter ikke ER-diagrammet: STUDENT har enkel strek (partiell deltakelse). Den hører derfor ikke med.</li>
+            <li>IV kan skje og bryter den doble streken ved STUDENTKORT: ingenting tvinger fram en rad i HarKort for hvert kort.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.6</b> TILBYR realiseres med en egen relasjon Tilbyr(InstituttKode, ProgramKode). Hva er primærnøkkelen?</p>
+        <ol class="h26-alt" type="A"><li>{InstituttKode}</li><li class="rett">{ProgramKode}</li><li>{InstituttKode, ProgramKode}</li><li>Begge attributtene er hver for seg kandidatnøkler.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B.</b> 1 ved INSTITUTT: hvert program tilbys av høyst ett institutt, så ProgramKode står høyst én gang i Tilbyr. N ved PROGRAM: et institutt kan tilby mange programmer, så InstituttKode er ikke unik (derfor ikke A eller D). C er en supernøkkel, men ikke minimal.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.7</b> UNDERVISNING realiseres med relasjonen Undervisning(StudentNr, EmneKode, År, Semester, AnsattNr, Timer). Hva er primærnøkkelen?</p>
+        <ol class="h26-alt" type="A"><li>{StudentNr, EmneKode, År, Semester, AnsattNr}</li><li>{StudentNr, AnsattNr}</li><li class="rett">{StudentNr, EmneKode, År, Semester}</li><li>{EmneKode, År, Semester, AnsattNr}</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>C.</b> I en ternær relasjon leses tallet ved UNDERVISER slik: for hver kombinasjon av student og emneinstans finnes høyst 1 underviser. Da er FN-ene til de to andre sidene (StudentNr og EmneKode, År, Semester) en kandidatnøkkel, og AnsattNr trengs ikke. A er en supernøkkel, men ikke minimal. Timer er et relasjonsattributt og er aldri med i nøkkelen.</p>
+        </details>
+      </div>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>1.2.8</b> UNDERVISNING realiseres med relasjonen Undervisning(StudentNr, EmneKode, År, Semester, AnsattNr, Timer). Hvor mange fremmednøkler kreves for å realisere den ternære relasjonen?</p>
+        <ol class="h26-alt" type="A"><li>Fem fremmednøkler, alle med ett attributt.</li><li class="rett">Tre fremmednøkler, hvorav én er sammensatt.</li><li>Fire fremmednøkler, hvorav én er sammensatt.</li><li>To fremmednøkler, hvorav én er sammensatt.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B.</b> Én FN per entitet relasjonen kobler:</p>
+          <ul>
+            <li>FN: StudentNr → Student(StudentNr)</li>
+            <li>FN: (EmneKode, År, Semester) → Emneinstans(EmneKode, År, Semester), sammensatt fordi PN-en til Emneinstans har tre kolonner</li>
+            <li>FN: AnsattNr → Underviser(AnsattNr)</li>
+          </ul>
+          <p>EmneKode alene kan ikke peke på Emneinstans, for den er ikke nøkkel der.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ 2.1 Radantall -->
+    <section data-panel="o2-1">
+      <h2 class="h25-tittel">2.1 SQL, flervalg (10 poeng)</h2>
+      <details class="h26-skjema card" open data-h26-skjema>
+        <summary>Databaseskjema og eksempeldata (ordrett fra vedlegget)</summary>
+        <div class="h26-skjema-inn"></div>
+      </details>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>Anta at databasen inneholder nøyaktig de dataene som er vist i eksempeldataene i den vedlagte PDFen. For hver spørring under, oppgi hvor mange rader det er i resultatet. Hvert riktig svar gir 2 poeng, mens hvert uriktige svar gir 0 poeng. Blankt svar/ubesvart gir også 0 poeng.</p>
+        <p class="small muted">Svaret krysses av i et rutenett med kolonnene 0, 1, 2, 3, 4 og 5.</p>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      </details>
+
+      <div class="h26-q card" data-bt-off>
+        <p><b>A</b></p>
+<pre class="h26-sql">SELECT 'hei' FROM parti
+WHERE etablert > 2000;</pre>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>2 rader.</b> Rødt (2007) og Pasientfokus (2021) er etablert etter 2000. SELECT 'hei' skriver ut konstanten én gang per rad som er igjen etter WHERE, så antallet rader er det samme som med SELECT *.</p>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>B</b></p>
+<pre class="h26-sql">SELECT DISTINCT fylke FROM kommune
+WHERE fylke = 'Akershus';</pre>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>1 rad.</b> Fire kommuner ligger i Akershus, men alle fire radene har den samme verdien, og DISTINCT fjerner like rader.</p>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>C</b></p>
+<pre class="h26-sql">SELECT * FROM parti
+WHERE navn LIKE '%partiet%';</pre>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>4 rader.</b> Arbeiderpartiet, Senterpartiet, Fremskrittspartiet og Miljøpartiet De Grønne. Sosialistisk Venstreparti og Kristelig Folkeparti slutter på «parti», ikke «partiet», så mønsteret passer ikke. LIKE skiller også store og små bokstaver.</p>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>D</b></p>
+<pre class="h26-sql">SELECT * FROM parti
+WHERE pid = 'SV' and pid = 'SP';</pre>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>0 rader.</b> Betingelsen sjekkes på én rad om gangen, og pid kan ikke være både 'SV' og 'SP' i samme rad. Med OR hadde svaret vært 2.</p>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>E</b></p>
+<pre class="h26-sql">SELECT fylke FROM kommune
+GROUP BY fylke HAVING count(*) > 2;</pre>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>2 rader.</b> Akershus har 4 kommuner og Trøndelag 3. De andre fylkene har én kommune hver i eksempeldataene.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ 2.2–2.4 -->
+    <section data-panel="o2-2">
+      <h2 class="h25-tittel">2.2–2.4 SQL-spørringer (5 + 5 + 5 poeng)</h2>
+      <details class="h26-skjema card" data-h26-skjema>
+        <summary>Databaseskjema og eksempeldata (ordrett fra vedlegget)</summary>
+        <div class="h26-skjema-inn"></div>
+      </details>
+
+      <h3>2.2 Mulige stemmer (5 poeng)</h3>
+      <p class="h26-oppgtekst" data-bt-off>Skriv en spørring som finner ut hvor mange mulige stemmer det er i fylkene med navn 'Oslo' og 'Akershus' til sammen.</p>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">SELECT sum(mulige_stemmer)
+FROM kommune
+WHERE fylke = 'Oslo' OR fylke = 'Akershus';</pre>
+        <p>Samme svar med IN:</p>
+<pre class="h26-sql">WHERE fylke IN ('Oslo', 'Akershus');</pre>
+        <p><b>Svar med eksempeldataene: 866449</b> (Oslo 570413 pluss de fire Akershus-kommunene 100249 + 75510 + 72050 + 48227 = 296036).</p>
+        <ul>
+          <li><b>OR, ikke AND.</b> «Oslo og Akershus til sammen» betyr rader fra begge fylkene, og hver rad har bare ett fylke.</li>
+          <li><b>Skriv verdiene nøyaktig.</b> 'AKERSHUS' eller 'akershus' treffer ingen rader, og summen blir 570413.</li>
+        </ul>
+      </div>
+
+      <h3>2.3 Aremark i 2021 (5 poeng)</h3>
+      <p class="h26-oppgtekst" data-bt-off>Skriv en spørring som finner navnet på partiet flest stemte på i kommunen med navn 'Aremark' i valget i 2021. Du kan anta at ingen partier fikk nøyaktig like mange stemmer.</p>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">SELECT p.navn
+FROM valg AS v
+JOIN kommune AS k ON k.kid = v.kommune
+JOIN parti AS p ON p.pid = v.parti
+WHERE k.navn = 'Aremark' AND v.år = 2021
+ORDER BY v.stemmer DESC
+LIMIT 1;</pre>
+        <p><b>Svar med eksempeldataene: Arbeiderpartiet</b> (AP 215, SP 198, H 146, SV 102).</p>
+        <ul>
+          <li>Oppgaven gir kommunenavnet, ikke kid, så vi må joine med kommune. Partinavnet står i parti.</li>
+          <li>LIMIT 1 er trygt fordi oppgaven sier at ingen partier fikk like mange stemmer.</li>
+        </ul>
+        <details class="h26-alt-losning"><summary>Alternativ: med max i en delspørring</summary>
+<pre class="h26-sql">SELECT p.navn
+FROM valg AS v
+JOIN kommune AS k ON k.kid = v.kommune
+JOIN parti AS p ON p.pid = v.parti
+WHERE k.navn = 'Aremark' AND v.år = 2021
+  AND v.stemmer = (
+    SELECT max(v2.stemmer)
+    FROM valg AS v2
+    JOIN kommune AS k2 ON k2.kid = v2.kommune
+    WHERE k2.navn = 'Aremark' AND v2.år = 2021
+  );</pre>
+          <p>Denne gir alle partiene med flest stemmer hvis det skulle bli likt. Delspørringen må ha de samme betingelsene (Aremark, 2021), ellers blir max feil.</p>
+        </details>
+      </div>
+
+      <h3>2.4 Partier som ikke har stilt (5 poeng)</h3>
+      <p class="h26-oppgtekst" data-bt-off>Skriv en spørring som finner ut hvilke partier som ikke har stilt til noe valg (altså aldri forekommer i valg.parti-kolonnen). Spørringen skal liste opp navnet på partiet sortert i alfabetisk rekkefølge.</p>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">SELECT p.navn
+FROM parti AS p
+WHERE NOT EXISTS (
+  SELECT *
+  FROM valg AS v
+  WHERE v.parti = p.pid
+)
+ORDER BY p.navn;</pre>
+        <p><b>Svar med eksempeldataene:</b></p>
+        <div data-h26-res="r24"></div>
+        <details class="h26-alt-losning"><summary>Alternativ: LEFT JOIN med IS NULL</summary>
+<pre class="h26-sql">SELECT p.navn
+FROM parti AS p
+LEFT JOIN valg AS v ON v.parti = p.pid
+WHERE v.parti IS NULL
+ORDER BY p.navn;</pre>
+          <p>Partier uten valgrader får NULL i v-kolonnene og blir igjen. Et parti uten partner gir bare én rad, så DISTINCT trengs ikke.</p>
+        </details>
+        <details class="h26-alt-losning"><summary>Alternativ: NOT IN</summary>
+<pre class="h26-sql">SELECT navn
+FROM parti
+WHERE pid NOT IN (SELECT parti FROM valg)
+ORDER BY navn;</pre>
+          <p>Riktig her fordi valg.parti er del av primærnøkkelen og aldri NULL. Gir delspørringen en NULL, blir NOT IN aldri TRUE, og svaret blir tomt.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ 2.5–2.6 -->
+    <section data-panel="o2-5">
+      <h2 class="h25-tittel">2.5 Oppslutning (10 poeng) og 2.6 Endring (7 poeng)</h2>
+      <details class="h26-skjema card" data-h26-skjema>
+        <summary>Databaseskjema og eksempeldata (ordrett fra vedlegget)</summary>
+        <div class="h26-skjema-inn"></div>
+      </details>
+
+      <h3>2.5 Oppslutning (10 poeng)</h3>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>Skriv en kommando som lager et view med navn oppslutning, som skal inneholde informasjon om valgoppslutningen for hvert parti som stilte til valg i hver kommune hvert år. Viewet skal inneholde fem kolonner:</p>
+        <ul>
+          <li><b>år</b>, som inneholder året for valget</li>
+          <li><b>kommune</b>, som inneholder kommunenummeret (kid)</li>
+          <li><b>parti</b>, som inneholder partiets id (pid)</li>
+          <li><b>antall_stemmer</b>, som inneholder antall stemmer på det partiet i kommunen det valget/året</li>
+          <li><b>oppslutning</b>, som inneholder <b>antall_stemmer</b> delt på totalt antall avlagte stemmer i kommunen det året (altså summen av alle stemmer på de ulike partiene i den kommunen det året)</li>
+        </ul>
+        <p>Viewet skal kun ha med de kombinasjonene av år, kommune og parti som forekommer i <b>valg</b>-tabellen (du trenger altså ikke ha med partier som ikke stilte til valg i en kommune et år). Du kan også anta at det alltid er minst én avgitt stemme i hver kommune hvert år (slik at man aldri deler på 0 her).</p>
+        <p>I viewet ønsker vi også å vise hvor mange som ikke har stemt i valget. Viewet skal derfor i tillegg inneholde én rad per kommune og år for manglende stemmer, hvor:</p>
+        <ul>
+          <li><b>parti</b>='ikke_stemt'</li>
+          <li><b>antall_stemmer</b> er antall manglende stemmer (altså antall mulige stemmer i kommunen minus antall avlagte stemmer totalt i kommunen det året)</li>
+          <li><b>oppslutning</b> er antall manglende stemmer (fra antall_stemmer-kolonnen over) delt på antall mulige stemmer i kommunen.</li>
+        </ul>
+        <p>Viewet skal kun ha med de kombinasjonene av år og kommune som forekommer i <b>valg</b>-tabellen.</p>
+        <p>De første radene i viewet kan da se slik, basert på eksempeldataene:</p>
+        <div data-h26-res="r25oppg"></div>
+        <p>Hint: Her kan det være lurt å først lage en delspørring som finner totalt antall avlagte stemmer i hver kommune hvert år.</p>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      </details>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">CREATE VIEW oppslutning AS
+WITH totalt AS (
+  SELECT kommune, år, sum(stemmer) AS avlagte
+  FROM valg
+  GROUP BY kommune, år
+)
+SELECT v.år, v.kommune, v.parti,
+       v.stemmer AS antall_stemmer,
+       v.stemmer::float / t.avlagte AS oppslutning
+FROM valg AS v
+JOIN totalt AS t ON v.kommune = t.kommune AND v.år = t.år
+UNION ALL
+SELECT t.år, t.kommune, 'ikke_stemt',
+       k.mulige_stemmer - t.avlagte,
+       (k.mulige_stemmer - t.avlagte)::float / k.mulige_stemmer
+FROM totalt AS t
+JOIN kommune AS k ON k.kid = t.kommune;</pre>
+        <h4>Hvorfor slik</h4>
+        <ul>
+          <li><b>totalt</b> gir én rad per kommune og år med summen av avlagte stemmer. Den brukes i begge delene.</li>
+          <li><b>Første del</b> gir én rad per rad i valg. Joinen med totalt gir nevneren.</li>
+          <li><b>Andre del</b> gir ikke_stemt-raden. Den starter i totalt, så den kommer bare for kommuner og år som finnes i valg, slik oppgaven krever.</li>
+          <li><b>::float</b> trengs. Heltall delt på heltall gir heltall i PostgreSQL, og 158245 / 361620 blir 0.</li>
+          <li><b>UNION ALL</b> setter delene etter hverandre. Kolonnenavnene kommer fra første del, så andre del trenger ingen AS. UNION gir det samme her, fordi radene er ulike.</li>
+          <li>Et view trenger ingen ORDER BY. Radene i oppgaven er sortert på kommune, år og parti (ikke_stemt sist).</li>
+        </ul>
+        <p><b>Sjekk mot de første radene:</b> Oslo 2017 har 158245 + 112456 + 58765 + 32154 = 361620 avlagte stemmer. AP: 158245 / 361620 = 0,4376. Ikke stemt: 570413 − 361620 = 208793, og 208793 / 570413 = 0,3660. Stavanger 2017: 112857 − 69344 = 43513. Alle 15 radene i oppgaveteksten blir nøyaktig like.</p>
+        <details class="h26-res-alle" data-h26-lat="r25alle"><summary>Hele viewet med eksempeldataene (39 rader)</summary><div class="h26-lat-inn"></div></details>
+      </div>
+
+      <h3>2.6 Endring (7 poeng)</h3>
+      <p class="h26-oppgtekst" data-bt-off>Bruk viewet oppslutning fra forrige oppgave til å finne forskjellen i oppslutning for hvert parti i hver kommune fra 2017-valget til 2021-valget. Spørringen skal returnere navnet på partiet, navnet på kommunen, og en kolonne endring som da inneholder endringen i oppslutning fra 2017-valget til 2021-valget (altså oppslutningen i 2021-valget minus oppslutningen i 2017-valget). I denne oppgaven kan du anta at de samme partiene stilte til valg begge årene i samme kommune.</p>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">SELECT p.navn AS parti, k.navn AS kommune,
+       o21.oppslutning - o17.oppslutning AS endring
+FROM oppslutning AS o17
+JOIN oppslutning AS o21
+  ON o17.kommune = o21.kommune AND o17.parti = o21.parti
+JOIN parti AS p ON p.pid = o17.parti
+JOIN kommune AS k ON k.kid = o17.kommune
+WHERE o17.år = 2017 AND o21.år = 2021;</pre>
+        <ul>
+          <li><b>Viewet to ganger:</b> o17 er radene fra 2017, o21 radene fra 2021. De kobles på samme kommune og samme parti.</li>
+          <li><b>Joinen med parti</b> gir partinavnet og fjerner samtidig ikke_stemt-radene, for det finnes ikke noe parti med pid 'ikke_stemt'.</li>
+          <li><b>Eksempeldataene</b> følger ikke antakelsen helt: noen partier stilte bare i 2021 (SP i Oslo, Stavanger og Bodø, SV i Stavanger og Aremark). Med vanlig JOIN faller de bare bort, så svaret får 13 rader.</li>
+        </ul>
+        <p><b>Svar med eksempeldataene</b> (13 rader, rekkefølgen er ikke bestemt uten ORDER BY):</p>
+        <div data-h26-res="r26"></div>
+        <p class="small muted">Eksempel: AP i Oslo har 0,41487 i 2021 og 0,43760 i 2017, så endringen er −0,02273, altså 2,27 prosentpoeng ned.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ 2.7 -->
+    <section data-panel="o2-7">
+      <h2 class="h25-tittel">2.7 Partifarger (8 poeng)</h2>
+      <details class="h26-skjema card" data-h26-skjema>
+        <summary>Databaseskjema og eksempeldata (ordrett fra vedlegget)</summary>
+        <div class="h26-skjema-inn"></div>
+      </details>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>Vi sier at partier med følgende pid er røde: R, SV, AP, SP, MDG.</p>
+        <p>Vi sier at alle partier som ikke er røde og er etablert før år 2000 er blå. Resten av partiene har ingen farge.</p>
+        <p>Skriv et SQL-script som oppdaterer parti-tabellen med en ny kolonne farge som inneholder verdien 'rød' dersom partiet er rødt (i henhold til beskrivelsen over), 'blå' dersom partiet er blått, og 'ingen' dersom det ikke har noen farge. SQL-scriptet skal kjøres som én transaksjon.</p>
+        <p>Husk at du kan legge til en kolonne &lt;kolonne&gt; med type &lt;type&gt; til en tabell &lt;tabell&gt; med kommandoen:</p>
+        <p><code>ALTER TABLE &lt;tabell&gt; ADD COLUMN &lt;kolonne&gt; &lt;type&gt;;</code></p>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      </details>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+<pre class="h26-sql">BEGIN;
+ALTER TABLE parti ADD COLUMN farge text;
+UPDATE parti SET farge =
+  CASE
+    WHEN pid IN ('R', 'SV', 'AP', 'SP', 'MDG') THEN 'rød'
+    WHEN etablert &lt; 2000 THEN 'blå'
+    ELSE 'ingen'
+  END;
+COMMIT;</pre>
+        <ul>
+          <li><b>BEGIN og COMMIT</b> gjør scriptet til én transaksjon: enten blir både kolonnen og verdiene lagret, eller ingenting.</li>
+          <li><b>CASE</b> prøver WHEN-linjene ovenfra og tar den første som er TRUE. Derfor trenger ikke den blå linja å si «ikke rød».</li>
+          <li><b>Ingen WHERE</b> på UPDATE: alle radene skal ha en farge.</li>
+        </ul>
+        <p><b>parti etter scriptet, med eksempeldataene:</b></p>
+        <div data-h26-res="r27"></div>
+        <p class="small muted">Rødt (R) er etablert 2007, men er rød fordi pid står i lista. Pasientfokus (2021) er verken rød eller etablert før 2000, så det får 'ingen'.</p>
+        <details class="h26-alt-losning"><summary>Alternativ: tre UPDATE-setninger</summary>
+<pre class="h26-sql">BEGIN;
+ALTER TABLE parti ADD COLUMN farge text;
+UPDATE parti SET farge = 'rød'
+WHERE pid IN ('R', 'SV', 'AP', 'SP', 'MDG');
+UPDATE parti SET farge = 'blå'
+WHERE farge IS NULL AND etablert &lt; 2000;
+UPDATE parti SET farge = 'ingen'
+WHERE farge IS NULL;
+COMMIT;</pre>
+          <p>Den nye kolonnen er NULL i alle rader til den fylles. «farge IS NULL» betyr da «ikke farget ennå». Bruk IS NULL, ikke = NULL: = NULL gir NULL, og WHERE fjerner raden.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ 3.1–3.3 -->
+    <section data-panel="o3-1">
+      <h2 class="h25-tittel">3.1 Funksjonelle avhengigheter og relasjonsinstanser (2 poeng)</h2>
+      <div class="h26-oppgtekst" data-bt-off>
+        <p>Vi betrakter relasjonsskjemaet R(P, Q, S, T) med følgende FD-er:</p>
+        <p>P → Q<br>Q → S</p>
+        <p>De to del-oppgavene omhandler to uavhengige instanser av R. For hver instans, hvilke av de to oppgitte FD-ene brytes av instansen?</p>
+        <p class="small muted">Alternativer: Ingen av dem. / Bare P → Q. / Bare Q → S. / Begge.</p>
+      </div>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-par">
+        <div class="h26-q card" data-bt-off>
+          <p><b>A</b></p>
+          <table class="h26-inst"><thead><tr><th>P</th><th>Q</th><th>S</th><th>T</th></tr></thead>
+            <tbody><tr><td>1</td><td>a</td><td>x</td><td>10</td></tr><tr><td>1</td><td>b</td><td>x</td><td>20</td></tr><tr><td>2</td><td>b</td><td>x</td><td>30</td></tr></tbody></table>
+          <details class="h26-svar"><summary>Vis svar</summary>
+            <p><b>Bare P → Q.</b> P = 1 står med både a og b. Q → S holder: a og b gir begge x.</p>
+          </details>
+        </div>
+        <div class="h26-q card" data-bt-off>
+          <p><b>B</b></p>
+          <table class="h26-inst"><thead><tr><th>P</th><th>Q</th><th>S</th><th>T</th></tr></thead>
+            <tbody><tr><td>1</td><td>a</td><td>x</td><td>10</td></tr><tr><td>1</td><td>b</td><td>y</td><td>20</td></tr><tr><td>2</td><td>a</td><td>z</td><td>30</td></tr></tbody></table>
+          <details class="h26-svar"><summary>Vis svar</summary>
+            <p><b>Begge.</b> P = 1 står med a og b, og Q = a står med x og z.</p>
+          </details>
+        </div>
+      </div>
+      <p class="small muted">Slik sjekker du: finn to rader med lik venstreside. Er høyresiden ulik, er FD-en brutt. En instans kan motbevise en FD, men aldri bevise den.</p>
+
+      <h2 class="h25-tittel">3.2 Attributtlukning, kandidatnøkler og logisk konsekvens (4 poeng)</h2>
+      <div class="h26-oppgtekst" data-bt-off>
+        <p>Gitt relasjonsskjemaet R(A, B, C, D, E, F) med følgende FD-er:</p>
+        <p>A → B<br>B → A<br>C → D<br>AD → E<br>E → F</p>
+      </div>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-q card" data-bt-off>
+        <p><b>3.2.1</b> Hva er attributtlukningen til AD? (1 poeng)</p>
+        <ol class="h26-alt" type="A"><li>{A, B, D, E}</li><li class="rett">{A, B, D, E, F}</li><li>{A, B, C, D, E, F}</li><li>{A, D, E, F}</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B) {A, B, D, E, F}.</b> Tillukningen steg for steg:</p>
+          <ol class="h26-steg">
+            <li>Start: AD⁺ = {A, D}</li>
+            <li>A → B gir {A, B, D}</li>
+            <li>AD → E gir {A, B, D, E}</li>
+            <li>E → F gir {A, B, D, E, F}</li>
+            <li>Ingen FD gir C (C står aldri på en høyreside). Ferdig.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>3.2.2</b> Hva er den fullstendige mengden av kandidatnøkler for R? (2 poeng)</p>
+        <ol class="h26-alt" type="A"><li>AC</li><li class="rett">AC, BC</li><li>AC, BC, AD, BD</li><li>ABC</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>B) AC, BC.</b></p>
+          <ol class="h26-steg">
+            <li>C står aldri på en høyreside, så C er med i alle kandidatnøkler. C⁺ = {C, D}, ikke alt.</li>
+            <li>AC⁺: {A, C} → B (A → B), D (C → D), E (AD → E), F (E → F). Alle seks, og verken A⁺ = {A, B} eller C⁺ er alt, så AC er minimal.</li>
+            <li>BC⁺: B → A gir A, og så går det som for AC. BC er også en kandidatnøkkel.</li>
+            <li>A og B bestemmer hverandre, og ingen andre attributter gir A eller B. Derfor finnes ingen andre kandidatnøkler. AD og BD mangler C, og ABC er ikke minimal.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>3.2.3</b> En FD følger logisk fra en mengde FD-er dersom den holder i alle relasjonsinstanser der alle FD-ene i mengden holder.</p>
+        <p>Hvilken av følgende FD-er følger IKKE logisk fra de oppgitte FD-ene? (1 poeng)</p>
+        <ol class="h26-alt" type="A"><li>BC → F</li><li>AD → F</li><li class="rett">CD → A</li><li>BD → E</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>C) CD → A.</b> X → Y følger logisk når Y ⊆ X⁺.</p>
+          <ul>
+            <li>BC⁺ = alle seks, så BC → F følger.</li>
+            <li>AD⁺ = {A, B, D, E, F} (fra 3.2.1), så AD → F følger.</li>
+            <li>CD⁺ = {C, D}: ingen FD har C, D eller CD alene på venstresiden utenom C → D. A er ikke med, så CD → A følger ikke.</li>
+            <li>BD⁺: B → A gir A, så AD → E gir E. BD → E følger.</li>
+          </ul>
+        </details>
+      </div>
+
+      <h2 class="h25-tittel">3.3 Normalformer (6 poeng)</h2>
+      <div class="h26-oppgtekst" data-bt-off>
+        <p>For hvert av de følgende relasjonsskjemaene skal du angi den høyeste normalformen som relasjonsskjemaet er på.</p>
+        <p>Ta bare hensyn til de oppgitte FD-ene og deres logiske konsekvenser.</p>
+        <p class="small muted">Alternativer: 1NF, 2NF, 3NF, BCNF</p>
+      </div>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-q card" data-bt-off>
+        <p><b>A</b> Gitt relasjonsskjemaet R(A, B, C, D) med følgende FD-er: A → B, AC → D</p>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>1NF.</b> A og C står aldri på en høyreside, og AC⁺ = {A, B, C, D}, så AC er eneste kandidatnøkkel. A → B: A er ikke supernøkkel (bryter BCNF), B er ikke nøkkelattributt (bryter 3NF), og A er en ekte del av kandidatnøkkelen AC (bryter 2NF).</p>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>B</b> Gitt relasjonsskjemaet R(A, B, C, D) med følgende FD-er: AB → C, C → B, AB → D</p>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>3NF.</b> A står aldri på en høyreside. AB⁺ = {A, B, C, D} og AC⁺ = {A, C, B, D}, så kandidatnøklene er AB og AC. Nøkkelattributtene er A, B og C.</p>
+          <ul>
+            <li>AB → C og AB → D: AB er supernøkkel. Greit.</li>
+            <li>C → B: C er ikke supernøkkel (C⁺ = {B, C}), så BCNF brytes. Men B er et nøkkelattributt, så 3NF holder.</li>
+            <li>2NF: D er eneste ikke-nøkkelattributt, og ingen ekte del av en kandidatnøkkel (A, B eller C) bestemmer D.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="h26-q card" data-bt-off>
+        <p><b>C</b> Gitt relasjonsskjemaet R(A, B, C, D) med følgende FD-er: AB → CD, CD → AB</p>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>BCNF.</b> AB⁺ = CD⁺ = {A, B, C, D}, så AB og CD er kandidatnøkler. Begge FD-ene har en supernøkkel på venstresiden.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ 3.4–3.5 -->
+    <section data-panel="o3-4">
+      <h2 class="h25-tittel">3.4 Tapsfri dekomponering til BCNF (6 poeng)</h2>
+      <details class="h26-oppg card" open data-bt-off>
+        <summary>Oppgavetekst (ordrett)</summary>
+        <p>Gitt relasjonsskjemaet R(A, B, C, D, E, F) med følgende FD-er:</p>
+        <p>A → B<br>B → D<br>C → EF</p>
+        <p>Den eneste kandidatnøkkelen til R er AC.</p>
+        <p>Gjennomfør en tapsfri dekomponering av R til relasjonsskjemaer på BCNF.</p>
+        <p>For hvert dekomponeringssteg skal du:</p>
+        <ol>
+          <li>Angi hvilken FD du benytter, og hvorfor den bryter med BCNF.</li>
+          <li>Beregne attributtlukningen til venstresiden av denne FD-en innenfor relasjonsskjemaet som dekomponeres.</li>
+          <li>Angi de to relasjonsskjemaene som fremkommer ved dekomponeringen.</li>
+        </ol>
+        <p>For hvert av de endelige relasjonsskjemaene skal du angi kandidatnøkler og ikke-trivielle FD-er. Det er tilstrekkelig å angi en ekvivalent mengde FD-er.</p>
+        <p>Begrunn kort hvorfor dekomponeringen er tapsfri, og hvorfor alle de endelige relasjonsskjemaene er på BCNF.</p>
+        <p>Du velger selv rekkefølgen på dekomponeringsstegene. Alle korrekte tapsfrie dekomponeringer til BCNF godtas.</p>
+        <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      </details>
+      <div class="h26-lf">
+        <p class="h26-merke">Vårt løsningsforslag, ikke UiOs</p>
+        <div class="h26-tre" role="img" aria-label="Dekomponeringstreet: R deles med A → B i R1(A, B, D) og R2(A, C, E, F). R1 deles med B → D i R11(B, D) og R12(A, B). R2 deles med C → EF i R21(C, E, F) og R22(A, C).">
+          <ul>
+            <li><span class="h26-node">R(A, B, C, D, E, F) <small>KN: AC</small></span>
+              <ul>
+                <li><span class="h26-kant">A → B</span><span class="h26-node">R1(A, B, D)</span>
+                  <ul>
+                    <li><span class="h26-kant">B → D</span><span class="h26-node h26-blad">R11(B, D)</span></li>
+                    <li><span class="h26-node h26-blad">R12(A, B)</span></li>
+                  </ul>
+                </li>
+                <li><span class="h26-node">R2(A, C, E, F)</span>
+                  <ul>
+                    <li><span class="h26-kant">C → EF</span><span class="h26-node h26-blad">R21(C, E, F)</span></li>
+                    <li><span class="h26-node h26-blad">R22(A, C)</span></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <h3>Steg 1: R(A, B, C, D, E, F) med A → B</h3>
+        <ol>
+          <li><b>FD:</b> A → B bryter BCNF fordi A ikke er supernøkkel i R (eneste KN er AC, og A⁺ under mangler C).</li>
+          <li><b>Tillukning:</b> A⁺ = {A} → A → B gir {A, B} → B → D gir {A, B, D}. C → EF kan ikke brukes, for C er ikke med. A⁺ = {A, B, D}.</li>
+          <li><b>Dekomponering:</b> R1(A⁺) = R1(A, B, D) og R2(A ∪ (R − A⁺)) = R2(A, C, E, F).</li>
+        </ol>
+        <h3>Steg 2: R1(A, B, D) med B → D</h3>
+        <p class="small">FD-er i R1: A → B og B → D (og A → D, som følger). KN: A.</p>
+        <ol>
+          <li><b>FD:</b> B → D bryter BCNF fordi B ikke er supernøkkel i R1 (B⁺ mangler A).</li>
+          <li><b>Tillukning i R1:</b> B⁺ = {B} → B → D gir {B, D}. B⁺ = {B, D}.</li>
+          <li><b>Dekomponering:</b> R11(B, D) og R12(A, B).</li>
+        </ol>
+        <h3>Steg 3: R2(A, C, E, F) med C → EF</h3>
+        <p class="small">FD-er i R2: C → EF. A → B og B → D har attributter som ikke er i R2, og A⁺ innenfor R2 er bare {A}. KN: AC.</p>
+        <ol>
+          <li><b>FD:</b> C → EF bryter BCNF fordi C ikke er supernøkkel i R2 (C⁺ mangler A).</li>
+          <li><b>Tillukning i R2:</b> C⁺ = {C} → C → EF gir {C, E, F}. C⁺ = {C, E, F}.</li>
+          <li><b>Dekomponering:</b> R21(C, E, F) og R22(A, C).</li>
+        </ol>
+
+        <h3>De endelige relasjonsskjemaene</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Skjema</th><th>Kandidatnøkler</th><th>Ikke-trivielle FD-er</th></tr></thead>
+            <tbody>
+              <tr><td>R11(B, D)</td><td>B</td><td>B → D</td></tr>
+              <tr><td>R12(A, B)</td><td>A</td><td>A → B</td></tr>
+              <tr><td>R21(C, E, F)</td><td>C</td><td>C → EF</td></tr>
+              <tr><td>R22(A, C)</td><td>AC</td><td>ingen</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b>Tapsfri:</b> hvert steg deler X → … i X⁺ og X ∪ (R − X⁺). De felles attributtene er X, og X bestemmer hele X⁺-delen. Da er steget tapsfritt etter Fagins teorem, og en serie tapsfrie steg er tapsfri.</li>
+          <li><b>BCNF:</b> i hvert endelige skjema er venstresiden i hver ikke-triviell FD en kandidatnøkkel. R22 har bare trivielle FD-er.</li>
+          <li>Starter du med C → EF, blir sluttresultatet det samme.</li>
+        </ul>
+      </div>
+
+      <h2 class="h25-tittel">3.5 Funksjonelle avhengigheter etter dekomponering (2 poeng)</h2>
+      <div class="h26-oppgtekst" data-bt-off>
+        <p>Gitt relasjonsskjemaet R(A, B, C) med følgende FD-er:</p>
+        <p>AB → C<br>C → B</p>
+        <p>Kandidatnøklene til R er AB og AC.</p>
+        <p>Vi dekomponerer R i følgende to relasjonsskjemaer:</p>
+        <p>R₁(B, C)<br>R₂(A, C)</p>
+        <p>Anta at vi har en instans av R₁ og en instans av R₂ som begge oppfyller alle FD-ene i sine respektive relasjonsskjemaer.</p>
+        <p>Hvilke av de opprinnelige FD-ene i R er vi da garantert at holder i resultatet av naturlig join av de to instansene?</p>
+      </div>
+      <p class="small muted h26-kilde">Oppgavetekst: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå).</p>
+      <div class="h26-q card" data-bt-off>
+        <ol class="h26-alt" type="A"><li>Både AB → C og C → B.</li><li>Bare AB → C.</li><li class="rett">Bare C → B.</li><li>Ingen av dem.</li></ol>
+        <details class="h26-svar"><summary>Vis svar</summary>
+          <p><b>C) Bare C → B.</b></p>
+          <ul>
+            <li><b>C → B holder:</b> R₁ oppfyller C → B, og joinen skjer på C. Hver rad (a, b, c) i joinen henter b fra R₁, så samme c gir alltid samme b.</li>
+            <li><b>AB → C kan brytes:</b> ingen av delene har både A, B og C, så FD-en kan ikke sjekkes i noen av dem alene. Moteksempel:</li>
+          </ul>
+          <div class="h26-par">
+            <table class="h26-inst"><caption>R₁</caption><thead><tr><th>B</th><th>C</th></tr></thead><tbody><tr><td>b1</td><td>c1</td></tr><tr><td>b1</td><td>c2</td></tr></tbody></table>
+            <table class="h26-inst"><caption>R₂</caption><thead><tr><th>A</th><th>C</th></tr></thead><tbody><tr><td>a1</td><td>c1</td></tr><tr><td>a1</td><td>c2</td></tr></tbody></table>
+            <table class="h26-inst"><caption>R₁ ⋈ R₂</caption><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>a1</td><td>b1</td><td>c1</td></tr><tr><td>a1</td><td>b1</td><td>c2</td></tr></tbody></table>
+          </div>
+          <p>R₁ oppfyller C → B, og R₂ har ingen ikke-trivielle FD-er. Men i joinen gir AB = (a1, b1) både c1 og c2. Dekomponeringen er tapsfri (C → B, så C bestemmer hele R₁), men FD-en AB → C går tapt.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">IN2090-guide · Løsningsforslag til eksamen 2026. Oppgavetekst og databaseskjema: IN2090 eksamen høsten 2026 (egen kopi, ikke publisert av UiO ennå), gjengitt ordrett. Løsningene er våre egne, ikke UiOs.</footer>
+  <script src="assets/js/core.js?v=20261209a"></script>
+  <script src="assets/js/symboler.js?v=20261209a"></script>
+  <script src="assets/js/data-ordliste.js?v=20261209a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261209a"></script>
+  <script src="assets/js/sql-lang.js?v=20261209a"></script>
+  <script src="assets/js/viz-er.js?v=20261209a"></script>
+  <script src="assets/js/sql-linjetips.js?v=20261209a"></script>
+  <script src="assets/js/side-h2026.js?v=20261209a"></script>
+</body>
+</html>

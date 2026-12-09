@@ -1,0 +1,79 @@
+/* ============================================================
+   IN2090 · h2026.css: eksamen-h2026.html (løsningsforslag til eksamen 2026).
+   Bygger på h2025.css (fanelinja, .h25-tittel, .h25-oversikt). Bare variabler fra temaet, så lyst og mørkt følger med.
+   ============================================================ */
+.h26 h3 { margin-top: 1.6rem; }
+.h26 .h25-tittel { margin-top: 1.4rem; }
+.h26 [data-panel] > .h25-tittel:first-child { margin-top: .6rem; }
+
+/* Oppgavetekst (ordrett) og skjema: sammenleggbare kort */
+.h26-oppg > summary, .h26-skjema > summary, .h26-alt-losning > summary, .h26-res-alle > summary {
+  cursor: pointer; font-weight: 600; padding: .25rem 0; min-height: 44px; display: flex; align-items: center;
+}
+.h26-oppg[open] > summary, .h26-skjema[open] > summary { margin-bottom: .4rem; border-bottom: 1px solid var(--color-outline-variant); }
+.h26-oppg ol > li { margin: .45rem 0; }
+.h26-oppgtekst { border-left: 3px solid var(--color-outline-variant); padding-left: .8rem; margin: .8rem 0 .2rem; }
+.h26-oppgtekst > p { margin: .4rem 0; }
+.h26-kilde { margin-top: .3rem; }
+
+/* Vårt løsningsforslag: tydelig merket, ikke UiOs */
+.h26-lf { border-left: 4px solid var(--color-on-tone-ok); background: color-mix(in srgb, var(--color-tone-ok) 45%, transparent);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: .4rem var(--d-md) .6rem; margin: 1rem 0; }
+.h26-merke { display: inline-block; margin: .3rem 0 .5rem; font-size: var(--text-xs); font-weight: 700; padding: 1px 8px;
+  border-radius: var(--radius); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.h26-lf h3:first-of-type { margin-top: 1rem; }
+.h26-lf h4 { margin: 1rem 0 .3rem; }
+
+/* SQL-blokkene */
+.h26 pre.h26-sql, .h26 pre.h26-skjema-linjer {
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; margin: .6rem 0;
+  background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md); padding: .55rem .75rem; overflow-x: auto; white-space: pre;
+}
+.h26 pre.h26-sql.har-sqltips { border-left: 2px dotted color-mix(in srgb, var(--color-primary) 60%, transparent); }
+
+/* Flervalg: riktig alternativ markeres når svaret vises */
+.h26-q { padding: var(--d-sm) var(--d-md); }
+.h26-q > p:first-child { margin-top: .2rem; }
+.h26-alt { margin: .4rem 0; padding-left: 1.6rem; }
+.h26-alt > li { margin: .25rem 0; padding: 1px 6px; border-radius: var(--radius); }
+.h26-q:has(> .h26-svar[open]) .h26-alt > li.rett { background: var(--color-tone-ok); color: var(--color-on-tone-ok); font-weight: 600; }
+.h26-q:has(> .h26-svar[open]) .h26-alt > li.rett::after { content: " ✓"; }
+.h26-svar > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-primary); }
+.h26-svar[open] { border-top: 1px dashed var(--color-outline-variant); margin-top: .3rem; }
+.h26-svar[open] > summary { color: var(--color-on-surface-variant); }
+.h26-steg { margin: .3rem 0; }
+.h26-steg li { margin: .2rem 0; }
+
+/* Resultattabeller og eksempeldata */
+.h26-res-wrap { margin: .5rem 0 1rem; display: inline-block; max-width: 100%; vertical-align: top; }
+.h26-res { width: auto; font-family: var(--font-mono); font-size: var(--text-xs); }
+.h26-res th, .h26-res td { padding: 3px 10px; }
+.h26-res caption { text-align: left; font-weight: 700; padding: 4px 10px; font-family: var(--font); }
+.h26-data { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: flex-start; }
+.h26-data .h26-res-wrap { margin: .3rem 0; }
+
+/* Små FD-instanser */
+.h26-par { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: flex-start; }
+.h26-par > .h26-q { flex: 1 1 16rem; margin: .6rem 0; }
+.h26-inst { width: auto; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-sm); margin: .3rem 0; }
+.h26-inst th, .h26-inst td { border: 1px solid var(--color-outline-variant); padding: 2px 12px; text-align: center; }
+.h26-inst caption { font-weight: 700; text-align: left; padding: 2px 0; }
+
+/* ER-figurer */
+.h26-fig { margin: .6rem 0 1rem; }
+
+/* Dekomponeringstreet (3.4): nestet liste med streker */
+.h26-tre { overflow-x: auto; margin: .8rem 0 1rem; font-family: var(--font-mono); font-size: var(--text-sm); }
+.h26-tre ul { list-style: none; margin: 0; padding-left: 1.4rem; position: relative; }
+.h26-tre > ul { padding-left: 0; }
+.h26-tre li { position: relative; margin: 0; padding: .35rem 0 0 .2rem; }
+.h26-tre ul ul > li::before { content: ""; position: absolute; left: -1rem; top: 0; bottom: 0; border-left: 1px solid var(--color-outline); }
+.h26-tre ul ul > li:last-child::before { bottom: auto; height: 1.15rem; }
+.h26-tre ul ul > li::after { content: ""; position: absolute; left: -1rem; top: 1.15rem; width: .8rem; border-top: 1px solid var(--color-outline); }
+.h26-node { display: inline-block; padding: 2px 8px; border: 1px solid var(--color-outline); border-radius: var(--radius-md); background: var(--color-surface-container-lowest); white-space: nowrap; }
+.h26-node small { color: var(--color-on-surface-variant); margin-left: .4rem; }
+.h26-blad { background: var(--color-tone-ok); color: var(--color-on-tone-ok); border-color: var(--color-on-tone-ok); }
+.h26-kant { display: inline-block; margin-right: .5rem; font-size: var(--text-xs); color: var(--color-on-surface-variant); white-space: nowrap; }
+
+.h26-feller li { margin: .45rem 0; }
