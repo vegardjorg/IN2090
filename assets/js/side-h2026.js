@@ -110,43 +110,43 @@
   // 1.1: vårt svar. Tipsene siterer oppgaveteksten ordrett (fra) og gir en kort grunn.
   H.er11 = {
     entiteter: [
-      { id: "KUNDE", navn: "KUNDE", pos: [0, 2], attr: [
-        { navn: "Kundenr", nokkel: true, ang: -35 },
-        { navn: "Adresse", ang: -100, deler: [{ navn: "Gatenavn" }, { navn: "Husnr" }, { navn: "Postnr" }] },
-        { navn: "Navn", ang: 200 },
-        { navn: "Telefon", flerverdi: true, ang: 150 }
+      { id: "KUNDE", navn: "KUNDE", pos: [0, 0], attr: [
+        { navn: "Kundenr", nokkel: true, ang: -60 },
+        { navn: "Adresse", ang: -125, deler: [{ navn: "Gatenavn" }, { navn: "Husnr" }, { navn: "Postnr" }] },
+        { navn: "Navn", ang: 180 },
+        { navn: "Telefon", flerverdi: true, ang: 145 }
       ] },
-      { id: "DYR", navn: "DYR", pos: [2, 2], attr: [
-        { navn: "Dyrenr", nokkel: true, ang: -60 },
-        { navn: "Navn", ang: -20 },
-        { navn: "Art", ang: 15 },
-        { navn: "Fødselsdato", ang: 55 }
+      { id: "DYR", navn: "DYR", pos: [2, 0], attr: [
+        { navn: "Dyrenr", nokkel: true, ang: -145 },
+        { navn: "Navn", ang: -112 },
+        { navn: "Art", ang: -78 },
+        { navn: "Fødselsdato", ang: -42 }
       ] },
-      { id: "MIKROCHIP", navn: "MIKROCHIP", pos: [2, 0], attr: [{ navn: "Chipnr", nokkel: true, ang: 0 }] },
-      { id: "BESOK", navn: "BESØK", svak: true, pos: [2, 4], attr: [
+      { id: "MIKROCHIP", navn: "MIKROCHIP", pos: [4, 0], attr: [{ navn: "Chipnr", nokkel: true, ang: 0 }] },
+      { id: "BESOK", navn: "BESØK", svak: true, pos: [0, 2], attr: [
         { navn: "Besøksnr", delvisNokkel: true, ang: 180 },
-        { navn: "Dato", ang: -45 },
-        { navn: "Klokkeslett", ang: 25 },
-        { navn: "Årsak", ang: 70 },
-        { navn: "Notat", ang: 100 }
+        { navn: "Dato", ang: -150 },
+        { navn: "Klokkeslett", ang: 150 },
+        { navn: "Årsak", ang: -118 },
+        { navn: "Notat", ang: 118 }
       ] },
-      { id: "VET", navn: "VETERINÆR", pos: [0, 5], attr: [
-        { navn: "Ansattnr", nokkel: true, ang: -110 },
-        { navn: "Navn", ang: 110 }
+      { id: "VET", navn: "VETERINÆR", pos: [0, 4], attr: [
+        { navn: "Ansattnr", nokkel: true, ang: -155 },
+        { navn: "Navn", ang: 155 }
       ] },
-      { id: "TJT", navn: "TJENESTETYPE", pos: [3, 5.2], attr: [
-        { navn: "Tjenestekode", nokkel: true, ang: 150 },
-        { navn: "Navn", ang: 90 },
-        { navn: "VeiledendePris", ang: 30 }
+      { id: "TJT", navn: "TJENESTETYPE", pos: [2, 2], attr: [
+        { navn: "Tjenestekode", nokkel: true, ang: -30 },
+        { navn: "Navn", ang: 25 },
+        { navn: "VeiledendePris", ang: 80 }
       ] }
     ],
     relasjoner: [
-      { id: "HAR", navn: "HAR", pos: [2, 1], ledd: [{ entitet: "DYR", kard: "1", total: false }, { entitet: "MIKROCHIP", kard: "1", total: true }] },
-      { id: "PRIM", navn: "PRIMÆRKONTAKT", pos: [1, 2], ledd: [{ entitet: "KUNDE", kard: "1", total: false }, { entitet: "DYR", kard: "N", total: true }] },
-      { id: "GJELDER", navn: "GJELDER", identifiserende: true, pos: [2, 3], ledd: [{ entitet: "DYR", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
-      { id: "BRAKTE", navn: "BRAKTE", pos: [1, 3], ledd: [{ entitet: "KUNDE", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
-      { id: "ANSV", navn: "ANSVARLIG", pos: [1, 5], ledd: [{ entitet: "VET", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
-      { id: "OMF", navn: "OMFATTER", pos: [3, 4], attr: [{ navn: "FaktiskPris", ang: -90 }],
+      { id: "HAR", navn: "HAR", pos: [3, 0], ledd: [{ entitet: "DYR", kard: "1", total: false }, { entitet: "MIKROCHIP", kard: "1", total: true }] },
+      { id: "PRIM", navn: "PRIMÆRKONTAKT", pos: [1, 0], ledd: [{ entitet: "KUNDE", kard: "1", total: false }, { entitet: "DYR", kard: "N", total: true }] },
+      { id: "GJELDER", navn: "GJELDER", identifiserende: true, pos: [1, 1], ledd: [{ entitet: "DYR", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
+      { id: "BRAKTE", navn: "BRAKTE", pos: [0, 1], ledd: [{ entitet: "KUNDE", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
+      { id: "ANSV", navn: "ANSVARLIG", pos: [0, 3], ledd: [{ entitet: "VET", kard: "1", total: false }, { entitet: "BESOK", kard: "N", total: true }] },
+      { id: "OMF", navn: "OMFATTER", pos: [1, 2], attr: [{ navn: "FaktiskPris", ang: 90 }],
         ledd: [{ entitet: "BESOK", kard: "M", total: true }, { entitet: "TJT", kard: "N", total: false }] }
     ],
     tips: {
