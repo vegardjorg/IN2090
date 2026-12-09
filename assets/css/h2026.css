@@ -16,6 +16,12 @@
 .h26-oppgtekst > p { margin: .4rem 0; }
 .h26-kilde { margin-top: .3rem; }
 
+/* Nedlasting av PDF-en (samme pille-stil som huskelappene på forsiden) */
+.h26-pdf { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; margin: .8rem 0; font-size: var(--text-sm); }
+.h26-pdf-t { font-weight: 700; }
+.h26-pdf-dl { font-weight: 700; font-size: var(--text-xs); text-decoration: none; padding: .1rem .55rem; border: 1px solid var(--color-outline-variant); border-radius: 999px; min-height: 24px; display: inline-flex; align-items: center; }
+.h26-pdf-dl:hover { background: var(--color-surface-container-high); }
+
 /* Vårt løsningsforslag: tydelig merket, ikke UiOs */
 .h26-lf { border-left: 4px solid var(--color-on-tone-ok); background: color-mix(in srgb, var(--color-tone-ok) 45%, transparent);
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: .4rem var(--d-md) .6rem; margin: 1rem 0; }
